@@ -71,10 +71,14 @@ Documentation = "https://trd-cea-toolkit.readthedocs.io/"
 Changelog = "https://github.com/edithatogo/ee_trd/blob/main/CHANGELOG.md"
 
 [project.scripts]
+trd-cea = "trd_cea.cli:main"
 trd-cea-analyze = "trd_cea.cli:main"
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["trd_cea*"]
 
 [tool.setuptools.package-data]

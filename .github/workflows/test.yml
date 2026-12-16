@@ -26,6 +26,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install --no-cache-dir -r requirements.txt
+        python -m pip install -e .
         pip install --no-cache-dir tox tox-gh-actions
 
     - name: Run unit tests
@@ -50,6 +51,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install --no-cache-dir -r requirements.txt
+        python -m pip install -e .
         pip install --no-cache-dir flake8 black mypy
 
     - name: Lint with flake8
@@ -62,7 +64,7 @@ jobs:
 
     - name: Type check with mypy
       run: |
-        mypy --config-file setup.cfg scripts tests
+        mypy --config-file development/setup.cfg scripts tests
 
   type-check:
     runs-on: ubuntu-latest
@@ -78,11 +80,12 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install --no-cache-dir -r requirements.txt
+        python -m pip install -e .
         pip install --no-cache-dir mypy types-pyyaml pandas-stubs
 
     - name: Run mypy
       run: |
-        mypy --config-file setup.cfg scripts analysis tests
+        mypy --config-file development/setup.cfg scripts tests
 
   security:
     runs-on: ubuntu-latest
