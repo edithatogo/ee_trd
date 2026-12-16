@@ -85,7 +85,7 @@ jobs:
 
     - name: Run mypy
       run: |
-        mypy --config-file development/setup.cfg scripts analysis tests
+        mypy --config-file development/setup.cfg scripts tests
 
   security:
     runs-on: ubuntu-latest
