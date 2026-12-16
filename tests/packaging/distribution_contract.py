@@ -17,7 +17,8 @@ class DistributionContractTests(unittest.TestCase):
         """Select the actual built artifact, refusing ambiguous output."""
         wheels = sorted(Path("dist").glob("trd_cea_toolkit-*.whl"))
         if len(wheels) != 1:
-            raise AssertionError(f"Expected one built wheel, found {len(wheels)}")
+            message = f"Expected one built wheel, found {len(wheels)}"
+            raise AssertionError(message)
         cls.wheel = wheels[0]
 
     def test_package_sources_are_included(self) -> None:
@@ -38,8 +39,9 @@ class DistributionContractTests(unittest.TestCase):
     def test_wheel_sources_compile_on_build_interpreter(self) -> None:
         """Compile every packaged module on the CI build interpreter."""
         with ZipFile(self.wheel) as wheel:
-            sources = [name for name in wheel.namelist() if name.endswith(".py")]
-            self.assertTrue(sources, "The distribution must contain Python code")
+            files = wheel.namelist()
+            sources = [name for name in files if name.endswith(".py")]
+            self.assertTrue(sources, "Wheel must contain Python code")
             for name in sources:
                 with self.subTest(name=name):
                     compile(wheel.read(name), name, "exec")
@@ -52,16 +54,19 @@ class DistributionContractTests(unittest.TestCase):
                 for name in wheel.namelist()
                 if name.endswith(".dist-info/METADATA")
             )
-            metadata = Parser().parsestr(wheel.read(metadata_name).decode("utf-8"))
+            raw = wheel.read(metadata_name).decode("utf-8")
+            metadata = Parser().parsestr(raw)
         runtime = [
             value
             for value in metadata.get_all("Requires-Dist", [])
             if "extra ==" not in value
         ]
         self.assertTrue(any(value.startswith("pandas") for value in runtime))
-        for tool in ("black", "bandit", "flake8", "pytest", "safety", "pre-commit"):
+        tools = ("black", "bandit", "flake8", "pytest", "safety")
+        for tool in (*tools, "pre-commit"):
             with self.subTest(tool=tool):
-                self.assertFalse(any(value.startswith(tool) for value in runtime))
+                present = any(value.startswith(tool) for value in runtime)
+                self.assertFalse(present)
         self.assertEqual(metadata["Requires-Python"], ">=3.10")
 
     def test_cli_aliases_are_preserved(self) -> None:
@@ -76,4 +81,5 @@ class DistributionContractTests(unittest.TestCase):
             config.read_string(wheel.read(entry_name).decode("utf-8"))
         for command in ("trd-cea", "trd-cea-analyze"):
             with self.subTest(command=command):
-                self.assertEqual(config["console_scripts"][command], "trd_cea.cli:main")
+                target = config["console_scripts"][command]
+                self.assertEqual(target, "trd_cea.cli:main")

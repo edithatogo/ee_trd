@@ -12,8 +12,9 @@ import yaml
 
 def test_package_imports_outside_checkout(tmp_path: Path) -> None:
     """An isolated interpreter must find the installed public package."""
+    script = "import trd_cea; print(trd_cea.__file__)"
     result = subprocess.run(
-        [sys.executable, "-I", "-c", "import trd_cea; print(trd_cea.__file__)"],
+        [sys.executable, "-I", "-c", script],
         cwd=tmp_path,
         capture_output=True,
         text=True,
@@ -24,7 +25,7 @@ def test_package_imports_outside_checkout(tmp_path: Path) -> None:
 
 
 def test_incremental_analysis_annotations_resolve() -> None:
-    """PSAData must be a real type for introspection and type checkers."""
+    """Resolve the PSA data annotation for introspection and type checks."""
     from trd_cea.core.deltas import compute_incremental_analysis
     from trd_cea.core.io import PSAData
 
@@ -35,7 +36,7 @@ def test_incremental_analysis_annotations_resolve() -> None:
     "module_name",
     ["trd_cea.core.documentation", "trd_cea.models.documentation"],
 )
-def test_documentation_tags_round_trip(module_name: str, tmp_path: Path) -> None:
+def test_documentation_tags(module_name: str, tmp_path: Path) -> None:
     """Quoted tags remain valid YAML on every supported Python version."""
     module = importlib.import_module(module_name)
     system = module.KnowledgeManagementSystem(str(tmp_path))
