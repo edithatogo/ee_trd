@@ -1,6 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "local>edithatogo/renovate-config"
+    "github>edithatogo/renovate-config"
+  ],
+  "includePaths": [
+    "!archive/**"
+  ],
+  "pre-commit": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "Require independent review of this research repository's dependency proposals",
+      "matchPackageNames": [
+        "*"
+      ],
+      "automerge": false,
+      "platformAutomerge": false
+    }
   ]
 }
