@@ -518,11 +518,12 @@ class KnowledgeManagementSystem:
     
     def _add_metadata_header(self, content: str, topic: str, tags: List[str], metadata: Dict[str, Any]) -> str:
         """Add metadata header to knowledge article."""
+        quoted_tags = ', '.join(f'"{tag}"' for tag in tags)
         header_parts = [
             "---",
             f"title: \"{topic}\"",
             f"date_created: \"{datetime.now().isoformat()}\"",
-            f"tags: [{', '.join([f'\"{tag}\"' for tag in tags])}]",
+            f"tags: [{quoted_tags}]",
             "metadata:",
         ]
         

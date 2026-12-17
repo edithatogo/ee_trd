@@ -74,7 +74,7 @@ Changelog = "https://github.com/edithatogo/ee_trd/blob/main/CHANGELOG.md"
 trd-cea-analyze = "trd_cea.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["trd_cea*"]
 
 [tool.setuptools.package-data]
