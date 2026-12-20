@@ -69,7 +69,7 @@ class IntelligentCache:
         """Generate cache key based on function and parameters."""
         key_data = {"function": func_name, "args": args, "kwargs": kwargs}
         key_str = json.dumps(key_data, sort_keys=True, default=str)
-        return hashlib.md5(key_str.encode(, usedforsecurity=False)).hexdigest()
+        return hashlib.sha256(key_str.encode()).hexdigest()
 
     def _is_expired(self, timestamp: float) -> bool:
         """Check if cache entry is expired."""
