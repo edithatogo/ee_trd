@@ -2,6 +2,7 @@
 Basic functionality test for the TRD CEA Toolkit.
 """
 
+
 def test_basic_imports():
     """Test that core modules can be imported."""
     # Just testing that we can import the modules without errors
@@ -15,29 +16,25 @@ def test_configuration_loading():
     from pathlib import Path
     import tempfile
     import yaml
-    
+
     # Create a temporary config
-    config_data = {
-        'analysis': {
-            'time_horizon': 10,
-            'wtp_threshold': 50000
-        }
-    }
-    
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as tf:
+    config_data = {"analysis": {"time_horizon": 10, "wtp_threshold": 50000}}
+
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as tf:
         yaml.dump(config_data, tf)
         temp_path = tf.name
-    
+
     # Load the config
-    with open(temp_path, 'r') as f:
+    with open(temp_path, "r") as f:
         loaded_config = yaml.safe_load(f)
-    
+
     # Verify it was loaded correctly
-    assert loaded_config['analysis']['time_horizon'] == 10
-    assert loaded_config['analysis']['wtp_threshold'] == 50000
-    
+    assert loaded_config["analysis"]["time_horizon"] == 10
+    assert loaded_config["analysis"]["wtp_threshold"] == 50000
+
     # Cleanup
     import os
+
     os.unlink(temp_path)
 
 

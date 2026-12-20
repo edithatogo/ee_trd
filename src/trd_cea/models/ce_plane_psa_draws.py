@@ -5,6 +5,7 @@ The script intentionally avoids overwriting existing plots. It loads probabilist
 sensitivity analysis (PSA) outputs, plots incremental costs vs incremental QALYs
 for each strategy, and saves the figure to a user-specified path.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,11 +19,14 @@ import pandas as pd
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
-if script_dir.name in ('main.py', 'run.py'):
+if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from trd_cea.core.logging_config import get_default_logging_config, setup_analysis_logging  # noqa: E402
+from trd_cea.core.logging_config import (
+    get_default_logging_config,
+    setup_analysis_logging,
+)  # noqa: E402
 
 logging_config = get_default_logging_config()
 logging_config.level = "INFO"
@@ -91,7 +95,9 @@ def currency_label(country: str) -> str:
     return "AUD" if country.upper() == "AU" else "NZD"
 
 
-def plot_ce_plane(psa: pd.DataFrame, country: str, perspective: str, output: Path) -> None:
+def plot_ce_plane(
+    psa: pd.DataFrame, country: str, perspective: str, output: Path
+) -> None:
     """Create a combined CE plane using raw PSA draws."""
     output.parent.mkdir(parents=True, exist_ok=True)
 
@@ -161,8 +167,12 @@ def plot_ce_plane(psa: pd.DataFrame, country: str, perspective: str, output: Pat
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Create CE plane from PSA draws")
     parser.add_argument("--country", choices=["AU", "NZ"], required=True)
-    parser.add_argument("--perspective", choices=["healthcare", "societal"], required=True)
-    parser.add_argument("--output", type=Path, required=True, help="Path to save the PNG")
+    parser.add_argument(
+        "--perspective", choices=["healthcare", "societal"], required=True
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True, help="Path to save the PNG"
+    )
     return parser.parse_args(argv)
 
 

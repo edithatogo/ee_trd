@@ -28,14 +28,14 @@ from .registry import EngineRegistry, discover_engines
 from .async_engine import AsyncEngineWrapper
 
 __all__ = [
-    'BaseAnalysisEngine',
-    'EngineCapabilities',
-    'EngineMetadata',
-    'EngineRegistry',
-    'discover_engines',
-    'AsyncEngineWrapper'
+    "BaseAnalysisEngine",
+    "EngineCapabilities",
+    "EngineMetadata",
+    "EngineRegistry",
+    "discover_engines",
+    "AsyncEngineWrapper",
 ]
 
 # Version information for the engines module
-__version__ = '1.0.0'
-__author__ = 'V4 Health Economic Framework'
+__version__ = "1.0.0"
+__author__ = "V4 Health Economic Framework"

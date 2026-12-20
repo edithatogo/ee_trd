@@ -4,6 +4,7 @@ Centralized logging configuration for V4 health economic evaluation pipeline.
 This module provides standardized logging setup across all analysis scripts,
 replacing print() statements with proper logging infrastructure.
 """
+
 from __future__ import annotations
 
 import logging
@@ -60,7 +61,7 @@ class LoggingConfig:
     @classmethod
     def from_yaml(cls, yaml_path: Path) -> LoggingConfig:
         """Load configuration from YAML file."""
-        with open(yaml_path, 'r') as f:
+        with open(yaml_path, "r") as f:
             data = yaml.safe_load(f)
         return cls.from_dict(data)
 
@@ -91,16 +92,16 @@ class AnalysisFormatter(logging.Formatter):
         }
 
         # Add analysis context if available
-        if hasattr(record, 'analysis_type'):
-            analysis_type = getattr(record, 'analysis_type', None)
+        if hasattr(record, "analysis_type"):
+            analysis_type = getattr(record, "analysis_type", None)
             if analysis_type is not None:
                 log_data["analysis_type"] = str(analysis_type)
-        if hasattr(record, 'progress'):
-            progress = getattr(record, 'progress', None)
+        if hasattr(record, "progress"):
+            progress = getattr(record, "progress", None)
             if progress is not None:
                 log_data["progress"] = float(progress)
-        if hasattr(record, 'data'):
-            data = getattr(record, 'data', None)
+        if hasattr(record, "data"):
+            data = getattr(record, "data", None)
             if data is not None:
                 log_data["data"] = data
 
@@ -111,19 +112,21 @@ class AnalysisFormatter(logging.Formatter):
         parts = []
 
         if self.config.include_timestamps:
-            timestamp = datetime.fromtimestamp(record.created).strftime("%Y-%m-%d %H:%M:%S")
+            timestamp = datetime.fromtimestamp(record.created).strftime(
+                "%Y-%m-%d %H:%M:%S"
+            )
             parts.append(f"[{timestamp}]")
 
         parts.append(f"{record.levelname}")
         parts.append(f"{record.name}")
 
-        analysis_type = getattr(record, 'analysis_type', None)
+        analysis_type = getattr(record, "analysis_type", None)
         if analysis_type:
             parts.append(f"({analysis_type})")
 
         parts.append(record.getMessage())
 
-        progress = getattr(record, 'progress', None)
+        progress = getattr(record, "progress", None)
         if progress and self.config.include_progress:
             parts.append(f"[{progress:.1%}]")
 
@@ -139,29 +142,29 @@ class AnalysisFormatter(logging.Formatter):
     def _format_colored(self, record: logging.LogRecord) -> str:
         """Format with colors."""
         colors = {
-            'DEBUG': '\033[36m',    # Cyan
-            'INFO': '\033[32m',     # Green
-            'WARNING': '\033[33m',  # Yellow
-            'ERROR': '\033[31m',    # Red
-            'CRITICAL': '\033[35m', # Magenta
+            "DEBUG": "\033[36m",  # Cyan
+            "INFO": "\033[32m",  # Green
+            "WARNING": "\033[33m",  # Yellow
+            "ERROR": "\033[31m",  # Red
+            "CRITICAL": "\033[35m",  # Magenta
         }
-        reset = '\033[0m'
+        reset = "\033[0m"
 
-        color = colors.get(record.levelname, '')
+        color = colors.get(record.levelname, "")
         level_colored = f"{color}{record.levelname}{reset}"
 
         parts = [level_colored, record.name]
 
-        analysis_type = getattr(record, 'analysis_type', None)
+        analysis_type = getattr(record, "analysis_type", None)
         if analysis_type:
             parts.append(f"({analysis_type})")
 
         message = record.getMessage()
 
         # Color progress indicators
-        progress = getattr(record, 'progress', None)
+        progress = getattr(record, "progress", None)
         if progress and self.config.include_progress:
-            progress_color = '\033[34m'  # Blue
+            progress_color = "\033[34m"  # Blue
             message += f" {progress_color}[{progress:.1%}]{reset}"
 
         parts.append(message)
@@ -172,13 +175,13 @@ class AnalysisFormatter(logging.Formatter):
         """Format as plain text."""
         parts = [record.levelname, record.name]
 
-        analysis_type = getattr(record, 'analysis_type', None)
+        analysis_type = getattr(record, "analysis_type", None)
         if analysis_type:
             parts.append(f"({analysis_type})")
 
         parts.append(record.getMessage())
 
-        progress = getattr(record, 'progress', None)
+        progress = getattr(record, "progress", None)
         if progress and self.config.include_progress:
             parts.append(f"[{progress:.1%}]")
 
@@ -195,41 +198,41 @@ class AnalysisLoggerAdapter(logging.LoggerAdapter):
         """Process log message with extra context."""
         # Add any extra fields from kwargs to the record
         extra = dict(self.extra) if self.extra else {}
-        extra.update(kwargs.get('extra', {}))
+        extra.update(kwargs.get("extra", {}))
 
         # Set analysis context on the record
-        if 'analysis_type' in extra:
-            kwargs['extra'] = extra
+        if "analysis_type" in extra:
+            kwargs["extra"] = extra
 
         return msg, kwargs
 
     def log_progress(self, progress: float, message: str, **kwargs):
         """Log progress with percentage."""
-        extra = kwargs.get('extra', {})
-        extra['progress'] = progress
-        kwargs['extra'] = extra
+        extra = kwargs.get("extra", {})
+        extra["progress"] = progress
+        kwargs["extra"] = extra
         self.info(message, **kwargs)
 
     def log_analysis_start(self, analysis_type: str, **kwargs):
         """Log start of analysis."""
-        extra = kwargs.get('extra', {})
-        extra['analysis_type'] = analysis_type
-        kwargs['extra'] = extra
+        extra = kwargs.get("extra", {})
+        extra["analysis_type"] = analysis_type
+        kwargs["extra"] = extra
         self.info(f"Starting {analysis_type}", **kwargs)
 
     def log_analysis_complete(self, analysis_type: str, **kwargs):
         """Log completion of analysis."""
-        extra = kwargs.get('extra', {})
-        extra['analysis_type'] = analysis_type
-        kwargs['extra'] = extra
+        extra = kwargs.get("extra", {})
+        extra["analysis_type"] = analysis_type
+        kwargs["extra"] = extra
         self.info(f"Completed {analysis_type}", **kwargs)
 
     def log_analysis_error(self, analysis_type: str, error: Exception, **kwargs):
         """Log analysis error with context."""
-        extra = kwargs.get('extra', {})
-        extra['analysis_type'] = analysis_type
-        extra['error_type'] = type(error).__name__
-        kwargs['extra'] = extra
+        extra = kwargs.get("extra", {})
+        extra["analysis_type"] = analysis_type
+        extra["error_type"] = type(error).__name__
+        kwargs["extra"] = extra
         self.error(f"Error in {analysis_type}: {str(error)}", exc_info=True, **kwargs)
 
 
@@ -272,7 +275,7 @@ def setup_analysis_logging(name: str, config: LoggingConfig) -> AnalysisLoggerAd
                 log_file,
                 maxBytes=config.max_file_size,
                 backupCount=config.backup_count,
-                encoding=config.encoding
+                encoding=config.encoding,
             )
             file_handler.setFormatter(formatter)
             logger.addHandler(file_handler)
@@ -313,5 +316,5 @@ def get_default_logging_config() -> LoggingConfig:
         include_progress=True,
         include_timestamps=True,
         include_analysis_context=True,
-        colorize_console=True
+        colorize_console=True,
     )

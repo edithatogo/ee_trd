@@ -30,7 +30,10 @@ import pandas as pd
 import json
 from typing import Optional
 
-from analysis.engines.policy_realism_engine import run_policy_analysis, PolicyRealismEngine
+from analysis.engines.policy_realism_engine import (
+    run_policy_analysis,
+    PolicyRealismEngine,
+)
 from analysis.plotting.policy_plots import create_policy_report_plots
 
 
@@ -59,75 +62,73 @@ Examples:
     python scripts/run_policy_realism.py --base-results results/policy_results/ \\
                                          --scenarios au_conservative \\
                                          --plots-only
-        """
+        """,
     )
 
     parser.add_argument(
-        '--base-results',
+        "--base-results",
         type=str,
         required=True,
-        help='Path to base case analysis results CSV file'
+        help="Path to base case analysis results CSV file",
     )
 
     parser.add_argument(
-        '--scenarios',
-        nargs='+',
+        "--scenarios",
+        nargs="+",
         required=True,
-        help='Policy scenario names to apply (space-separated)'
+        help="Policy scenario names to apply (space-separated)",
     )
 
     parser.add_argument(
-        '--jurisdiction',
+        "--jurisdiction",
         type=str,
-        default='AU',
-        choices=['AU', 'NZ', 'both'],
-        help='Jurisdiction for analysis (default: AU)'
+        default="AU",
+        choices=["AU", "NZ", "both"],
+        help="Jurisdiction for analysis (default: AU)",
     )
 
     parser.add_argument(
-        '--perspective',
+        "--perspective",
         type=str,
-        default='health_system',
-        choices=['health_system', 'societal'],
-        help='Economic perspective (default: health_system)'
+        default="health_system",
+        choices=["health_system", "societal"],
+        help="Economic perspective (default: health_system)",
     )
 
     parser.add_argument(
-        '--config',
+        "--config", type=str, help="Path to custom policy configuration YAML file"
+    )
+
+    parser.add_argument(
+        "--output-dir",
         type=str,
-        help='Path to custom policy configuration YAML file'
+        default="results/policy_analysis",
+        help="Output directory for results (default: results/policy_analysis)",
     )
 
     parser.add_argument(
-        '--output-dir',
+        "--plots-only",
+        action="store_true",
+        help="Generate plots only (skip policy analysis)",
+    )
+
+    parser.add_argument(
+        "--list-scenarios",
+        action="store_true",
+        help="List available policy scenarios and exit",
+    )
+
+    parser.add_argument(
+        "--scenario-details",
         type=str,
-        default='results/policy_analysis',
-        help='Output directory for results (default: results/policy_analysis)'
+        help="Show detailed configuration for a specific scenario",
     )
 
     parser.add_argument(
-        '--plots-only',
-        action='store_true',
-        help='Generate plots only (skip policy analysis)'
-    )
-
-    parser.add_argument(
-        '--list-scenarios',
-        action='store_true',
-        help='List available policy scenarios and exit'
-    )
-
-    parser.add_argument(
-        '--scenario-details',
-        type=str,
-        help='Show detailed configuration for a specific scenario'
-    )
-
-    parser.add_argument(
-        '--seed',
+        "--seed",
         type=int,
         default=42,
-        help='Random seed for reproducibility (default: 42)'
+        help="Random seed for reproducibility (default: 42)",
     )
 
     return parser.parse_args()
@@ -145,14 +146,14 @@ def validate_inputs(args):
             return False
 
         # Check if it's a CSV file
-        if base_results_path.suffix.lower() != '.csv':
+        if base_results_path.suffix.lower() != ".csv":
             print(f"❌ Base results must be a CSV file: {base_results_path}")
             return False
 
         # Try to read the file to validate format
         try:
             df = pd.read_csv(base_results_path)
-            required_cols = ['strategy', 'cost', 'effect']
+            required_cols = ["strategy", "cost", "effect"]
             missing_cols = [col for col in required_cols if col not in df.columns]
             if missing_cols:
                 print(f"❌ Base results missing required columns: {missing_cols}")
@@ -249,6 +250,7 @@ def run_analysis(args):
 
     # Set random seed for reproducibility
     import numpy as np
+
     np.random.seed(args.seed)
 
     # Run policy analysis
@@ -263,7 +265,7 @@ def run_analysis(args):
         jurisdiction=args.jurisdiction,
         perspective=args.perspective,
         config_path=args.config,
-        output_dir=args.output_dir
+        output_dir=args.output_dir,
     )
 
     print("✅ Policy analysis completed successfully")
@@ -301,46 +303,68 @@ def generate_summary_report(results, output_dir: str):
         "analysis_info": {
             "total_scenarios_applied": len(results.policy_scenario_results),
             "scenarios": list(results.policy_scenario_results.keys()),
-            "jurisdiction": results.policy_summary.get('jurisdiction'),
-            "perspective": results.policy_summary.get('perspective'),
-            "base_case_strategies": len(results.base_case_results['strategy'].unique()),
-            "total_draws": len(results.base_case_results)
+            "jurisdiction": results.policy_summary.get("jurisdiction"),
+            "perspective": results.policy_summary.get("perspective"),
+            "base_case_strategies": len(results.base_case_results["strategy"].unique()),
+            "total_draws": len(results.base_case_results),
         },
         "policy_summary": results.policy_summary,
         "sensitivity_analysis_summary": {
             "total_comparisons": len(results.sensitivity_analysis),
-            "strategies_analyzed": results.sensitivity_analysis['strategy'].nunique(),
-            "scenarios_analyzed": results.sensitivity_analysis['scenario'].nunique(),
-            "avg_cost_change_percent": results.sensitivity_analysis['cost_change_percent'].mean(),
-            "max_cost_change_percent": results.sensitivity_analysis['cost_change_percent'].max(),
-            "min_cost_change_percent": results.sensitivity_analysis['cost_change_percent'].min()
+            "strategies_analyzed": results.sensitivity_analysis["strategy"].nunique(),
+            "scenarios_analyzed": results.sensitivity_analysis["scenario"].nunique(),
+            "avg_cost_change_percent": results.sensitivity_analysis[
+                "cost_change_percent"
+            ].mean(),
+            "max_cost_change_percent": results.sensitivity_analysis[
+                "cost_change_percent"
+            ].max(),
+            "min_cost_change_percent": results.sensitivity_analysis[
+                "cost_change_percent"
+            ].min(),
         },
         "implementation_impact_summary": {
             "total_impacts_calculated": len(results.implementation_impact),
-            "strategies_impacted": results.implementation_impact['strategy'].nunique(),
-            "avg_cost_impact_percent": results.implementation_impact['cost_impact_percent'].mean(),
-            "complexity_distribution": results.implementation_impact['implementation_complexity'].value_counts().to_dict()
+            "strategies_impacted": results.implementation_impact["strategy"].nunique(),
+            "avg_cost_impact_percent": results.implementation_impact[
+                "cost_impact_percent"
+            ].mean(),
+            "complexity_distribution": results.implementation_impact[
+                "implementation_complexity"
+            ]
+            .value_counts()
+            .to_dict(),
         },
-        "key_findings": results.policy_summary.get('key_findings', [])
+        "key_findings": results.policy_summary.get("key_findings", []),
     }
 
     # Save summary
-    with open(summary_path, 'w') as f:
+    with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
 
     print(f"✅ Summary report saved to {summary_path}")
 
     # Print key findings to console
     print("\n🔑 Key Findings:")
-    for finding in summary['key_findings']:
+    for finding in summary["key_findings"]:
         print(f"   • {finding}")
 
     print("\n📊 Analysis Summary:")
-    print(f"   • Scenarios applied: {summary['analysis_info']['total_scenarios_applied']}")
-    print(f"   • Strategies analyzed: {summary['analysis_info']['base_case_strategies']}")
+    print(
+        f"   • Scenarios applied: {summary['analysis_info']['total_scenarios_applied']}"
+    )
+    print(
+        f"   • Strategies analyzed: {summary['analysis_info']['base_case_strategies']}"
+    )
     print(f"   • Total draws: {summary['analysis_info']['total_draws']}")
-    print(f"   • Average cost change: {summary['sensitivity_analysis_summary']['avg_cost_change_percent']:.2f}%")
-    print(f"   • Maximum cost change: {summary['sensitivity_analysis_summary']['max_cost_change_percent']:.2f}%")
+    print(
+        f"   • Average cost change: {summary['sensitivity_analysis_summary']['avg_cost_change_percent']:.2f}%"
+    )
+    print(
+        f"   • Maximum cost change: {summary['sensitivity_analysis_summary']['max_cost_change_percent']:.2f}%"
+    )
+
+
 def main():
     """Main execution function."""
     args = parse_arguments()
@@ -383,6 +407,7 @@ def main():
     except Exception as e:
         print(f"❌ Error during analysis: {e}")
         import traceback
+
         traceback.print_exc()
         return 1
 

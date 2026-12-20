@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check parameter cohesion across v2 analysis scripts."""
+
 from __future__ import annotations
 
 import subprocess
@@ -9,11 +10,14 @@ from typing import Iterable
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
-if script_dir.name in ('main.py', 'run.py'):
+if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from trd_cea.core.logging_config import get_default_logging_config, setup_analysis_logging  # noqa: E402
+from trd_cea.core.logging_config import (
+    get_default_logging_config,
+    setup_analysis_logging,
+)  # noqa: E402
 
 logging_config = get_default_logging_config()
 logging_config.level = "INFO"
@@ -41,23 +45,31 @@ def get_script_flags(script_path: Path) -> dict[str, dict]:
             if line.startswith("usage:"):
                 in_usage = True
                 usage_lines.append(line)
-            elif in_usage and (line.startswith(" ") or line.startswith("\t") or line.strip() == ""):
+            elif in_usage and (
+                line.startswith(" ") or line.startswith("\t") or line.strip() == ""
+            ):
                 usage_lines.append(line)
-            elif in_usage and line.strip() and not line.startswith(" ") and not line.startswith("\t"):
+            elif (
+                in_usage
+                and line.strip()
+                and not line.startswith(" ")
+                and not line.startswith("\t")
+            ):
                 # Hit the next section
                 break
-        
+
         usage_text = " ".join(usage_lines).strip()
-        
+
         required_flags = set()
         if usage_text:
             # Extract flags from usage line - required ones are not in [brackets]
             import re
+
             # Find all --flag patterns that are not inside [ ]
-            parts = re.split(r'\[|\]', usage_text)
+            parts = re.split(r"\[|\]", usage_text)
             for i, part in enumerate(parts):
                 if i % 2 == 0:  # Even parts are outside brackets (required)
-                    flags_in_part = re.findall(r'(--[\w-]+)', part)
+                    flags_in_part = re.findall(r"(--[\w-]+)", part)
                     required_flags.update(flags_in_part)
 
         # Parse flags
@@ -71,7 +83,10 @@ def get_script_flags(script_path: Path) -> dict[str, dict]:
             if match:
                 flag = match.group(1)
                 current_flag = flag
-                flags[flag] = {"description": line.strip(), "required": flag in required_flags}
+                flags[flag] = {
+                    "description": line.strip(),
+                    "required": flag in required_flags,
+                }
             elif current_flag and line.strip().startswith(" "):
                 # Continuation of description
                 flags[current_flag]["description"] += " " + line.strip()

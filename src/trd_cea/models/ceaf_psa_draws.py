@@ -1,4 +1,5 @@
 """Construct a cost-effectiveness acceptability frontier (CEAF) from PSA draws."""
+
 from __future__ import annotations
 
 import argparse
@@ -109,7 +110,9 @@ def compute_frontier(
 
         max_per_draw = net_benefit.max(axis=1)
         probability = float(np.mean(net_benefit[:, best_idx] >= max_per_draw - 1e-9))
-        frontier.append(FrontierPoint(wtp=wtp, strategy=best_strategy, probability=probability))
+        frontier.append(
+            FrontierPoint(wtp=wtp, strategy=best_strategy, probability=probability)
+        )
     return frontier
 
 
@@ -159,7 +162,9 @@ def plot_frontier(
     handles = []
     labels = []
     for strategy in STRATEGIES:
-        handles.append(plt.Line2D([0], [0], color=PALETTE.get(strategy, "#6c757d"), lw=6))
+        handles.append(
+            plt.Line2D([0], [0], color=PALETTE.get(strategy, "#6c757d"), lw=6)
+        )
         labels.append(strategy)
     ax.legend(handles, labels, frameon=False, title="Optimal strategy (by colour)")
 
@@ -171,7 +176,9 @@ def plot_frontier(
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate CEAF from PSA results")
     parser.add_argument("--country", choices=["AU", "NZ"], required=True)
-    parser.add_argument("--perspective", choices=["healthcare", "societal"], required=True)
+    parser.add_argument(
+        "--perspective", choices=["healthcare", "societal"], required=True
+    )
     parser.add_argument("--output", type=Path, required=True)
     return parser.parse_args(argv)
 

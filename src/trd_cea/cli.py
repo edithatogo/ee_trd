@@ -26,95 +26,64 @@ def main(args: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(
         description="TRD CEA: Health Economic Evaluation Toolkit for TRD Interventions"
     )
-    
+
     parser.add_argument(
-        "--version",
-        action="version",
-        version=f"TRD CEA Toolkit v0.4.0"
+        "--version", action="version", version=f"TRD CEA Toolkit v0.4.0"
     )
-    
+
     subparsers = parser.add_subparsers(
-        dest="command",
-        help="Available commands for health economic evaluation"
+        dest="command", help="Available commands for health economic evaluation"
     )
-    
+
     # CEA Analysis command
-    cea_parser = subparsers.add_parser(
-        "cea",
-        help="Run cost-effectiveness analysis"
-    )
+    cea_parser = subparsers.add_parser("cea", help="Run cost-effectiveness analysis")
     cea_parser.add_argument(
-        "--config",
-        type=str,
-        required=True,
-        help="Configuration file for CEA analysis"
+        "--config", type=str, required=True, help="Configuration file for CEA analysis"
     )
-    cea_parser.add_argument(
-        "--output",
-        type=str,
-        help="Output directory for results"
-    )
-    
+    cea_parser.add_argument("--output", type=str, help="Output directory for results")
+
     # DCEA Analysis command
     dcea_parser = subparsers.add_parser(
-        "dcea",
-        help="Run distributional cost-effectiveness analysis"
+        "dcea", help="Run distributional cost-effectiveness analysis"
     )
     dcea_parser.add_argument(
-        "--config",
-        type=str,
-        required=True,
-        help="Configuration file for DCEA analysis"
+        "--config", type=str, required=True, help="Configuration file for DCEA analysis"
     )
     dcea_parser.add_argument(
-        "--include-equity",
-        action="store_true",
-        help="Include equity analysis in DCEA"
+        "--include-equity", action="store_true", help="Include equity analysis in DCEA"
     )
-    
+
     # VOI Analysis command
-    voi_parser = subparsers.add_parser(
-        "voi",
-        help="Run value of information analysis"
-    )
+    voi_parser = subparsers.add_parser("voi", help="Run value of information analysis")
     voi_parser.add_argument(
-        "--config",
-        type=str,
-        required=True,
-        help="Configuration file for VOI analysis"
+        "--config", type=str, required=True, help="Configuration file for VOI analysis"
     )
     voi_parser.add_argument(
         "--type",
         choices=["evpi", "evppi", "evsi"],
         default="evpi",
-        help="Type of value of information to calculate"
+        help="Type of value of information to calculate",
     )
-    
+
     # BIA Analysis command
-    bia_parser = subparsers.add_parser(
-        "bia",
-        help="Run budget impact analysis"
-    )
+    bia_parser = subparsers.add_parser("bia", help="Run budget impact analysis")
     bia_parser.add_argument(
-        "--config",
-        type=str,
-        required=True,
-        help="Configuration file for BIA analysis"
+        "--config", type=str, required=True, help="Configuration file for BIA analysis"
     )
     bia_parser.add_argument(
         "--horizon",
         type=int,
         default=5,
-        help="Time horizon for budget impact projection"
+        help="Time horizon for budget impact projection",
     )
-    
+
     # Parse arguments
     parsed_args = parser.parse_args(args)
-    
+
     if parsed_args.command is None:
         parser.print_help()
         return 0
-    
+
     # Execute the command
     try:
         if parsed_args.command == "cea":
@@ -139,11 +108,11 @@ def main(args: Optional[list] = None) -> int:
 def run_cea_analysis(args) -> int:
     """Run cost-effectiveness analysis."""
     from .analysis.cea import run_analysis
-    
+
     try:
         # This would call the actual CEA engine with parameters from args
         print(f"Running CEA analysis with config: {args.config}")
-        if hasattr(args, 'output') and args.output:
+        if hasattr(args, "output") and args.output:
             print(f"Output directory: {args.output}")
         # run_analysis(config_file=args.config, output_dir=args.output)
         print("CEA analysis completed.")
@@ -156,11 +125,11 @@ def run_cea_analysis(args) -> int:
 def run_dcea_analysis(args) -> int:
     """Run distributional cost-effectiveness analysis."""
     from .analysis.dcea import run_analysis
-    
+
     try:
         # This would call the actual DCEA engine with parameters from args
         print(f"Running DCEA analysis with config: {args.config}")
-        if hasattr(args, 'include_equity') and args.include_equity:
+        if hasattr(args, "include_equity") and args.include_equity:
             print("Including equity analysis")
         # run_analysis(config_file=args.config, include_equity=args.include_equity)
         print("DCEA analysis completed.")
@@ -173,7 +142,7 @@ def run_dcea_analysis(args) -> int:
 def run_voi_analysis(args) -> int:
     """Run value of information analysis."""
     from .analysis.voi import run_analysis
-    
+
     try:
         # This would call the actual VOI engine with parameters from args
         print(f"Running {args.type.upper()} analysis with config: {args.config}")
@@ -188,7 +157,7 @@ def run_voi_analysis(args) -> int:
 def run_bia_analysis(args) -> int:
     """Run budget impact analysis."""
     from .analysis.bia import run_analysis
-    
+
     try:
         # This would call the actual BIA engine with parameters from args
         print(f"Running BIA analysis with config: {args.config}")

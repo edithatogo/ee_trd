@@ -13,7 +13,6 @@ from typing import Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -137,7 +136,7 @@ class HeadroomAnalysisEngine:
 
             # Handle case where current_price might be a dict
             if isinstance(current_price, dict):
-                current_price = current_price.get('price', strategy_data["cost"].mean())
+                current_price = current_price.get("price", strategy_data["cost"].mean())
 
             for wtp in wtp_grid:
                 metrics = self._calculate_headroom_metrics(
@@ -157,7 +156,8 @@ class HeadroomAnalysisEngine:
                 "discount_rate": self.discount_rate,
                 "time_horizon_years": self.time_horizon,
                 "n_wtp_points": n_wtp_points,
-                "n_strategies": len(psa_data["strategy"].unique()) - 1,  # Excluding baseline
+                "n_strategies": len(psa_data["strategy"].unique())
+                - 1,  # Excluding baseline
                 "total_scenarios": len(all_metrics),
             },
         )
@@ -189,7 +189,9 @@ class HeadroomAnalysisEngine:
         # At threshold: wtp_threshold * delta_effect = delta_cost + additional_cost
         # Therefore: threshold_price = current_price + (wtp_threshold * delta_effect - delta_cost)
         if delta_effect > 0:
-            threshold_price = current_price + (wtp_threshold * delta_effect - delta_cost)
+            threshold_price = current_price + (
+                wtp_threshold * delta_effect - delta_cost
+            )
             threshold_price = max(0, threshold_price)  # Can't be negative
         else:
             threshold_price = 0  # No headroom if no benefit
@@ -199,7 +201,9 @@ class HeadroomAnalysisEngine:
         headroom_multiple = threshold_price / current_price if current_price > 0 else 0
 
         # Calculate cost-effectiveness probability at current price
-        nmbs = wtp_threshold * (strategy_data["effect"] - baseline_data["effect"]) - (strategy_data["cost"] - baseline_data["cost"])
+        nmbs = wtp_threshold * (strategy_data["effect"] - baseline_data["effect"]) - (
+            strategy_data["cost"] - baseline_data["cost"]
+        )
         ce_probability = (nmbs > 0).mean()
 
         # Calculate expected headroom (considering uncertainty)
@@ -237,7 +241,9 @@ class HeadroomAnalysisEngine:
             current_prices[strategy] = float(strategy_data["cost"].mean())
         return current_prices
 
-    def _calculate_summary_stats(self, metrics: List[HeadroomMetrics]) -> Dict[str, Dict[str, float]]:
+    def _calculate_summary_stats(
+        self, metrics: List[HeadroomMetrics]
+    ) -> Dict[str, Dict[str, float]]:
         """Calculate summary statistics across all strategies and WTP thresholds."""
         if not metrics:
             return {}
@@ -256,7 +262,9 @@ class HeadroomAnalysisEngine:
                 "mean_headroom_multiple": strategy_data["headroom_multiple"].mean(),
                 "median_headroom_multiple": strategy_data["headroom_multiple"].median(),
                 "max_headroom_multiple": strategy_data["headroom_multiple"].max(),
-                "mean_ce_probability": strategy_data["cost_effective_probability"].mean(),
+                "mean_ce_probability": strategy_data[
+                    "cost_effective_probability"
+                ].mean(),
                 "max_threshold_price": strategy_data["threshold_price"].max(),
             }
 
@@ -322,12 +330,16 @@ class HeadroomAnalysisEngine:
                     results.append(result_row)
 
         sensitivity_df = pd.DataFrame(results)
-        logger.info(f"Sensitivity analysis completed with {len(sensitivity_df)} scenarios")
+        logger.info(
+            f"Sensitivity analysis completed with {len(sensitivity_df)} scenarios"
+        )
 
         return sensitivity_df
 
     @staticmethod
-    def _create_parameter_grid(parameter_ranges: Dict[str, Tuple[float, float]], n_samples: int) -> pd.DataFrame:
+    def _create_parameter_grid(
+        parameter_ranges: Dict[str, Tuple[float, float]], n_samples: int
+    ) -> pd.DataFrame:
         """Create parameter grid for sensitivity analysis using random sampling."""
         _param_names = list(parameter_ranges.keys())
 
@@ -344,7 +356,8 @@ class HeadroomAnalysisEngine:
     def _save_results_json(self, results_dict: Dict, output_path: Path) -> None:
         """Save headroom results to JSON file."""
         import json
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(output_path, 'w') as f:
+        with open(output_path, "w") as f:
             json.dump(results_dict, f, indent=2, default=str)

@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 
 class AnalysisType(Enum):
     """Enumeration of supported analysis types."""
+
     CUA = "cost_utility_analysis"
     DCEA = "distributional_cost_effectiveness_analysis"
     VOI = "value_of_information"
@@ -39,6 +40,7 @@ class AnalysisType(Enum):
 
 class EngineCapabilities(Enum):
     """Enumeration of engine capabilities."""
+
     ASYNC_EXECUTION = "async_execution"
     PARALLEL_PROCESSING = "parallel_processing"
     MEMORY_EFFICIENT = "memory_efficient"
@@ -52,6 +54,7 @@ class EngineCapabilities(Enum):
 @dataclass
 class EngineMetadata:
     """Metadata container for engine information and capabilities."""
+
     name: str
     version: str
     description: str
@@ -69,6 +72,7 @@ class EngineMetadata:
 @dataclass
 class EngineInput:
     """Standardized input container for analysis engines."""
+
     data: Any
     config: Dict[str, Any]
     metadata: Optional[Dict[str, Any]] = None
@@ -78,6 +82,7 @@ class EngineInput:
 @dataclass
 class EngineOutput:
     """Standardized output container for analysis engines."""
+
     results: Any
     metadata: Dict[str, Any] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
@@ -95,7 +100,9 @@ class BaseAnalysisEngine(ABC):
     metadata management.
     """
 
-    def __init__(self, config: Dict[str, Any], metadata: Optional[EngineMetadata] = None):
+    def __init__(
+        self, config: Dict[str, Any], metadata: Optional[EngineMetadata] = None
+    ):
         """
         Initialize the analysis engine.
 
@@ -203,7 +210,9 @@ class BaseAnalysisEngine(ABC):
         """
         # Auto-initialize for convenience in tests / interactive usage
         if not self._is_initialized:
-            logger.info(f"{self.metadata.name} engine not initialized: auto-initializing before run()")
+            logger.info(
+                f"{self.metadata.name} engine not initialized: auto-initializing before run()"
+            )
             try:
                 self.initialize()
             except Exception as e:
@@ -229,15 +238,27 @@ class BaseAnalysisEngine(ABC):
                     def __init__(self, df, perspective=None):
                         self.table = df
                         # Derive perspective from input config where possible
-                        self.perspective = perspective or (getattr(df, 'perspective', None) if hasattr(df, 'perspective') else None) or 'health_system'
+                        self.perspective = (
+                            perspective
+                            or (
+                                getattr(df, "perspective", None)
+                                if hasattr(df, "perspective")
+                                else None
+                            )
+                            or "health_system"
+                        )
 
                     @property
                     def strategies(self):
-                        return list(self.table['strategy'].unique())
+                        return list(self.table["strategy"].unique())
 
                     @property
                     def draws(self):
-                        return _pd.sort_values(self.table['draw'].unique()) if hasattr(_pd, 'sort_values') else list(sorted(self.table['draw'].unique()))
+                        return (
+                            _pd.sort_values(self.table["draw"].unique())
+                            if hasattr(_pd, "sort_values")
+                            else list(sorted(self.table["draw"].unique()))
+                        )
 
                     def __getattr__(self, item):
                         # Delegate to underlying DataFrame where reasonable
@@ -248,10 +269,17 @@ class BaseAnalysisEngine(ABC):
                         return True
 
                 input_data = EngineInput(
-                    data=_PSADataLike(df, perspective=input_data.config.get('perspective') if isinstance(input_data.config, dict) else None),
+                    data=_PSADataLike(
+                        df,
+                        perspective=(
+                            input_data.config.get("perspective")
+                            if isinstance(input_data.config, dict)
+                            else None
+                        ),
+                    ),
                     config=input_data.config,
                     metadata=input_data.metadata,
-                    parameters=input_data.parameters
+                    parameters=input_data.parameters,
                 )
 
             # Validate input
@@ -268,20 +296,22 @@ class BaseAnalysisEngine(ABC):
             output = EngineOutput(
                 results=results,
                 metadata={
-                    'engine_name': self.metadata.name,
-                    'engine_version': self.metadata.version,
-                    'execution_timestamp': time.time(),
-                    'input_hash': self._hash_input(input_data),
-                    **(input_data.metadata or {})
+                    "engine_name": self.metadata.name,
+                    "engine_version": self.metadata.version,
+                    "execution_timestamp": time.time(),
+                    "input_hash": self._hash_input(input_data),
+                    **(input_data.metadata or {}),
                 },
                 execution_time=execution_time,
-                memory_usage=memory_usage
+                memory_usage=memory_usage,
             )
 
             # Record execution
             self._record_execution(input_data, output)
 
-            logger.info(f"Successfully completed {self.metadata.name} analysis in {execution_time:.2f}s")
+            logger.info(
+                f"Successfully completed {self.metadata.name} analysis in {execution_time:.2f}s"
+            )
             return output
 
         except Exception as e:
@@ -292,13 +322,13 @@ class BaseAnalysisEngine(ABC):
             return EngineOutput(
                 results=None,
                 metadata={
-                    'engine_name': self.metadata.name,
-                    'engine_version': self.metadata.version,
-                    'execution_timestamp': time.time(),
-                    'error': str(e)
+                    "engine_name": self.metadata.name,
+                    "engine_version": self.metadata.version,
+                    "execution_timestamp": time.time(),
+                    "error": str(e),
                 },
                 errors=[str(e)],
-                execution_time=execution_time
+                execution_time=execution_time,
             )
 
     def _get_memory_usage(self) -> float:
@@ -310,6 +340,7 @@ class BaseAnalysisEngine(ABC):
         """
         try:
             import psutil
+
             process = psutil.Process()
             return process.memory_info().rss / 1024 / 1024  # Convert to MB
         except ImportError:
@@ -330,9 +361,9 @@ class BaseAnalysisEngine(ABC):
 
         # Create a normalized representation of the input
         input_dict = {
-            'data_type': str(type(input_data.data)),
-            'config': input_data.config,
-            'parameters': input_data.parameters or {}
+            "data_type": str(type(input_data.data)),
+            "config": input_data.config,
+            "parameters": input_data.parameters or {},
         }
 
         # Convert to JSON string for consistent hashing
@@ -349,13 +380,13 @@ class BaseAnalysisEngine(ABC):
             output: Output generated by the execution
         """
         execution_record = {
-            'timestamp': time.time(),
-            'input_hash': self._hash_input(input_data),
-            'execution_time': output.execution_time,
-            'memory_usage': output.memory_usage,
-            'success': len(output.errors) == 0,
-            'warnings_count': len(output.warnings),
-            'errors_count': len(output.errors)
+            "timestamp": time.time(),
+            "input_hash": self._hash_input(input_data),
+            "execution_time": output.execution_time,
+            "memory_usage": output.memory_usage,
+            "success": len(output.errors) == 0,
+            "warnings_count": len(output.warnings),
+            "errors_count": len(output.errors),
         }
 
         self._execution_history.append(execution_record)
@@ -429,9 +460,11 @@ class BaseAnalysisEngine(ABC):
         pass
 
 
-def create_engine_instance(engine_class: Type[BaseAnalysisEngine],
-                          config: Dict[str, Any],
-                          metadata: Optional[EngineMetadata] = None) -> BaseAnalysisEngine:
+def create_engine_instance(
+    engine_class: Type[BaseAnalysisEngine],
+    config: Dict[str, Any],
+    metadata: Optional[EngineMetadata] = None,
+) -> BaseAnalysisEngine:
     """
     Factory function for creating engine instances.
 

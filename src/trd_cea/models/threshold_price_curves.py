@@ -7,6 +7,7 @@ Probability-based curve: maximum price adjustment that keeps the strategy as the
 most likely to be cost-effective (highest probability of yielding the greatest
 net benefit among comparators).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -98,7 +99,9 @@ def load_psa(country: str, perspective: str) -> pd.DataFrame:
     return psa
 
 
-def pivot_arrays(psa: pd.DataFrame, strategies: List[str]) -> Tuple[np.ndarray, np.ndarray]:
+def pivot_arrays(
+    psa: pd.DataFrame, strategies: List[str]
+) -> Tuple[np.ndarray, np.ndarray]:
     cost = psa.pivot_table(
         index="iter", columns="strategy", values="incremental_cost", aggfunc="first"
     )
@@ -118,7 +121,11 @@ def pivot_arrays(psa: pd.DataFrame, strategies: List[str]) -> Tuple[np.ndarray, 
 
 
 def wtp_grid(country: str) -> np.ndarray:
-    return np.linspace(0, 100_000, 201) if country.upper() == "AU" else np.linspace(0, 60_000, 181)
+    return (
+        np.linspace(0, 100_000, 201)
+        if country.upper() == "AU"
+        else np.linspace(0, 60_000, 181)
+    )
 
 
 def value_based_price(expected_cost: float, expected_qaly: float, wtp: float) -> float:
@@ -127,7 +134,10 @@ def value_based_price(expected_cost: float, expected_qaly: float, wtp: float) ->
 
 
 def compute_vbp_curve(
-    inc_cost: np.ndarray, inc_qaly: np.ndarray, strategy_index: int, wtp_values: np.ndarray
+    inc_cost: np.ndarray,
+    inc_qaly: np.ndarray,
+    strategy_index: int,
+    wtp_values: np.ndarray,
 ) -> np.ndarray:
     mean_cost = inc_cost[:, strategy_index].mean()
     mean_qaly = inc_qaly[:, strategy_index].mean()
@@ -205,7 +215,13 @@ def plot_curves(
     output.parent.mkdir(parents=True, exist_ok=True)
 
     fig, ax = plt.subplots(figsize=(7, 5), dpi=300)
-    ax.plot(wtp_values, vbp, label="Expected-NMB threshold (VBP)", linewidth=2.0, color="#023047")
+    ax.plot(
+        wtp_values,
+        vbp,
+        label="Expected-NMB threshold (VBP)",
+        linewidth=2.0,
+        color="#023047",
+    )
     ax.plot(
         wtp_values,
         prob_curve,
@@ -236,16 +252,28 @@ def save_csv(
     vbp: np.ndarray,
     prob_curve: np.ndarray,
 ) -> None:
-    df = pd.DataFrame({"wtp": wtp, "vbp_price": vbp, "probability_threshold_price": prob_curve})
+    df = pd.DataFrame(
+        {"wtp": wtp, "vbp_price": vbp, "probability_threshold_price": prob_curve}
+    )
     df.to_csv(path, index=False)
 
 
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate threshold price curves from PSA results")
+    parser = argparse.ArgumentParser(
+        description="Generate threshold price curves from PSA results"
+    )
     parser.add_argument("--country", choices=["AU", "NZ"], required=True)
-    parser.add_argument("--perspective", required=True, help="Perspective name (must appear in config)")
-    parser.add_argument("--strategy", required=True, help="Strategy to analyse (must appear in config & PSA)")
-    parser.add_argument("--output", type=Path, required=True, help="Destination PNG file path")
+    parser.add_argument(
+        "--perspective", required=True, help="Perspective name (must appear in config)"
+    )
+    parser.add_argument(
+        "--strategy",
+        required=True,
+        help="Strategy to analyse (must appear in config & PSA)",
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True, help="Destination PNG file path"
+    )
     parser.add_argument(
         "--output-csv",
         type=Path,
@@ -278,7 +306,9 @@ def main(argv: Iterable[str] | None = None) -> None:
 
     psa = load_psa(args.country, args.perspective)
     available_strategies = [
-        strategy for strategy in config["strategies"] if strategy in psa["strategy"].unique()
+        strategy
+        for strategy in config["strategies"]
+        if strategy in psa["strategy"].unique()
     ]
     if not available_strategies:
         raise ValueError(
@@ -297,7 +327,9 @@ def main(argv: Iterable[str] | None = None) -> None:
 
     wtp_values = wtp_grid(args.country)
     vbp_curve = compute_vbp_curve(inc_cost, inc_qaly, strategy_index, wtp_values)
-    prob_curve = compute_probability_curve(inc_cost, inc_qaly, strategy_index, wtp_values)
+    prob_curve = compute_probability_curve(
+        inc_cost, inc_qaly, strategy_index, wtp_values
+    )
 
     plot_curves(
         wtp_values,

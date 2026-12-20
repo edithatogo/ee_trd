@@ -4,6 +4,7 @@ Two-way DSA for Ketamine vs ECT
 - Creates contour plot showing cost-effectiveness regions
 - Outputs two_way_dsa_{country}.csv with results grid
 """
+
 import pandas as pd
 import numpy as np
 import os
@@ -11,9 +12,12 @@ import matplotlib.pyplot as plt
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
+
 def main(country="AU"):
     # Load base parameters from parameters_psa.csv
-    params = pd.read_csv(os.path.join(script_dir, "../data/parameters_psa.csv")).set_index("Parameter")
+    params = pd.read_csv(
+        os.path.join(script_dir, "../data/parameters_psa.csv")
+    ).set_index("Parameter")
     costs = params["BaseValue"].to_dict()
 
     # Load cost inputs
@@ -43,11 +47,11 @@ def main(country="AU"):
         c_ket = 8 * get(f"Cost ketamine session {country}", 300)
 
         # very simplified 5y QALY calc
-        q_ect = ((1-p_ect)*util_dep + p_ect*util_rem)*5.0
-        q_ket = ((1-p_ket)*util_dep + p_ket*util_rem)*5.0
+        q_ect = ((1 - p_ect) * util_dep + p_ect * util_rem) * 5.0
+        q_ket = ((1 - p_ket) * util_dep + p_ket * util_rem) * 5.0
         inc_cost = c_ket - c_ect
         inc_q = q_ket - q_ect
-        inc_nmb = inc_q*wtp - inc_cost
+        inc_nmb = inc_q * wtp - inc_cost
         return inc_nmb
 
     # Two-way DSA: ECT remission vs Ketamine remission
@@ -58,12 +62,14 @@ def main(country="AU"):
     for p_ect in ect_remission_range:
         for p_ket in ket_remission_range:
             nmb = evaluate(p_ect, p_ket)
-            results.append({
-                "ECT_remission": p_ect,
-                "Ketamine_remission": p_ket,
-                "Incremental_NMB": nmb,
-                "Cost_effective": "Yes" if nmb >= 0 else "No"
-            })
+            results.append(
+                {
+                    "ECT_remission": p_ect,
+                    "Ketamine_remission": p_ket,
+                    "Incremental_NMB": nmb,
+                    "Cost_effective": "Yes" if nmb >= 0 else "No",
+                }
+            )
 
     # Save results
     df = pd.DataFrame(results)
@@ -78,18 +84,23 @@ def main(country="AU"):
             Z[j, i] = evaluate(p_ect, p_ket)  # Note: meshgrid indexing
 
     plt.figure(figsize=(10, 8))
-    contour = plt.contourf(X, Y, Z, levels=np.linspace(Z.min(), Z.max(), 20), cmap='RdYlGn')
-    plt.colorbar(contour, label='Incremental NMB')
-    plt.contour(X, Y, Z, levels=[0], colors='black', linewidths=2, linestyles='--')
-    plt.xlabel('ECT Remission Rate')
-    plt.ylabel('Ketamine Remission Rate')
-    plt.title(f'Two-way Sensitivity Analysis: ECT vs Ketamine Remission\n{country} (WTP = ${wtp:,})')
+    contour = plt.contourf(
+        X, Y, Z, levels=np.linspace(Z.min(), Z.max(), 20), cmap="RdYlGn"
+    )
+    plt.colorbar(contour, label="Incremental NMB")
+    plt.contour(X, Y, Z, levels=[0], colors="black", linewidths=2, linestyles="--")
+    plt.xlabel("ECT Remission Rate")
+    plt.ylabel("Ketamine Remission Rate")
+    plt.title(
+        f"Two-way Sensitivity Analysis: ECT vs Ketamine Remission\n{country} (WTP = ${wtp:,})"
+    )
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig(f'two_way_dsa_{country}.png', dpi=300, bbox_inches='tight')
+    plt.savefig(f"two_way_dsa_{country}.png", dpi=300, bbox_inches="tight")
     plt.close()
 
     print(f"Saved two_way_dsa_{country}.csv and two_way_dsa_{country}.png")
+
 
 if __name__ == "__main__":
     for country in ["AU", "NZ"]:

@@ -31,17 +31,15 @@ def setup_logging(verbose: bool = False) -> None:
     level = logging.DEBUG if verbose else logging.INFO
     logging.basicConfig(
         level=level,
-        format='%(asctime)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.StreamHandler(sys.stdout)
-        ]
+        format="%(asctime)s - %(levelname)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stdout)],
     )
 
 
 def parse_arguments() -> argparse.Namespace:
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description='Run Real Options Analysis for Health Economic Evaluation',
+        description="Run Real Options Analysis for Health Economic Evaluation",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -64,101 +62,87 @@ Examples:
     --time-horizon 7.0 \\
     --volatility 0.25 \\
     --output results/roa_custom_params.json
-        """
+        """,
     )
 
     # Required arguments
     parser.add_argument(
-        '--psa-data',
-        required=True,
-        help='Path to PSA data file (CSV or JSON)'
+        "--psa-data", required=True, help="Path to PSA data file (CSV or JSON)"
     )
 
     parser.add_argument(
-        '--output',
-        required=True,
-        help='Output path for ROA results (JSON format)'
+        "--output", required=True, help="Output path for ROA results (JSON format)"
     )
 
     # Optional analysis parameters
     parser.add_argument(
-        '--strategies',
-        nargs='+',
-        help='List of strategies to analyze (default: all)'
+        "--strategies", nargs="+", help="List of strategies to analyze (default: all)"
     )
 
     parser.add_argument(
-        '--perspective',
-        choices=['health_system', 'societal'],
-        default='health_system',
-        help='Analysis perspective (default: health_system)'
+        "--perspective",
+        choices=["health_system", "societal"],
+        default="health_system",
+        help="Analysis perspective (default: health_system)",
     )
 
     parser.add_argument(
-        '--option-types',
-        nargs='+',
-        choices=['delay', 'abandon', 'expand', 'switch'],
-        default=['delay', 'abandon', 'expand'],
-        help='Types of real options to value (default: delay abandon expand)'
+        "--option-types",
+        nargs="+",
+        choices=["delay", "abandon", "expand", "switch"],
+        default=["delay", "abandon", "expand"],
+        help="Types of real options to value (default: delay abandon expand)",
     )
 
     # ROA model parameters
     parser.add_argument(
-        '--risk-free-rate',
+        "--risk-free-rate",
         type=float,
         default=0.03,
-        help='Risk-free discount rate (default: 0.03)'
+        help="Risk-free discount rate (default: 0.03)",
     )
 
     parser.add_argument(
-        '--time-horizon',
+        "--time-horizon",
         type=float,
         default=5.0,
-        help='Time horizon for options in years (default: 5.0)'
+        help="Time horizon for options in years (default: 5.0)",
     )
 
     parser.add_argument(
-        '--volatility',
+        "--volatility",
         type=float,
-        help='Volatility assumption (default: estimated from data)'
+        help="Volatility assumption (default: estimated from data)",
     )
 
     # Plotting options
     parser.add_argument(
-        '--plots-dir',
-        help='Directory to save plots (creates multiple plot files)'
+        "--plots-dir", help="Directory to save plots (creates multiple plot files)"
     )
 
     parser.add_argument(
-        '--include-all-strategies',
-        action='store_true',
+        "--include-all-strategies",
+        action="store_true",
         default=True,
-        help='Include all 10 treatment strategies in plots even if they lack data (default: True)'
+        help="Include all 10 treatment strategies in plots even if they lack data (default: True)",
     )
 
-    parser.add_argument(
-        '--no-plots',
-        action='store_true',
-        help='Skip plot generation'
-    )
+    parser.add_argument("--no-plots", action="store_true", help="Skip plot generation")
 
     # Output options
     parser.add_argument(
-        '--summary-table',
-        help='Output path for summary table (CSV format)'
+        "--summary-table", help="Output path for summary table (CSV format)"
     )
 
     # Logging and debugging
     parser.add_argument(
-        '--verbose', '-v',
-        action='store_true',
-        help='Enable verbose logging'
+        "--verbose", "-v", action="store_true", help="Enable verbose logging"
     )
 
     parser.add_argument(
-        '--dry-run',
-        action='store_true',
-        help='Validate inputs without running analysis'
+        "--dry-run",
+        action="store_true",
+        help="Validate inputs without running analysis",
     )
 
     return parser.parse_args()
@@ -201,7 +185,7 @@ def run_roa_analysis(args: argparse.Namespace) -> Optional[ROAResults]:
         engine = RealOptionsEngine(
             risk_free_rate=args.risk_free_rate,
             time_horizon=args.time_horizon,
-            volatility_assumption=args.volatility
+            volatility_assumption=args.volatility,
         )
 
         # Load PSA data
@@ -214,7 +198,7 @@ def run_roa_analysis(args: argparse.Namespace) -> Optional[ROAResults]:
             psa_data=psa_data,
             strategies=args.strategies,
             perspective=args.perspective,
-            option_types=args.option_types
+            option_types=args.option_types,
         )
 
         # Save results
@@ -233,13 +217,13 @@ def run_roa_analysis(args: argparse.Namespace) -> Optional[ROAResults]:
             plots_created = plotter.create_roa_report_plots(
                 results,
                 args.plots_dir,
-                include_all_strategies=args.include_all_strategies
+                include_all_strategies=args.include_all_strategies,
             )
 
             logging.info(f"Created {len(plots_created)} plots:")
             for plot_name, plot_path in plots_created.items():
                 logging.info(f"  - {plot_name}: {plot_path}")
-            
+
             # Validate plot completeness
             # Note: ROA plots are saved directly to files by create_roa_report_plots
             # Full validation would require loading saved matplotlib figures
@@ -253,15 +237,16 @@ def run_roa_analysis(args: argparse.Namespace) -> Optional[ROAResults]:
         logging.error(f"ROA analysis failed: {str(e)}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         return None
 
 
 def print_summary(results: ROAResults) -> None:
     """Print analysis summary to console."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("REAL OPTIONS ANALYSIS SUMMARY")
-    print("="*60)
+    print("=" * 60)
 
     print(f"\nStrategies analyzed: {len(results.strategies)}")
     print(f"Options valued: {len(results.options)}")
@@ -271,9 +256,7 @@ def print_summary(results: ROAResults) -> None:
 
     # Sort strategies by total value
     sorted_strategies = sorted(
-        results.total_value_with_options.items(),
-        key=lambda x: x[1],
-        reverse=True
+        results.total_value_with_options.items(), key=lambda x: x[1], reverse=True
     )
 
     for i, (strategy, total_value) in enumerate(sorted_strategies, 1):
@@ -300,7 +283,7 @@ def print_summary(results: ROAResults) -> None:
     total_flexibility = sum(results.value_of_flexibility.values())
     print(f"\nTotal Value of Flexibility: ${total_flexibility:,.0f}")
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
 
 
 def main() -> int:
@@ -330,5 +313,5 @@ def main() -> int:
     return 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

@@ -16,111 +16,128 @@ import logging
 from typing import Dict, List, Any
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 
 class RepositoryOrchestrator:
     """
-    Orchestrates the complete transformation of the repository from 
+    Orchestrates the complete transformation of the repository from
     research-focused to data science toolkit focused.
     """
-    
+
     def __init__(self, root_dir: str = "."):
         self.root_dir = Path(root_dir).resolve()
         self.original_structure = {}
         self.transformation_log = []
-        
+
         # Define the clean structure we want
         self.target_structure = {
-            'analysis': [
-                'cea/', 'dcea/', 'voi/', 'bia/', 
-                'mcda/', 'vbp/', 'cma/', 'psa/', 
-                'dsa/', 'nma/', 'roa/', 'roi/',
-                'cca/', 'headroom/', 'subgroup/', 
-                'scenario/', 'capacity_constraints/',
-                'implementation_costs/', 'policy_realism/',
-                'adverse_events/', 'time_to_benefit/',
-                'external_validation/', 'markov/'
+            "analysis": [
+                "cea/",
+                "dcea/",
+                "voi/",
+                "bia/",
+                "mcda/",
+                "vbp/",
+                "cma/",
+                "psa/",
+                "dsa/",
+                "nma/",
+                "roa/",
+                "roi/",
+                "cca/",
+                "headroom/",
+                "subgroup/",
+                "scenario/",
+                "capacity_constraints/",
+                "implementation_costs/",
+                "policy_realism/",
+                "adverse_events/",
+                "time_to_benefit/",
+                "external_validation/",
+                "markov/",
             ],
-            'scripts': [
-                'core/', 'models/', 'analysis/', 'plotting/'
-            ],
-            'config': [],
-            'data': ['input_schemas/', 'output_schemas/'],
-            'docs': [],
-            'tests': ['unit/', 'integration/', 'performance/'],
-            'results': []
+            "scripts": ["core/", "models/", "analysis/", "plotting/"],
+            "config": [],
+            "data": ["input_schemas/", "output_schemas/"],
+            "docs": [],
+            "tests": ["unit/", "integration/", "performance/"],
+            "results": [],
         }
-    
+
     def backup_original_structure(self):
         """Backup the original repository structure."""
         logger.info("Backing up original repository structure...")
-        
+
         structure_backup = self.root_dir / "REPOSITORY_STRUCTURE_BACKUP.json"
         original_files = []
-        
+
         for root, dirs, files in os.walk(self.root_dir):
             for file in files:
                 file_path = Path(root) / file
-                if '.git' not in str(file_path) and '__pycache__' not in str(file_path):
+                if ".git" not in str(file_path) and "__pycache__" not in str(file_path):
                     rel_path = file_path.relative_to(self.root_dir)
                     original_files.append(str(rel_path))
-        
+
         self.original_structure = {
-            'timestamp': str(datetime.now()),
-            'root_directory': str(self.root_dir),
-            'file_count': len(original_files),
-            'files': original_files
+            "timestamp": str(datetime.now()),
+            "root_directory": str(self.root_dir),
+            "file_count": len(original_files),
+            "files": original_files,
         }
-        
-        with open(structure_backup, 'w') as f:
+
+        with open(structure_backup, "w") as f:
             json.dump(self.original_structure, f, indent=2)
-        
-        logger.info(f"Original structure backed up to {structure_backup} ({len(original_files)} files)")
-    
+
+        logger.info(
+            f"Original structure backed up to {structure_backup} ({len(original_files)} files)"
+        )
+
     def clean_manuscript_files(self):
         """Remove manuscript-specific files and directories."""
         logger.info("Removing manuscript-specific files...")
-        
+
         manuscript_patterns = [
-            'manuscript/',
-            'manuscript_*.md',
-            'comprehensive_health_economic_report*.md',
-            '*bibliography*.md',
-            '*reference*.md',
-            '*protocol*.md',
-            '*methods*.md',
-            '*results_summary*.md',
-            '*feature_matrix*.md',
-            '*parity*.md',
-            '*validation*.md',
-            'FIGURE_GENERATION_STATUS.md',
-            'FINAL_FIGURE_GENERATION_REPORT.md',
-            'IMPLEMENTATION_PLAN_REMAINING_FIGURES.md',
-            'FINAL_IMPLEMENTATION_SUMMARY.md',
-            'DESIGN_IMPLEMENTATION_ASSESSMENT.md',
-            'FEATURE_AUDIT.md',
-            'FEATURE_MATRIX*.md',
-            'QWEN.md',
-            '*PERCENT_COMPLETE.md',
-            'COMPLETENESS*.md',
-            'COMPREHENSIVE*.md',
-            'V4_COMPLETION*.md',
-            'PROGRESS_UPDATE*.md',
-            'logging_improvement_plan.md',
-            'completeness_improvement_plan.md',
-            'bibliography_standardization_plan.md',
-            'debug_output*.txt',
-            'lint_output.txt',
-            'profile_output.txt',
-            'coverage.xml',
-            '*.enl',  # EndNote files
-            'ECT vs Ketamine.Data/',  # Data files specific to manuscript
+            "manuscript/",
+            "manuscript_*.md",
+            "comprehensive_health_economic_report*.md",
+            "*bibliography*.md",
+            "*reference*.md",
+            "*protocol*.md",
+            "*methods*.md",
+            "*results_summary*.md",
+            "*feature_matrix*.md",
+            "*parity*.md",
+            "*validation*.md",
+            "FIGURE_GENERATION_STATUS.md",
+            "FINAL_FIGURE_GENERATION_REPORT.md",
+            "IMPLEMENTATION_PLAN_REMAINING_FIGURES.md",
+            "FINAL_IMPLEMENTATION_SUMMARY.md",
+            "DESIGN_IMPLEMENTATION_ASSESSMENT.md",
+            "FEATURE_AUDIT.md",
+            "FEATURE_MATRIX*.md",
+            "QWEN.md",
+            "*PERCENT_COMPLETE.md",
+            "COMPLETENESS*.md",
+            "COMPREHENSIVE*.md",
+            "V4_COMPLETION*.md",
+            "PROGRESS_UPDATE*.md",
+            "logging_improvement_plan.md",
+            "completeness_improvement_plan.md",
+            "bibliography_standardization_plan.md",
+            "debug_output*.txt",
+            "lint_output.txt",
+            "profile_output.txt",
+            "coverage.xml",
+            "*.enl",  # EndNote files
+            "ECT vs Ketamine.Data/",  # Data files specific to manuscript
         ]
-        
+
         removed_count = 0
-        
+
         for pattern in manuscript_patterns:
             for file_path in self.root_dir.glob(pattern):
                 try:
@@ -131,77 +148,83 @@ class RepositoryOrchestrator:
                         logger.debug(f"Removed file: {file_path}")
                     elif file_path.is_dir():
                         shutil.rmtree(file_path)
-                        self.transformation_log.append(f"Removed directory: {file_path}")
+                        self.transformation_log.append(
+                            f"Removed directory: {file_path}"
+                        )
                         removed_count += 1
                         logger.debug(f"Removed directory: {file_path}")
                 except Exception as e:
                     logger.warning(f"Could not remove {file_path}: {str(e)}")
-        
+
         logger.info(f"Removed {removed_count} manuscript-related files/directories")
-    
+
     def reorganize_directories(self):
         """Reorganize directories to match data science toolkit structure."""
         logger.info("Reorganizing directories...")
-        
+
         # Create target directories
         for dir_name, subdirs in self.target_structure.items():
             target_dir = self.root_dir / dir_name
             target_dir.mkdir(exist_ok=True)
             logger.debug(f"Ensured directory exists: {target_dir}")
-            
+
             for subdir in subdirs:
                 (target_dir / subdir).mkdir(exist_ok=True)
                 logger.debug(f"Ensured subdirectory exists: {target_dir / subdir}")
-        
+
         # Move analysis-related files to appropriate locations
-        analysis_source_dirs = ['analysis', 'scripts', 'data_schemas']
-        
+        analysis_source_dirs = ["analysis", "scripts", "data_schemas"]
+
         for src_dir_name in analysis_source_dirs:
             src_dir = self.root_dir / src_dir_name
             if src_dir.exists() and src_dir.is_dir():
                 # Move content to new structure while preserving important content
                 self._move_analysis_content(src_dir, src_dir_name)
-        
+
         logger.info("Directory reorganization completed")
-    
+
     def _move_analysis_content(self, src_dir: Path, category: str):
         """Move content from source directory to appropriate target locations."""
         # For analysis engines, move to scripts/models
         engines_dir = src_dir / "engines" if (src_dir / "engines").exists() else src_dir
         models_dest = self.root_dir / "scripts" / "models"
-        
+
         if engines_dir.exists():
             for engine_file in engines_dir.rglob("*.py"):
-                if not any(skip in str(engine_file) for skip in [".git", "__pycache__"]):
+                if not any(
+                    skip in str(engine_file) for skip in [".git", "__pycache__"]
+                ):
                     dest_file = models_dest / engine_file.name
                     if not dest_file.exists():  # Don't overwrite
                         try:
                             shutil.copy2(engine_file, dest_file)
-                            self.transformation_log.append(f"Copied engine: {engine_file} -> {dest_file}")
+                            self.transformation_log.append(
+                                f"Copied engine: {engine_file} -> {dest_file}"
+                            )
                         except Exception as e:
                             logger.warning(f"Could not copy {engine_file}: {str(e)}")
-    
+
     def create_modern_package_structure(self):
         """Create a modern Python package structure."""
         logger.info("Creating modern Python package structure...")
-        
+
         # Create __init__.py files where needed
         package_dirs = [
             self.root_dir / "scripts",
             self.root_dir / "scripts" / "core",
-            self.root_dir / "scripts" / "models", 
+            self.root_dir / "scripts" / "models",
             self.root_dir / "scripts" / "analysis",
-            self.root_dir / "scripts" / "plotting"
+            self.root_dir / "scripts" / "plotting",
         ]
-        
+
         for pkg_dir in package_dirs:
             init_file = pkg_dir / "__init__.py"
             if not init_file.exists():
                 init_file.touch()
                 logger.debug(f"Created __init__.py: {init_file}")
-        
+
         # Create pyproject.toml for modern Python packaging
-        pyproject_content = '''[build-system]
+        pyproject_content = """[build-system]
 requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
@@ -264,18 +287,18 @@ trd-cea-analyze = "scripts.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["scripts*"]
-'''
-        
+"""
+
         pyproject_file = self.root_dir / "pyproject.toml"
-        with open(pyproject_file, 'w') as f:
+        with open(pyproject_file, "w") as f:
             f.write(pyproject_content)
-        
+
         logger.info(f"Created modern package configuration: {pyproject_file}")
-    
+
     def update_readme(self):
         """Update README.md to focus on data science toolkit."""
         logger.info("Updating README.md...")
-        
+
         readme_content = """# TRD CEA Toolkit: Health Economic Evaluation Tools
 
 This repository contains a comprehensive toolkit for conducting health economic evaluations 
@@ -380,17 +403,17 @@ If you use this toolkit in your research, please consider citing:
 Dylan A Mordaunt (2025). TRD CEA Toolkit: Health Economic Evaluation Tools. 
 Available at https://github.com/edithatogo/ee_trd
 """
-        
+
         readme_file = self.root_dir / "README.md"
-        with open(readme_file, 'w') as f:
+        with open(readme_file, "w") as f:
             f.write(readme_content)
-        
+
         logger.info(f"Updated README.md: {readme_file}")
-    
+
     def create_requirements(self):
         """Create comprehensive requirements file."""
         logger.info("Creating requirements.txt...")
-        
+
         requirements_content = """# Core dependencies
 pandas>=1.5.0
 numpy>=1.24.0
@@ -425,28 +448,28 @@ ipykernel
 sphinx>=5.0.0
 sphinx-rtd-theme
 """
-        
+
         req_file = self.root_dir / "requirements.txt"
-        with open(req_file, 'w') as f:
+        with open(req_file, "w") as f:
             f.write(requirements_content)
-        
+
         logger.info(f"Created requirements.txt: {req_file}")
-    
+
     def setup_testing_framework(self):
         """Set up comprehensive testing framework."""
         logger.info("Setting up testing framework...")
-        
+
         # Create test directory structure
         test_dirs = [
-            'tests/unit',
-            'tests/integration', 
-            'tests/performance',
-            'tests/regression'
+            "tests/unit",
+            "tests/integration",
+            "tests/performance",
+            "tests/regression",
         ]
-        
+
         for test_dir in test_dirs:
             (self.root_dir / test_dir).mkdir(exist_ok=True)
-        
+
         # Create basic test configuration
         pytest_config = """[tool:pytest]
 testpaths = tests
@@ -481,20 +504,20 @@ exclude_lines =
     if TYPE_CHECKING:
     if typing.TYPE_CHECKING:
 """
-        
+
         pytest_cfg_file = self.root_dir / "pytest.ini"
-        with open(pytest_cfg_file, 'w') as f:
+        with open(pytest_cfg_file, "w") as f:
             f.write(pytest_config)
-        
+
         logger.info(f"Created test configuration: {pytest_cfg_file}")
-    
+
     def generate_documentation_stub(self):
         """Generate basic documentation structure."""
         logger.info("Generating documentation structure...")
-        
+
         docs_dir = self.root_dir / "docs"
         docs_dir.mkdir(exist_ok=True)
-        
+
         # Create basic doc files
         doc_files = {
             "index.md": """# TRD CEA Toolkit Documentation
@@ -524,19 +547,19 @@ Overview of the different analysis types available in the toolkit.
             "api.md": """# API Reference
 
 Detailed API documentation for all modules and functions.
-"""
+""",
         }
-        
+
         for filename, content in doc_files.items():
-            with open(docs_dir / filename, 'w') as f:
+            with open(docs_dir / filename, "w") as f:
                 f.write(content)
-        
+
         logger.info(f"Created documentation structure in {docs_dir}")
-    
+
     def create_contributing_guide(self):
         """Create contributing guide."""
         logger.info("Creating contributing guide...")
-        
+
         contrib_content = """# Contributing to TRD CEA Toolkit
 
 We love your input! We want to make contributing to this project as easy and transparent as possible, whether it's:
@@ -592,20 +615,20 @@ We use GitHub issues to track public bugs. Report a bug by [opening a new issue]
 
 By contributing, you agree that your contributions will be licensed under its Apache 2.0 License.
 """
-        
+
         contrib_file = self.root_dir / "CONTRIBUTING.md"
-        with open(contrib_file, 'w') as f:
+        with open(contrib_file, "w") as f:
             f.write(contrib_content)
-        
+
         logger.info(f"Created contributing guide: {contrib_file}")
-    
+
     def finalize_transformation(self):
         """Finalize the repository transformation."""
         logger.info("Finalizing repository transformation...")
-        
+
         # Create transformation log
         log_file = self.root_dir / "TRANSFORMATION_LOG.md"
-        with open(log_file, 'w') as f:
+        with open(log_file, "w") as f:
             f.write(f"""# Repository Transformation Log
 
 **Date**: {datetime.now().isoformat()}
@@ -616,7 +639,7 @@ By contributing, you agree that your contributions will be licensed under its Ap
 """)
             for log_entry in self.transformation_log:
                 f.write(f"- {log_entry}\n")
-        
+
         # Create .gitignore if it doesn't exist
         gitignore_content = """# Python
 __pycache__/
@@ -691,36 +714,38 @@ config/local.*
 # Jupyter checkpoints
 **/.ipynb_checkpoints
 """
-        
+
         gitignore_file = self.root_dir / ".gitignore"
-        with open(gitignore_file, 'w') as f:
+        with open(gitignore_file, "w") as f:
             f.write(gitignore_content)
-        
+
         logger.info("Repository transformation completed successfully!")
-        
+
         summary = {
-            'timestamp': str(datetime.now()),
-            'root_directory': str(self.root_dir),
-            'transformation_steps_completed': len(self.transformation_log),
-            'files_processed': len([p for p in self.root_dir.rglob("*") if p.is_file()]),
-            'directories_organized': list(self.target_structure.keys()),
-            'transformation_log': str(log_file)
+            "timestamp": str(datetime.now()),
+            "root_directory": str(self.root_dir),
+            "transformation_steps_completed": len(self.transformation_log),
+            "files_processed": len(
+                [p for p in self.root_dir.rglob("*") if p.is_file()]
+            ),
+            "directories_organized": list(self.target_structure.keys()),
+            "transformation_log": str(log_file),
         }
-        
+
         return summary
 
 
 def main():
     """Main execution function to orchestrate the full transformation."""
     print("Starting repository transformation to data science toolkit...")
-    
+
     # Initialize orchestrator
     orchestrator = RepositoryOrchestrator()
-    
+
     # Execute transformation steps
     steps = [
         ("Backup original structure", orchestrator.backup_original_structure),
-        ("Clean manuscript files", orchestrator.clean_manuscript_files), 
+        ("Clean manuscript files", orchestrator.clean_manuscript_files),
         ("Reorganize directories", orchestrator.reorganize_directories),
         ("Create package structure", orchestrator.create_modern_package_structure),
         ("Update README", orchestrator.update_readme),
@@ -728,9 +753,9 @@ def main():
         ("Setup testing", orchestrator.setup_testing_framework),
         ("Generate docs", orchestrator.generate_documentation_stub),
         ("Create contrib guide", orchestrator.create_contributing_guide),
-        ("Finalize transformation", orchestrator.finalize_transformation)
+        ("Finalize transformation", orchestrator.finalize_transformation),
     ]
-    
+
     results = {}
     for step_name, step_func in steps:
         print(f"Executing: {step_name}...")
@@ -742,19 +767,19 @@ def main():
         except Exception as e:
             print(f"✗ Failed: {step_name} - {str(e)}")
             raise
-    
-    print("\n" + "="*60)
+
+    print("\n" + "=" * 60)
     print("REPOSITORY TRANSFORMATION COMPLETED SUCCESSFULLY!")
-    print("="*60)
+    print("=" * 60)
     print("\nKey achievements:")
     print("- Clean data science toolkit structure created")
-    print("- Manuscript-specific files removed") 
+    print("- Manuscript-specific files removed")
     print("- Modern Python packaging implemented")
     print("- Comprehensive documentation structure added")
     print("- Testing framework configured")
     print("- Analysis examples organized by type")
     print("\nThe repository is now ready for GitHub publication!")
-    
+
     return results
 
 

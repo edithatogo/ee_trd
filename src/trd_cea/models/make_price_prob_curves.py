@@ -11,6 +11,7 @@ as a function of alternative prices. Two curves are produced per therapy:
 
 Results are written to CSV and plotted (PNG + SVG).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,11 +29,15 @@ import yaml
 # ---------------------------------------------------------------------------
 
 
-DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "strategies.yml"
+DEFAULT_CONFIG_PATH = (
+    Path(__file__).resolve().parent.parent / "config" / "strategies.yml"
+)
 
 
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Price–probability curves from PSA data")
+    parser = argparse.ArgumentParser(
+        description="Price–probability curves from PSA data"
+    )
     parser.add_argument("--psa", type=Path, required=True, help="Path to PSA CSV file")
     parser.add_argument(
         "--base",
@@ -155,7 +160,9 @@ def normalise_perspective(requested: str, available: List[str]) -> str:
     )
 
 
-def standardise_columns(df: pd.DataFrame, draw_col: str | None, cost_col: str | None, effect_col: str | None) -> pd.DataFrame:
+def standardise_columns(
+    df: pd.DataFrame, draw_col: str | None, cost_col: str | None, effect_col: str | None
+) -> pd.DataFrame:
     df = df.copy()
 
     # Strategy column
@@ -205,7 +212,9 @@ def standardise_columns(df: pd.DataFrame, draw_col: str | None, cost_col: str | 
     return df
 
 
-def filter_perspective(df: pd.DataFrame, perspective: str, perspective_col: str | None) -> pd.DataFrame:
+def filter_perspective(
+    df: pd.DataFrame, perspective: str, perspective_col: str | None
+) -> pd.DataFrame:
     if perspective_col is None:
         return df
     if perspective_col not in df.columns:
@@ -217,8 +226,12 @@ def filter_perspective(df: pd.DataFrame, perspective: str, perspective_col: str 
 
 
 def prepare_wide(df: pd.DataFrame, strategies: List[str]) -> pd.DataFrame:
-    pivot_cost = df.pivot_table(index="draw", columns="strategy", values="cost", aggfunc="first")
-    pivot_effect = df.pivot_table(index="draw", columns="strategy", values="effect", aggfunc="first")
+    pivot_cost = df.pivot_table(
+        index="draw", columns="strategy", values="cost", aggfunc="first"
+    )
+    pivot_effect = df.pivot_table(
+        index="draw", columns="strategy", values="effect", aggfunc="first"
+    )
 
     for strategy in strategies:
         if strategy not in pivot_cost.columns:
@@ -228,7 +241,9 @@ def prepare_wide(df: pd.DataFrame, strategies: List[str]) -> pd.DataFrame:
     merged_cost = pivot_cost[strategies]
     merged_effect = pivot_effect[strategies]
     if merged_cost.isna().any().any() or merged_effect.isna().any().any():
-        raise ValueError("Missing cost/effect values after pivot; ensure draw IDs align across strategies")
+        raise ValueError(
+            "Missing cost/effect values after pivot; ensure draw IDs align across strategies"
+        )
 
     wide = pd.concat({"cost": merged_cost, "effect": merged_effect}, axis=1)
     wide.sort_index(inplace=True)
@@ -250,7 +265,9 @@ def price_grid(price_min: float, price_max: float, price_step: float) -> np.ndar
     return grid
 
 
-def compute_probability_curve(delta_effect: np.ndarray, delta_k: np.ndarray, price_grid: np.ndarray, wtp: float) -> np.ndarray:
+def compute_probability_curve(
+    delta_effect: np.ndarray, delta_k: np.ndarray, price_grid: np.ndarray, wtp: float
+) -> np.ndarray:
     prob = []
     for price in price_grid:
         nmb = wtp * delta_effect - (delta_k + price)
@@ -258,13 +275,17 @@ def compute_probability_curve(delta_effect: np.ndarray, delta_k: np.ndarray, pri
     return np.array(prob)
 
 
-def expected_nmb_threshold(delta_effect: np.ndarray, delta_k: np.ndarray, wtp: float) -> float:
+def expected_nmb_threshold(
+    delta_effect: np.ndarray, delta_k: np.ndarray, wtp: float
+) -> float:
     exp_delta_e = delta_effect.mean()
     exp_delta_k = delta_k.mean()
     return wtp * exp_delta_e - exp_delta_k
 
 
-def crossing_price(prices: np.ndarray, probabilities: np.ndarray, target: float = 0.5) -> float | None:
+def crossing_price(
+    prices: np.ndarray, probabilities: np.ndarray, target: float = 0.5
+) -> float | None:
     above = probabilities >= target
     if not np.any(above):
         return None
@@ -298,11 +319,17 @@ def plot_curves(
     plt.style.use("seaborn-v0_8-darkgrid")
     fig, ax = plt.subplots(figsize=(8, 6), dpi=300)
 
-    colors = plt.rcParams["axes.prop_cycle"].by_key().get("color", ["#1f77b4", "#ff7f0e", "#2ca02c"])
+    colors = (
+        plt.rcParams["axes.prop_cycle"]
+        .by_key()
+        .get("color", ["#1f77b4", "#ff7f0e", "#2ca02c"])
+    )
     color_map = {name: colors[i % len(colors)] for i, name in enumerate(curves.keys())}
 
     for therapy, probs in curves.items():
-        ax.plot(price_grid, probs, label=therapy, linewidth=2.0, color=color_map[therapy])
+        ax.plot(
+            price_grid, probs, label=therapy, linewidth=2.0, color=color_map[therapy]
+        )
         current_price = current_prices.get(therapy)
         if current_price is not None:
             ax.axvline(
@@ -327,7 +354,12 @@ def plot_curves(
     plt.close(fig)
 
 
-def export_csv(outdir: Path, perspective: str, price_grid: np.ndarray, curves: Dict[str, np.ndarray]) -> Path:
+def export_csv(
+    outdir: Path,
+    perspective: str,
+    price_grid: np.ndarray,
+    curves: Dict[str, np.ndarray],
+) -> Path:
     rows = []
     for therapy, probs in curves.items():
         for price, prob in zip(price_grid, probs):
@@ -351,7 +383,9 @@ def main(argv: Iterable[str] | None = None) -> None:
     config_perspective = normalise_perspective(args.perspective, config["perspectives"])
 
     psa = pd.read_csv(args.psa)
-    psa = standardise_columns(psa, args.draw_column, args.cost_column, args.effect_column)
+    psa = standardise_columns(
+        psa, args.draw_column, args.cost_column, args.effect_column
+    )
     try:
         psa = filter_perspective(psa, args.perspective, args.perspective_column)
     except ValueError:
@@ -361,7 +395,9 @@ def main(argv: Iterable[str] | None = None) -> None:
             raise
 
     available_strategies = [
-        strategy for strategy in config["strategies"] if strategy in psa["strategy"].unique()
+        strategy
+        for strategy in config["strategies"]
+        if strategy in psa["strategy"].unique()
     ]
     if not available_strategies:
         raise ValueError(
@@ -421,7 +457,9 @@ def main(argv: Iterable[str] | None = None) -> None:
         k = cost[:, idx] - current_price
         delta_k = k - base_cost
 
-        prob_curve = compute_probability_curve(delta_effect, delta_k, price_grid_values, args.wtp)
+        prob_curve = compute_probability_curve(
+            delta_effect, delta_k, price_grid_values, args.wtp
+        )
         curves[therapy] = prob_curve
 
         vbp_threshold = expected_nmb_threshold(delta_effect, delta_k, args.wtp)

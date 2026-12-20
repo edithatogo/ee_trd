@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class EngineInfo:
     """Container for engine registration information."""
+
     name: str
     class_type: Type[BaseAnalysisEngine]
     metadata: EngineMetadata
@@ -61,9 +62,12 @@ class EngineRegistry:
 
         logger.info("Initialized engine registry")
 
-    def register_engine(self, engine_class: Type[BaseAnalysisEngine],
-                       metadata: Optional[EngineMetadata] = None,
-                       force: bool = False) -> bool:
+    def register_engine(
+        self,
+        engine_class: Type[BaseAnalysisEngine],
+        metadata: Optional[EngineMetadata] = None,
+        force: bool = False,
+    ) -> bool:
         """
         Register an analysis engine.
 
@@ -86,7 +90,7 @@ class EngineRegistry:
             raise ValueError("Engine class must inherit from BaseAnalysisEngine")
 
         # Get engine name
-        engine_name = getattr(engine_class, '_engine_name', engine_class.__name__)
+        engine_name = getattr(engine_class, "_engine_name", engine_class.__name__)
 
         # Check for existing registration
         if engine_name in self._engines and not force:
@@ -96,7 +100,7 @@ class EngineRegistry:
         if metadata is None:
             try:
                 # Try to get metadata from class attribute
-                metadata = getattr(engine_class, '_engine_metadata', None)
+                metadata = getattr(engine_class, "_engine_metadata", None)
                 if metadata is None:
                     # Create instance to get default metadata
                     temp_instance = engine_class({})
@@ -111,7 +115,7 @@ class EngineRegistry:
             name=engine_name,
             class_type=engine_class,
             metadata=metadata,
-            module_path=engine_class.__module__
+            module_path=engine_class.__module__,
         )
 
         # Register engine
@@ -205,10 +209,12 @@ class EngineRegistry:
         """
         return list(self._capability_index.get(capability, set()))
 
-    def find_engines(self,
-                    analysis_type: Optional[AnalysisType] = None,
-                    capabilities: Optional[List[EngineCapabilities]] = None,
-                    require_all_capabilities: bool = True) -> List[str]:
+    def find_engines(
+        self,
+        analysis_type: Optional[AnalysisType] = None,
+        capabilities: Optional[List[EngineCapabilities]] = None,
+        require_all_capabilities: bool = True,
+    ) -> List[str]:
         """
         Find engines matching specified criteria.
 
@@ -238,7 +244,9 @@ class EngineRegistry:
                 # Engine must have at least one of the specified capabilities
                 capability_engines = set()
                 for capability in capabilities:
-                    capability_engines.update(self._capability_index.get(capability, set()))
+                    capability_engines.update(
+                        self._capability_index.get(capability, set())
+                    )
                 candidates = candidates.intersection(capability_engines)
 
         return list(candidates)
@@ -265,7 +273,9 @@ class EngineRegistry:
         self._auto_discovery_enabled = enabled
         logger.info(f"Auto-discovery {'enabled' if enabled else 'disabled'}")
 
-    def discover_engines(self, search_paths: Optional[List[Union[str, Path]]] = None) -> int:
+    def discover_engines(
+        self, search_paths: Optional[List[Union[str, Path]]] = None
+    ) -> int:
         """
         Discover and register available engines.
 
@@ -305,12 +315,12 @@ class EngineRegistry:
         discovered_count = 0
 
         # Search for Python files in the path
-        if search_path.is_file() and search_path.suffix == '.py':
+        if search_path.is_file() and search_path.suffix == ".py":
             discovered_count += self._discover_engines_in_file(search_path)
         elif search_path.is_dir():
             # Search recursively in directory
-            for py_file in search_path.rglob('*.py'):
-                if py_file.name.startswith('__'):
+            for py_file in search_path.rglob("*.py"):
+                if py_file.name.startswith("__"):
                     continue  # Skip __init__.py and similar files
                 discovered_count += self._discover_engines_in_file(py_file)
 
@@ -340,16 +350,22 @@ class EngineRegistry:
 
             # Find engine classes in the module
             for name, obj in inspect.getmembers(module):
-                if (inspect.isclass(obj) and
-                    issubclass(obj, BaseAnalysisEngine) and
-                    obj != BaseAnalysisEngine):
+                if (
+                    inspect.isclass(obj)
+                    and issubclass(obj, BaseAnalysisEngine)
+                    and obj != BaseAnalysisEngine
+                ):
 
                     try:
                         self.register_engine(obj)
                         discovered_count += 1
-                        logger.debug(f"Discovered engine: {obj.__name__} in {file_path}")
+                        logger.debug(
+                            f"Discovered engine: {obj.__name__} in {file_path}"
+                        )
                     except Exception as e:
-                        logger.warning(f"Failed to register discovered engine {obj.__name__}: {e}")
+                        logger.warning(
+                            f"Failed to register discovered engine {obj.__name__}: {e}"
+                        )
 
         except Exception as e:
             logger.warning(f"Failed to discover engines in {file_path}: {e}")
@@ -378,8 +394,9 @@ class EngineRegistry:
         for capability in metadata.capabilities:
             self._capability_index[capability].discard(engine_name)
 
-    def _create_default_metadata(self, engine_name: str,
-                                engine_class: Type[BaseAnalysisEngine]) -> EngineMetadata:
+    def _create_default_metadata(
+        self, engine_name: str, engine_class: Type[BaseAnalysisEngine]
+    ) -> EngineMetadata:
         """Create default metadata for an engine."""
         return EngineMetadata(
             name=engine_name,
@@ -387,7 +404,7 @@ class EngineRegistry:
             description=f"Auto-generated metadata for {engine_name}",
             author="Unknown",
             analysis_type=AnalysisType.CUA,  # Default to CUA
-            capabilities=[]
+            capabilities=[],
         )
 
     def get_registry_stats(self) -> Dict[str, Any]:
@@ -398,17 +415,17 @@ class EngineRegistry:
             Dictionary with registry statistics
         """
         return {
-            'total_engines': len(self._engines),
-            'engines_by_type': {
+            "total_engines": len(self._engines),
+            "engines_by_type": {
                 analysis_type.value: len(engine_names)
                 for analysis_type, engine_names in self._type_index.items()
             },
-            'engines_by_capability': {
+            "engines_by_capability": {
                 capability.value: len(engine_names)
                 for capability, engine_names in self._capability_index.items()
             },
-            'search_paths': [str(path) for path in self._search_paths],
-            'auto_discovery_enabled': self._auto_discovery_enabled
+            "search_paths": [str(path) for path in self._search_paths],
+            "auto_discovery_enabled": self._auto_discovery_enabled,
         }
 
     def clear_registry(self) -> None:
@@ -444,8 +461,9 @@ def discover_engines(search_paths: Optional[List[Union[str, Path]]] = None) -> i
     return _global_registry.discover_engines(search_paths)
 
 
-def register_engine(engine_class: Type[BaseAnalysisEngine],
-                   metadata: Optional[EngineMetadata] = None) -> bool:
+def register_engine(
+    engine_class: Type[BaseAnalysisEngine], metadata: Optional[EngineMetadata] = None
+) -> bool:
     """
     Convenience function to register an engine with the global registry.
 

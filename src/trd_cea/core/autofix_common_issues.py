@@ -10,6 +10,7 @@ This script addresses common verification failures by:
 Usage:
     python scripts/autofix_common_issues.py --results results/feat_oral_ketamine_YYYYMMDD/
 """
+
 from __future__ import annotations
 
 import argparse
@@ -86,7 +87,9 @@ def extract_lambda_from_logs(results_dir: Path) -> str | None:
     return None
 
 
-def fix_caption_missing_info(results_dir: Path, strategies_yaml: Path, dry_run: bool = False) -> bool:
+def fix_caption_missing_info(
+    results_dir: Path, strategies_yaml: Path, dry_run: bool = False
+) -> bool:
     """Fix captions missing λ/perspective information."""
     print("🔍 Checking for captions missing λ/perspective information...")
 
@@ -110,7 +113,11 @@ def fix_caption_missing_info(results_dir: Path, strategies_yaml: Path, dry_run: 
             if "**Perspective:**" not in content and "**perspective**" not in content:
                 # Try to infer perspective from path
                 path_str = str(caption_file).lower()
-                if "_hs/" in path_str or "health_system" in path_str or "healthcare" in path_str:
+                if (
+                    "_hs/" in path_str
+                    or "health_system" in path_str
+                    or "healthcare" in path_str
+                ):
                     perspective = "Health system"
                 elif "_s/" in path_str or "societal" in path_str:
                     perspective = "Societal"
@@ -126,14 +133,18 @@ def fix_caption_missing_info(results_dir: Path, strategies_yaml: Path, dry_run: 
                 missing_info.append(f"**Perspective:** {perspective}")
 
             if lambda_value and ("**λ" not in content and "**λ" not in content):
-                missing_info.append(f"**λ (Willingness-to-pay threshold):** ${lambda_value} per QALY gained")
+                missing_info.append(
+                    f"**λ (Willingness-to-pay threshold):** ${lambda_value} per QALY gained"
+                )
 
             if missing_info:
                 if dry_run:
                     print(f"  Would fix {caption_file}: add {', '.join(missing_info)}")
                 else:
                     # Add missing information at the end
-                    updated_content = content.rstrip() + "\n\n" + "\n".join(missing_info) + "\n"
+                    updated_content = (
+                        content.rstrip() + "\n\n" + "\n".join(missing_info) + "\n"
+                    )
                     caption_file.write_text(updated_content, encoding="utf-8")
                     print(f"  ✅ Fixed {caption_file}: added {', '.join(missing_info)}")
                 fixed_any = True
@@ -161,7 +172,11 @@ def find_common_grid(results_dir: Path) -> Tuple[List[float], List[float]] | Non
                     lambda_values.update(df[col].dropna().unique())
 
             # Check for price columns
-            price_cols = [col for col in df.columns if "price" in col.lower() or "cost" in col.lower()]
+            price_cols = [
+                col
+                for col in df.columns
+                if "price" in col.lower() or "cost" in col.lower()
+            ]
             for col in price_cols:
                 if col in df.columns:
                     price_values.update(df[col].dropna().unique())
@@ -172,7 +187,7 @@ def find_common_grid(results_dir: Path) -> Tuple[List[float], List[float]] | Non
     if lambda_values and price_values:
         # Sort and return most common values
         lambda_list = sorted(list(lambda_values))[:20]  # Limit to reasonable size
-        price_list = sorted(list(price_values))[:50]    # Limit to reasonable size
+        price_list = sorted(list(price_values))[:50]  # Limit to reasonable size
         return lambda_list, price_list
 
     return None
@@ -200,7 +215,9 @@ def fix_mismatched_grids(results_dir: Path, dry_run: bool = False) -> bool:
         print("    - make_vbp_curve.py with consistent λ grid")
         print("    - make_price_prob_curves.py with consistent price grid")
     else:
-        print("  ⚠️  Grid re-rendering not implemented yet (would require re-running analyses)")
+        print(
+            "  ⚠️  Grid re-rendering not implemented yet (would require re-running analyses)"
+        )
 
     return False  # Not actually fixing yet
 
@@ -224,7 +241,11 @@ def check_oral_ketamine_consistency(results_dir: Path) -> List[str]:
             df = pd.read_csv(psa_file)
 
             # Check if there's a strategy/therapy column
-            strategy_cols = [col for col in df.columns if "strategy" in col.lower() or "therapy" in col.lower()]
+            strategy_cols = [
+                col
+                for col in df.columns
+                if "strategy" in col.lower() or "therapy" in col.lower()
+            ]
             if strategy_cols:
                 strategies = set(df[strategy_cols[0]].dropna().unique())
 
