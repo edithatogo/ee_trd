@@ -50,8 +50,8 @@ class TestQualityAssurance(unittest.TestCase):
     def test_import_structure(self):
         """Test that the package imports correctly."""
         try:
-            import src.trd_cea as trd_cea
-            from src.trd_cea import core, models, analysis, plotting
+            import trd_cea as trd_cea
+            from trd_cea import core, models, analysis, plotting
             self.assertIsNotNone(trd_cea)
             self.assertIsNotNone(core)
             self.assertIsNotNone(models)
@@ -63,7 +63,7 @@ class TestQualityAssurance(unittest.TestCase):
     def test_config_loading(self):
         """Test that configuration can be loaded and validated."""
         try:
-            from src.trd_cea.core.config import load_config, validate_config
+            from trd_cea.core.config import load_config, validate_config
             
             config = load_config(str(self.config_path))
             is_valid, errors = validate_config(config)
@@ -78,7 +78,7 @@ class TestQualityAssurance(unittest.TestCase):
     def test_basic_calculations(self):
         """Test that basic economic calculations work correctly."""
         try:
-            from src.trd_cea.core.utils import calculate_icer, calculate_nmb
+            from trd_cea.core.utils import calculate_icer, calculate_nmb
             
             # Test ICER calculation
             icer = calculate_icer(6000, 5000, 0.75, 0.6)
@@ -96,7 +96,7 @@ class TestQualityAssurance(unittest.TestCase):
     def test_analysis_module_functionality(self):
         """Test the core analysis functionality."""
         try:
-            from src.trd_cea.analysis import run_analysis_pipeline
+            from trd_cea.analysis import run_analysis_pipeline
             # This would test the actual analysis pipeline, but with mock data
             # For now, just verify the function exists and has the correct signature
             self.assertTrue(callable(run_analysis_pipeline))
@@ -110,7 +110,7 @@ class TestReproducibility(unittest.TestCase):
     def test_random_seed_setting(self):
         """Test that random seed can be set for reproducibility."""
         try:
-            from src.trd_cea.core.config import set_random_seed
+            from trd_cea.core.config import set_random_seed
             # Set seed
             set_random_seed(42)
             # Generate random numbers
@@ -129,7 +129,7 @@ class TestReproducibility(unittest.TestCase):
     def test_parameter_validation(self):
         """Test parameter validation functionality."""
         try:
-            from src.trd_cea.core.validation import validate_config
+            from trd_cea.core.validation import validate_config
             
             # Test with valid parameters (at least 2 strategies needed)
             valid_config = {
@@ -155,7 +155,7 @@ class TestDocumentation(unittest.TestCase):
     
     def test_api_documentation_exists(self):
         """Test that key functions have proper documentation."""
-        from src.trd_cea.core.utils import calculate_icer, calculate_nmb
+        from trd_cea.core.utils import calculate_icer, calculate_nmb
         
         # Check that functions have docstrings
         self.assertIsNotNone(calculate_icer.__doc__)
@@ -172,7 +172,7 @@ class TestMemoryManagement(unittest.TestCase):
     def test_large_dataset_handling(self):
         """Test ability to handle larger-than-memory datasets."""
         try:
-            from src.trd_cea.core.io import load_data
+            from trd_cea.core.io import load_data
             # This test would check memory-efficient loading of data
             # For now, just verify the function exists
             self.assertTrue(callable(load_data))
@@ -187,7 +187,7 @@ class TestLogging(unittest.TestCase):
         """Test that logging is properly configured."""
         try:
             import logging
-            from src.trd_cea.core.logging_config import setup_logging
+            from trd_cea.core.logging_config import setup_logging
             
             # Test that logging can be set up
             logger = setup_logging("test_module")
@@ -204,7 +204,7 @@ class TestAnalysisEngines(unittest.TestCase):
         """Test that CEA engine is available."""
         try:
             # Check if CEA engine exists in models
-            import src.trd_cea.models.cea_engine
+            import trd_cea.models.cea_engine
             self.assertTrue(True)
         except ImportError:
             # Engine might not be fully implemented, which is okay for this structural test
@@ -213,7 +213,7 @@ class TestAnalysisEngines(unittest.TestCase):
     def test_voi_engine_available(self):
         """Test that VOI engine is available."""
         try:
-            import src.trd_cea.models.voi_engine
+            import trd_cea.models.voi_engine
             self.assertTrue(True)
         except ImportError:
             # Engine might not be fully implemented, which is okay for this structural test
@@ -226,7 +226,7 @@ class TestOutputGeneration(unittest.TestCase):
     def test_result_saving(self):
         """Test that results can be saved in various formats."""
         try:
-            from src.trd_cea.core.io import save_results
+            from trd_cea.core.io import save_results
             import pandas as pd
             
             # Create mock results
@@ -252,9 +252,9 @@ class TestModelVersioning(unittest.TestCase):
     def test_version_identification(self):
         """Test that package version can be retrieved."""
         try:
-            import src.trd_cea
+            import trd_cea
             # Check that the package has version information
-            version = getattr(src.trd_cea, '__version__', None)
+            version = getattr(trd_cea, '__version__', None)
             self.assertIsNotNone(version)
         except Exception as e:
             self.fail(f"Version identification test failed: {e}")

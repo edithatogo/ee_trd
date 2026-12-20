@@ -14,15 +14,15 @@ import numpy as np
 import pandas as pd
 
 # Import from the correct source location
-from src.trd_cea.core.utils import (
+from trd_cea.core.utils import (
     calculate_icer,
     calculate_nmb,
     calculate_icr,
     calculate_dalys_averted,
 )
-from src.trd_cea.core.io import load_data, save_results
-from src.trd_cea.core.validation import validate_analysis_parameters
-from src.trd_cea.core.config import load_config, validate_config, set_random_seed
+from trd_cea.core.io import load_data, save_results
+from trd_cea.core.validation import validate_analysis_parameters
+from trd_cea.core.config import load_config, validate_config, set_random_seed
 
 
 class TestConfiguration(unittest.TestCase):

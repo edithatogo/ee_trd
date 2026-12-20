@@ -12,13 +12,13 @@ from pathlib import Path
 import tempfile
 
 # Import the modules to test
-from src.trd_cea.models.dcea_engine import DCEAResult, IndigenousDCEAResult
-from src.trd_cea.models.voi_engine import run_voi_analysis
-from src.trd_cea.models.bia_engine import run_bia_all_arms
-from src.trd_cea.models.cea_engine import simulate_arm, run_cea_all_arms
-from src.trd_cea.core.config import validate_config
-from src.trd_cea.core.io import load_data, save_results
-from src.trd_cea.core.utils import calculate_icer, calculate_nmb, calculate_icr
+from trd_cea.models.dcea_engine import DCEAResult, IndigenousDCEAResult
+from trd_cea.models.voi_engine import run_voi_analysis
+from trd_cea.models.bia_engine import run_bia_all_arms
+from trd_cea.models.cea_engine import simulate_arm, run_cea_all_arms
+from trd_cea.core.config import validate_config
+from trd_cea.core.io import load_data, save_results
+from trd_cea.core.utils import calculate_icer, calculate_nmb, calculate_icr
 
 
 class TestCEAFunctions(unittest.TestCase):

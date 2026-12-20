@@ -14,12 +14,12 @@ import pandas as pd
 import numpy as np
 import yaml
 
-from src.trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
-from src.trd_cea.models.dcea_engine import DCEAResult
-from src.trd_cea.models.voi_engine import run_voi_analysis
-from src.trd_cea.core.config import load_config
-from src.trd_cea.core.utils import calculate_icer, calculate_nmb
-from src.trd_cea.core.io import save_results
+from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
+from trd_cea.models.dcea_engine import DCEAResult
+from trd_cea.models.voi_engine import run_voi_analysis
+from trd_cea.core.config import load_config
+from trd_cea.core.utils import calculate_icer, calculate_nmb
+from trd_cea.core.io import save_results
 
 
 class TestCEAIntegration(unittest.TestCase):

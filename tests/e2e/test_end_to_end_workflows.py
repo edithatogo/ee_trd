@@ -16,10 +16,10 @@ import numpy as np
 import yaml
 import json
 
-from src.trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
-from src.trd_cea.models.bia_engine import run_bia_all_arms
-from src.trd_cea.core.config import load_config
-from src.trd_cea.cli import main as cli_main
+from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
+from trd_cea.models.bia_engine import run_bia_all_arms
+from trd_cea.core.config import load_config
+from trd_cea.cli import main as cli_main
 
 
 class TestCompleteCEAWorkflow(unittest.TestCase):
@@ -159,7 +159,7 @@ class TestCompleteCEAWorkflow(unittest.TestCase):
         
         # 8. Test result persistence
         # Create results dataframe
-        from src.trd_cea.core.utils import calculate_icer, calculate_nmb
+        from trd_cea.core.utils import calculate_icer, calculate_nmb
         
         results_df = pd.DataFrame({
             'Strategy': results['strategies'],
@@ -434,14 +434,14 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
         cea_results['nmbs'] = []
         cea_results['icers'] = []
         for i in range(len(costs)):
-            from src.trd_cea.core.utils import calculate_nmb
+            from trd_cea.core.utils import calculate_nmb
             nmb = calculate_nmb(costs[i], effects[i], wtp)
             cea_results['nmbs'].append(nmb)
             
             if i == 0:  # Reference strategy
                 cea_results['icers'].append(0.0)  # Reference has 0 ICER
             else:
-                from src.trd_cea.core.utils import calculate_icer
+                from trd_cea.core.utils import calculate_icer
                 delta_cost = costs[i] - costs[0]
                 delta_effect = effects[i] - effects[0]
                 if delta_effect != 0:

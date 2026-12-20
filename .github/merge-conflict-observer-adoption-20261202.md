@@ -72,3 +72,34 @@ their authority.
 [.github/workflows/test.yml](https://github.com/edithatogo/ee_trd/blob/c4eab2c6b2a1a1aa82ada1a88380cde43c65cd78/.github/workflows/test.yml)
 
 [.github/workflows/parity-check.yml](https://github.com/edithatogo/ee_trd/blob/c4eab2c6b2a1a1aa82ada1a88380cde43c65cd78/.github/workflows/parity-check.yml)
+
+
+## Inbox continuation — 20 December 2026
+
+This branch now incorporates main `680953e3124af5df989e33151c820f487940e581`.
+It preserves the newer read-only observer at central revision
+`3723466f0686592669a08f1d5f0df8f0b5e0cfa0`, its narrower completed-workflow
+triggers, the added FAIR/privacy/offline-security workflows and main's new
+Gitleaks and whitespace hooks. The older adoption description above is historical.
+
+Actionlint 1.7.12 reproduced an invalid job-level `cache-mode` key in the current
+main observer. Removing that key makes the exact caller pass; the central
+workflow reference, input, authority and triggers are unchanged.
+
+The existing Excel reader and round-trip test require OpenPyXL. Declare
+`openpyxl>=3.1.5` in canonical package metadata and development requirements.
+Six existing test modules now import the installed `trd_cea` package consistently
+rather than mixing that namespace with `src.trd_cea`. No test is removed or
+skipped by this change, and no economic calculation changes.
+
+Before the workspace disconnected, the Python 3.12.16 environment passed 38
+unit cases; the two documentation-module cases could not import its missing
+Sphinx dependency. Sphinx is already declared in repository requirements and
+was not yet installed in that isolated validation environment. The broader
+suite still exposes older API/test-contract failures; type, formatting and
+security baseline work in issue #12 remains open. These partial local results
+are not a passing complete suite or Python 3.10 qualification.
+
+The broader formatting experiment and unfinished security/type repairs are
+excluded from this bounded source update. Actual final-head hosted tests,
+packaging, type, lint and security gates remain required before integration.
