@@ -51,14 +51,14 @@ class TestCoreModules(unittest.TestCase):
 
     def test_nmb_module(self):
         """Test basic NMB functionality."""
-        from trd_cea.core.nmb import calculate_nmb
+        from trd_cea.core.nmb import compute_nmb
 
         # Test basic calculation
         cost = 1000
         effect = 0.5
         wtp = 50000
 
-        nmb = calculate_nmb(cost, effect, wtp)
+        nmb = compute_nmb(cost, effect, wtp)
         expected_nmb = effect * wtp - cost
         self.assertEqual(nmb, expected_nmb)
 
@@ -70,36 +70,40 @@ class TestAnalysisEngines(unittest.TestCase):
         """Test CEA engine import."""
         try:
             # Import the CEA engine
-            from trd_cea.models.cea_engine import CEAEngine
+            from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
 
-            self.assertTrue(True)
+            self.assertTrue(callable(run_cea_all_arms))
+            self.assertTrue(callable(simulate_arm))
         except ImportError as e:
             self.fail(f"Failed to import CEA engine: {e}")
 
     def test_bia_engine_import(self):
         """Test BIA engine import."""
         try:
-            from trd_cea.models.bia_engine import BIAEngine
+            from trd_cea.models.bia_engine import run_bia_all_arms, compute_bia
 
-            self.assertTrue(True)
+            self.assertTrue(callable(run_bia_all_arms))
+            self.assertTrue(callable(compute_bia))
         except ImportError as e:
             self.fail(f"Failed to import BIA engine: {e}")
 
     def test_dcea_engine_import(self):
         """Test DCEA engine import."""
         try:
-            from trd_cea.models.dcea_engine import DCEAEngine
+            from trd_cea.models.dcea_engine import run_dcea, DCEAResult
 
-            self.assertTrue(True)
+            self.assertTrue(callable(run_dcea))
+            self.assertTrue(hasattr(DCEAResult, "__dataclass_fields__"))
         except ImportError as e:
             self.fail(f"Failed to import DCEA engine: {e}")
 
     def test_voi_engine_import(self):
         """Test VOI engine import."""
         try:
-            from trd_cea.models.voi_engine import VOIEngine
+            from trd_cea.models.voi_engine import run_voi_analysis, calculate_evpi
 
-            self.assertTrue(True)
+            self.assertTrue(callable(run_voi_analysis))
+            self.assertTrue(callable(calculate_evpi))
         except ImportError as e:
             self.fail(f"Failed to import VOI engine: {e}")
 

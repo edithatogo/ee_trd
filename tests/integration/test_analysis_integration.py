@@ -1,8 +1,8 @@
 """
 Integration tests for the TRD CEA Toolkit.
 
-This module tests how different components work together in realistic
-workflows, ensuring the entire analysis pipeline functions correctly.
+This module checks configuration, result containers, and tabular exports.
+Fixture results do not qualify the complete scientific analysis pipeline.
 """
 
 import unittest
@@ -10,16 +10,32 @@ import sys
 import os
 import tempfile
 from pathlib import Path
+from typing import Any
 import pandas as pd
 import numpy as np
 import yaml
 
 from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
-from trd_cea.models.dcea_engine import DCEAResult
+from trd_cea.models.dcea_engine import DCEAResult, save_dcea_results
 from trd_cea.models.voi_engine import run_voi_analysis
 from trd_cea.core.config import load_config
 from trd_cea.core.utils import calculate_icer, calculate_nmb
 from trd_cea.core.io import save_results
+
+
+def example_dcea_result(params: dict[str, Any]) -> DCEAResult:
+    """Build a result-contract fixture; this does not run a scientific model."""
+    return DCEAResult(
+        ede_qalys=pd.DataFrame(
+            {"strategy": params["strategies"], "ede_qalys": params["effects"]}
+        ),
+        atkinson_index=pd.DataFrame(),
+        distributional_ceac=pd.DataFrame(),
+        equity_impact=pd.DataFrame(),
+        perspective="healthcare",
+        jurisdiction="AU",
+        epsilon=1.5,
+    )
 
 
 class TestCEAIntegration(unittest.TestCase):
@@ -148,8 +164,8 @@ class TestDCEAIntegration(unittest.TestCase):
 
         shutil.rmtree(self.temp_dir)
 
-    def test_complete_dcea_pipeline(self):
-        """Test the complete DCEA analysis pipeline."""
+    def test_dcea_result_export(self):
+        """Test the DCEA result contract and its table export."""
         # Define DCEA-specific parameters
         params = {
             "strategies": ["ECT", "IV-KA", "PO-KA"],
@@ -162,7 +178,14 @@ class TestDCEAIntegration(unittest.TestCase):
         }
 
         # Initialize and test DCEA result
-        result = DCEAResult()
+        result = example_dcea_result(params)
+        output_dir = self.temp_dir / "dcea"
+        save_dcea_results(result, output_dir)
+        pd.testing.assert_frame_equal(
+            pd.read_csv(output_dir / "dcea_ede_qalys.csv"), result.ede_qalys
+        )
+        self.assertEqual(result.perspective, "healthcare")
+        self.assertEqual(result.jurisdiction, "AU")
 
         # Verify that parameters have appropriate structure
         self.assertEqual(len(params["strategies"]), len(params["costs"]))
@@ -249,8 +272,14 @@ class TestWorkflowIntegration(unittest.TestCase):
             }
         )
 
-        # Would run DCEA with these parameters
-        dcea_result = DCEAResult()
+        # Exercise the declared result container with the preceding fixture.
+        dcea_result = example_dcea_result(dcea_params)
+        self.assertEqual(
+            dcea_result.ede_qalys["strategy"].tolist(), cea_results["strategies"]
+        )
+        self.assertEqual(
+            dcea_result.ede_qalys["ede_qalys"].tolist(), cea_results["effects"]
+        )
 
         # Verify DCEA integration with CEA results
         self.assertIn("strategies", dcea_params)

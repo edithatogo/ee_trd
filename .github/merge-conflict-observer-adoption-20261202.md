@@ -103,3 +103,29 @@ are not a passing complete suite or Python 3.10 qualification.
 The broader formatting experiment and unfinished security/type repairs are
 excluded from this bounded source update. Actual final-head hosted tests,
 packaging, type, lint and security gates remain required before integration.
+
+
+## Python formatting and test-contract continuation
+
+The subsequent source update applies pinned Black 26.10.1 to 225 Python files.
+All 230 inspected Python files passed Black's normalized AST equivalence check
+against the current PR source before the two explicit test-contract repairs.
+No production calculation changed. The formatting is a separate commit.
+
+The two reviewed test modules now use the existing callable engine APIs and
+`compute_nmb`, and construct `DCEAResult` with its required fields. The DCEA
+fixture explicitly does not run a scientific model; its real CSV export is
+checked with full-frame equality. Every existing assertion and test count is
+retained, with the misleading pipeline test name narrowed to result export.
+
+Actual CPython 3.10.22 validation: 77 tests passed; the separately built wheel
+and source archive passed Twine, all four distribution-contract tests passed,
+and packaged sources compile. The 17 tests in the two edited modules also pass
+after the naming refinement. All 219 production Python files pass Black's
+check. Notebook formatting was not executed in this local tool environment.
+
+Issue #12 remains open. The unchanged scientific/source baseline produces
+1,278 mypy findings across 157 production files, while the scripts/tests type
+check has 168 findings across nine files. Bandit reports six high and four
+medium findings in the existing source. Those gates are not disabled, waived,
+or declared passing; full hosted qualification remains necessary before merge.
