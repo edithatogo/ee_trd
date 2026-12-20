@@ -18,11 +18,14 @@ from pathlib import Path
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
-if script_dir.name in ('main.py', 'run.py'):
+if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from analysis.core.logging_config import get_default_logging_config, setup_analysis_logging  # noqa: E402
+from analysis.core.logging_config import (
+    get_default_logging_config,
+    setup_analysis_logging,
+)  # noqa: E402
 
 logging_config = get_default_logging_config()
 logging_config.level = "INFO"
@@ -52,77 +55,71 @@ Examples:
 
     # CCA with custom outcome measures
     python scripts/run_cca.py --psa-data data/psa.csv --outcome-measures effect remission_rate --perspective societal
-        """
+        """,
     )
 
     parser.add_argument(
-        '--psa-data',
+        "--psa-data",
         type=str,
         required=True,
-        help='Path to PSA data file (CSV or JSON)'
+        help="Path to PSA data file (CSV or JSON)",
     )
 
     parser.add_argument(
-        '--perspective',
+        "--perspective",
         type=str,
-        choices=['health_system', 'societal'],
-        default='health_system',
-        help='Analysis perspective (default: health_system)'
+        choices=["health_system", "societal"],
+        default="health_system",
+        help="Analysis perspective (default: health_system)",
     )
 
     parser.add_argument(
-        '--strategies',
+        "--strategies",
         type=str,
-        nargs='+',
-        help='Specific strategies to analyze (default: all)'
+        nargs="+",
+        help="Specific strategies to analyze (default: all)",
     )
 
     parser.add_argument(
-        '--outcome-measures',
+        "--outcome-measures",
         type=str,
-        nargs='+',
-        default=['effect'],
-        help='Outcome measures to include (default: effect)'
+        nargs="+",
+        default=["effect"],
+        help="Outcome measures to include (default: effect)",
     )
 
     parser.add_argument(
-        '--cost-categories',
+        "--cost-categories",
         type=str,
-        nargs='+',
-        help='Cost categories to break down (if available in data)'
+        nargs="+",
+        help="Cost categories to break down (if available in data)",
     )
 
     parser.add_argument(
-        '--output-dir',
+        "--output-dir",
         type=str,
-        default='results/cca_analysis',
-        help='Output directory for results (default: results/cca_analysis)'
+        default="results/cca_analysis",
+        help="Output directory for results (default: results/cca_analysis)",
     )
 
     parser.add_argument(
-        '--confidence-level',
+        "--confidence-level",
         type=float,
         default=0.95,
-        help='Confidence level for uncertainty intervals (default: 0.95)'
+        help="Confidence level for uncertainty intervals (default: 0.95)",
     )
 
     parser.add_argument(
-        '--save-plots',
-        action='store_true',
-        help='Generate and save plots'
+        "--save-plots", action="store_true", help="Generate and save plots"
     )
 
-    parser.add_argument(
-        '--seed',
-        type=int,
-        help='Random seed for reproducibility'
-    )
+    parser.add_argument("--seed", type=int, help="Random seed for reproducibility")
 
     parser.add_argument(
-        '--include-all-strategies',
-        action='store_true',
+        "--include-all-strategies",
+        action="store_true",
         default=True,
-        help='Include all 10 treatment strategies in plots even if they lack data (default: True)'
+        help="Include all 10 treatment strategies in plots even if they lack data (default: True)",
     )
 
     return parser.parse_args()
@@ -155,8 +152,7 @@ def main() -> int:
 
         # Initialize CCA engine
         engine = CostConsequenceEngine(
-            confidence_level=args.confidence_level,
-            random_seed=args.seed
+            confidence_level=args.confidence_level, random_seed=args.seed
         )
 
         # Load PSA data
@@ -170,7 +166,7 @@ def main() -> int:
             strategies=args.strategies,
             perspective=args.perspective,
             outcome_measures=args.outcome_measures,
-            cost_categories=args.cost_categories
+            cost_categories=args.cost_categories,
         )
 
         # Create output directory
@@ -183,7 +179,9 @@ def main() -> int:
         engine.save_results(results, str(results_path))
 
         # Display summary
-        logger.info(f"CCA Analysis Summary: Strategies analyzed: {len(results.strategies)}, Cost components: {len(results.cost_components)}, Outcome measures: {len(results.outcome_measures)}")
+        logger.info(
+            f"CCA Analysis Summary: Strategies analyzed: {len(results.strategies)}, Cost components: {len(results.cost_components)}, Outcome measures: {len(results.outcome_measures)}"
+        )
 
         # Show summary table
         logger.info("Summary table generated")
@@ -193,7 +191,11 @@ def main() -> int:
         # Generate plots if requested
         if args.save_plots:
             logger.info("Generating plots...")
-            plot_paths = create_cca_report_plots(results, str(output_dir), include_all_strategies=args.include_all_strategies)
+            plot_paths = create_cca_report_plots(
+                results,
+                str(output_dir),
+                include_all_strategies=args.include_all_strategies,
+            )
             logger.info(f"Generated {len(plot_paths)} plot files")
 
             for plot_name, plot_path in plot_paths.items():
@@ -201,8 +203,16 @@ def main() -> int:
 
             # Validate plot completeness
             _expected_strategies = [
-                "ECT", "KA-ECT", "IV-KA", "IN-EKA", "PO-PSI", "PO-KA",
-                "rTMS", "UC+Li", "UC+AA", "Usual care"
+                "ECT",
+                "KA-ECT",
+                "IV-KA",
+                "IN-EKA",
+                "PO-PSI",
+                "PO-KA",
+                "rTMS",
+                "UC+Li",
+                "UC+AA",
+                "Usual care",
             ]
 
             if len(plot_paths) == 0:
@@ -221,5 +231,5 @@ def main() -> int:
         return 1
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

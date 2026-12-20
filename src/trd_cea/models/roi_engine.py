@@ -13,7 +13,6 @@ from typing import Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -245,7 +244,9 @@ class ROIAnalysisEngine:
         # Cap at time horizon
         return min(payback_years, self.time_horizon)
 
-    def _calculate_summary_stats(self, metrics: List[ROIMetrics]) -> Dict[str, Dict[str, float]]:
+    def _calculate_summary_stats(
+        self, metrics: List[ROIMetrics]
+    ) -> Dict[str, Dict[str, float]]:
         """Calculate summary statistics across all strategies."""
         if not metrics:
             return {}
@@ -331,29 +332,34 @@ class ROIAnalysisEngine:
                 results.append(result_row)
 
         sensitivity_df = pd.DataFrame(results)
-        logger.info(f"Sensitivity analysis completed with {len(sensitivity_df)} scenarios")
+        logger.info(
+            f"Sensitivity analysis completed with {len(sensitivity_df)} scenarios"
+        )
 
         return sensitivity_df
 
     @staticmethod
-    def _create_parameter_grid(parameter_ranges: Dict[str, Tuple[float, float]], n_samples: int) -> pd.DataFrame:
+    def _create_parameter_grid(
+        parameter_ranges: Dict[str, Tuple[float, float]], n_samples: int
+    ) -> pd.DataFrame:
         """Create parameter grid for sensitivity analysis using random sampling."""
         _param_names = list(parameter_ranges.keys())
-        
+
         # Generate random samples for each parameter
         param_data = {}
         for param_name, (min_val, max_val) in parameter_ranges.items():
             param_data[param_name] = np.random.uniform(min_val, max_val, n_samples)
-        
+
         # Create DataFrame
         param_grid = pd.DataFrame(param_data)
-        
+
         return param_grid
 
     def _save_results_json(self, results_dict: Dict, output_path: Path) -> None:
         """Save ROI results to JSON file."""
         import json
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        with open(output_path, 'w') as f:
+        with open(output_path, "w") as f:
             json.dump(results_dict, f, indent=2, default=str)

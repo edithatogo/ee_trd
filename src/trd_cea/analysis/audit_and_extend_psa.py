@@ -6,17 +6,21 @@ exists, and if not, attempts to source draws from existing CSVs, an explicit
 input file, or by simulating from parameter distributions. As a last resort it
 can trigger an evidence fetch workflow.
 """
+
 from __future__ import annotations
 import sys
 from pathlib import Path
 
 # Setup logging infrastructure
 script_dir = Path(__file__).resolve().parent
-if script_dir.name in ('main.py', 'run.py'):
+if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from analysis.core.logging_config import get_default_logging_config, setup_analysis_logging  # noqa: E402
+from analysis.core.logging_config import (
+    get_default_logging_config,
+    setup_analysis_logging,
+)  # noqa: E402
 
 logging_config = get_default_logging_config()
 logging_config.level = "INFO"
@@ -37,6 +41,7 @@ import yaml
 try:
     from utils import set_seed
 except ImportError:  # pragma: no cover - fallback for standalone usage
+
     def set_seed(seed: Optional[int] = None) -> int:
         np.random.seed(12345 if seed is None else seed)
         return 12345 if seed is None else seed
@@ -59,9 +64,19 @@ class AuditError(Exception):
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Audit and extend PSA draws")
     parser.add_argument("--psa", type=Path, default=DATA_DIR / "psa.csv")
-    parser.add_argument("--strategies-yaml", type=Path, default=PROJECT_ROOT / "config" / "strategies.yml")
-    parser.add_argument("--perspective", choices=["health_system", "societal"], required=True)
-    parser.add_argument("--add-therapy", default="Oral ketamine", help="Therapy name to ensure is present")
+    parser.add_argument(
+        "--strategies-yaml",
+        type=Path,
+        default=PROJECT_ROOT / "config" / "strategies.yml",
+    )
+    parser.add_argument(
+        "--perspective", choices=["health_system", "societal"], required=True
+    )
+    parser.add_argument(
+        "--add-therapy",
+        default="Oral ketamine",
+        help="Therapy name to ensure is present",
+    )
     parser.add_argument("--price-current-override", type=float, default=None)
     parser.add_argument("--from-csv", dest="from_csv", type=Path, default=None)
     parser.add_argument("--from-params", dest="from_params", type=Path, default=None)
@@ -116,9 +131,7 @@ def load_psa(path: Path) -> pd.DataFrame:
 def validate_psa(df: pd.DataFrame, perspective: str) -> pd.DataFrame:
     subset = df[df["perspective"] == perspective].copy()
     if subset.empty:
-        raise AuditError(
-            f"No PSA rows found for perspective '{perspective}'"
-        )
+        raise AuditError(f"No PSA rows found for perspective '{perspective}'")
     if subset[list(REQUIRED_COLUMNS)].isna().any().any():
         raise AuditError("PSA subset contains NaN values in required columns")
 
@@ -159,7 +172,9 @@ def scan_repo_for_strategy(therapy: str, perspective: str) -> List[pd.DataFrame]
     return matches
 
 
-def align_draws(new_df: pd.DataFrame, base_draws: np.ndarray, report: List[str]) -> pd.DataFrame:
+def align_draws(
+    new_df: pd.DataFrame, base_draws: np.ndarray, report: List[str]
+) -> pd.DataFrame:
     draws = np.sort(new_df["draw"].unique())
     if np.array_equal(draws, base_draws):
         return new_df
@@ -168,16 +183,20 @@ def align_draws(new_df: pd.DataFrame, base_draws: np.ndarray, report: List[str])
             "New data draw count mismatch; expected "
             f"{len(base_draws)}, got {len(draws)}"
         )
-    report.append(
-        "Reindexing new therapy draws to align with existing PSA draw IDs"
-    )
+    report.append("Reindexing new therapy draws to align with existing PSA draw IDs")
     order = new_df.sort_values("draw").index
     reindexed = new_df.loc[order].copy()
     reindexed["draw"] = base_draws
     return reindexed
 
 
-def load_extension_from_csv(path: Path, therapy: str, perspective: str, base_draws: np.ndarray, report: List[str]) -> pd.DataFrame:
+def load_extension_from_csv(
+    path: Path,
+    therapy: str,
+    perspective: str,
+    base_draws: np.ndarray,
+    report: List[str],
+) -> pd.DataFrame:
     if not path.exists():
         raise AuditError(f"Extension CSV not found at '{path}'")
     df = pd.read_csv(path)
@@ -186,9 +205,7 @@ def load_extension_from_csv(path: Path, therapy: str, perspective: str, base_dra
         raise AuditError(
             "Extension CSV missing required columns: " + ", ".join(sorted(missing))
         )
-    subset = df[
-        (df["strategy"] == therapy) & (df["perspective"] == perspective)
-    ].copy()
+    subset = df[(df["strategy"] == therapy) & (df["perspective"] == perspective)].copy()
     if subset.empty:
         raise AuditError(
             f"Extension CSV contains no rows for therapy='{therapy}', perspective='{perspective}'"
@@ -238,7 +255,14 @@ def sample_distribution(spec: dict, size: int) -> np.ndarray:
     raise AuditError(f"Unsupported distribution '{dist}' in parameter YAML")
 
 
-def simulate_from_params(params_path: Path, therapy: str, perspective: str, base_data: pd.DataFrame, price_override: Optional[float], report: List[str]) -> pd.DataFrame:
+def simulate_from_params(
+    params_path: Path,
+    therapy: str,
+    perspective: str,
+    base_data: pd.DataFrame,
+    price_override: Optional[float],
+    report: List[str],
+) -> pd.DataFrame:
     if not params_path.exists():
         raise AuditError(f"Parameter YAML not found at '{params_path}'")
     with params_path.open("r", encoding="utf-8") as handle:
@@ -251,15 +275,25 @@ def simulate_from_params(params_path: Path, therapy: str, perspective: str, base
         or params.get("delta_fixed_cost")
         or params.get("delta_cost")
     )
-    price_current = price_override if price_override is not None else (
-        params.get("price_current") if params.get("price_current") is not None else params.get("price")
+    price_current = (
+        price_override
+        if price_override is not None
+        else (
+            params.get("price_current")
+            if params.get("price_current") is not None
+            else params.get("price")
+        )
     )
     if price_current is None:
-        raise AuditError("Price must be provided via --price-current-override or parameter YAML 'price_current'/'price'")
+        raise AuditError(
+            "Price must be provided via --price-current-override or parameter YAML 'price_current'/'price'"
+        )
     if delta_effect_spec is None:
         raise AuditError("Parameter YAML missing 'delta_effect' section")
     if delta_cost_spec is None:
-        raise AuditError("Parameter YAML missing 'delta_cost_fixed_K' (or 'delta_fixed_cost'/'delta_cost') section")
+        raise AuditError(
+            "Parameter YAML missing 'delta_cost_fixed_K' (or 'delta_fixed_cost'/'delta_cost') section"
+        )
 
     draws = np.sort(base_data["draw"].unique())
     n = len(draws)
@@ -285,9 +319,7 @@ def simulate_from_params(params_path: Path, therapy: str, perspective: str, base
         }
     )
     simulated["__source_path"] = str(params_path)
-    report.append(
-        "Simulated new therapy draws from parameter YAML"
-    )
+    report.append("Simulated new therapy draws from parameter YAML")
     return simulated
 
 
@@ -312,7 +344,14 @@ def run_auto_search(therapy: str, dry_run: bool, report: List[str]) -> None:
         return
 
     folder.mkdir(parents=True, exist_ok=True)
-    fetch_cmd = [sys.executable, str(FETCH_SCRIPT), "--therapy", therapy, "--out", str(candidates)]
+    fetch_cmd = [
+        sys.executable,
+        str(FETCH_SCRIPT),
+        "--therapy",
+        therapy,
+        "--out",
+        str(candidates),
+    ]
     if FETCH_SCRIPT.exists():
         subprocess.run(fetch_cmd, check=False)
     else:
@@ -323,7 +362,9 @@ def run_auto_search(therapy: str, dry_run: bool, report: List[str]) -> None:
     report.append(
         "Auto-search triggered. Review evidence folder and integrate candidates manually."
     )
-    print("TODO: Review fetched evidence, assess quality, and rerun audit once data available.")
+    print(
+        "TODO: Review fetched evidence, assess quality, and rerun audit once data available."
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -359,13 +400,15 @@ def main(argv: Iterable[str] | None = None) -> int:
         new_rows: Optional[pd.DataFrame] = None
         if matches:
             match = matches[0]
-            report.append(
-                f"Found existing draws in {match['__source_path'].iat[0]}"
+            report.append(f"Found existing draws in {match['__source_path'].iat[0]}")
+            new_rows = align_draws(
+                match.drop(columns=["__source_path"]), base_draws, report
             )
-            new_rows = align_draws(match.drop(columns=["__source_path"]), base_draws, report)
         elif args.from_csv is not None:
             report.append(f"Reading extension data from {args.from_csv}")
-            new_rows = load_extension_from_csv(args.from_csv, therapy, perspective_config, base_draws, report)
+            new_rows = load_extension_from_csv(
+                args.from_csv, therapy, perspective_config, base_draws, report
+            )
         elif args.from_params is not None:
             # Load params to determine reference strategy for draws if specified
             with args.from_params.open("r", encoding="utf-8") as handle:
@@ -384,7 +427,11 @@ def main(argv: Iterable[str] | None = None) -> int:
                 therapy,
                 perspective_config,
                 base_data,
-                args.price_current_override if args.price_current_override is not None else config.get("prices", {}).get(therapy),
+                (
+                    args.price_current_override
+                    if args.price_current_override is not None
+                    else config.get("prices", {}).get(therapy)
+                ),
                 report,
             )
         elif args.auto_search:
@@ -404,9 +451,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             new_rows = new_rows.drop(columns=["__source_path"])
 
         extended = pd.concat([psa, new_rows], ignore_index=True)
-        report.append(
-            f"Extended PSA with {len(new_rows)} draws for '{therapy}'"
-        )
+        report.append(f"Extended PSA with {len(new_rows)} draws for '{therapy}'")
 
     if args.dry_run:
         report.append(f"[dry-run] Would write extended PSA to {args.out}")

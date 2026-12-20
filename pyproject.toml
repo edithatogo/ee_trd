@@ -29,6 +29,7 @@ classifiers = [
 requires-python = ">=3.10"
 dependencies = [
     "pandas>=1.5.0",
+    "openpyxl>=3.1.5",
     "numpy>=1.24.0", 
     "matplotlib>=3.6.0",
     "seaborn>=0.12.0",
@@ -71,10 +72,14 @@ Documentation = "https://trd-cea-toolkit.readthedocs.io/"
 Changelog = "https://github.com/edithatogo/ee_trd/blob/main/CHANGELOG.md"
 
 [project.scripts]
+trd-cea = "trd_cea.cli:main"
 trd-cea-analyze = "trd_cea.cli:main"
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["trd_cea*"]
 
 [tool.setuptools.package-data]

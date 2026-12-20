@@ -14,6 +14,7 @@ strategy versus base, for the parameters provided.
 This is a toy model to enable end-to-end OWSA runs. Replace with your actual
 model logic when ready.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -29,14 +30,16 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--params", type=Path, required=True)
     p.add_argument("--strategy", type=str, required=True)
     p.add_argument("--base", type=str, required=True)
-    p.add_argument("--perspective", choices=["health_system", "societal"], required=True)
+    p.add_argument(
+        "--perspective", choices=["health_system", "societal"], required=True
+    )
     p.add_argument("--lambda", dest="lam", type=float, required=True)
     return p.parse_args()
 
 
 def _get(d: Dict[str, Any], path: str, default: Any) -> Any:
     cur = d
-    for k in path.split('.'):
+    for k in path.split("."):
         if not isinstance(cur, dict) or k not in cur:
             return default
         cur = cur[k]

@@ -1,7 +1,7 @@
 repos:
   # Code formatting
   - repo: https://github.com/psf/black
-    rev: 23.12.1
+    rev: 26.10.1
     hooks:
       - id: black
         language_version: python3.10
@@ -39,7 +39,7 @@ repos:
 
   # Security scanning
   - repo: https://github.com/PyCQA/bandit
-    rev: 1.7.6
+    rev: 1.9.4
     hooks:
       - id: bandit
         args: ['-c', 'setup.cfg']

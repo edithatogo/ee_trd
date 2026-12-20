@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile v1 vs v2 analysis outputs."""
+
 from __future__ import annotations
 
 import argparse
@@ -62,7 +63,9 @@ def compare_csvs(v1_path: Path, v2_path: Path, tol: float) -> dict:
     changed_rows = 0
 
     for col in common_cols:
-        if pd.api.types.is_numeric_dtype(df1_common[col]) and not pd.api.types.is_bool_dtype(df1_common[col]):
+        if pd.api.types.is_numeric_dtype(
+            df1_common[col]
+        ) and not pd.api.types.is_bool_dtype(df1_common[col]):
             diff = (df1_common[col] - df2_common[col]).abs()
             max_abs_diffs[col] = diff.max()
             diff_df[f"{col}_diff"] = diff

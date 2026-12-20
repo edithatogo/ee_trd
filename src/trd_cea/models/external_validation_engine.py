@@ -97,22 +97,16 @@ class ExternalValidationEngine:
     def _default_config(self) -> Dict[str, Any]:
         """Get default configuration for external validation."""
         return {
-            "cross_validation": {
-                "n_splits": 5,
-                "shuffle": True,
-                "random_state": 42
-            },
+            "cross_validation": {"n_splits": 5, "shuffle": True, "random_state": 42},
             "calibration": {
                 "method": "linear",  # linear, isotonic, or spline
-                "confidence_level": 0.95
+                "confidence_level": 0.95,
             },
             "predictive_checks": {
                 "n_simulations": 1000,
-                "test_statistics": ["mean", "std", "skewness", "kurtosis"]
+                "test_statistics": ["mean", "std", "skewness", "kurtosis"],
             },
-            "goodness_of_fit": {
-                "metrics": ["mse", "mae", "rmse", "r_squared"]
-            }
+            "goodness_of_fit": {"metrics": ["mse", "mae", "rmse", "r_squared"]},
         }
 
     def validate_model(
@@ -120,7 +114,7 @@ class ExternalValidationEngine:
         model_predictions: pd.DataFrame,
         observed_data: pd.DataFrame,
         external_data: Optional[pd.DataFrame] = None,
-        **kwargs
+        **kwargs,
     ) -> ExternalValidationResults:
         """
         Perform comprehensive external validation of the model.
@@ -143,7 +137,9 @@ class ExternalValidationEngine:
         cv_results = self._cross_validate_model(model_predictions, observed_data)
 
         # Posterior predictive checks
-        ppc_results = self._posterior_predictive_checks(model_predictions, observed_data)
+        ppc_results = self._posterior_predictive_checks(
+            model_predictions, observed_data
+        )
 
         # Goodness-of-fit assessment
         gof_metrics = self._assess_goodness_of_fit(model_predictions, observed_data)
@@ -169,7 +165,7 @@ class ExternalValidationEngine:
             ppc_statistics=ppc_results["statistics"],
             residuals_mean=diagnostics["residuals_mean"],
             residuals_std=diagnostics["residuals_std"],
-            residuals_normality_p=diagnostics["normality_p"]
+            residuals_normality_p=diagnostics["normality_p"],
         )
 
         # Create validation summary
@@ -183,7 +179,7 @@ class ExternalValidationEngine:
             predictive_checks=ppc_results["checks_df"],
             cross_validation_results=cv_results["cv_df"],
             model_diagnostics=diagnostics,
-            validation_summary=validation_summary
+            validation_summary=validation_summary,
         )
 
         self.validation_results = results
@@ -192,9 +188,7 @@ class ExternalValidationEngine:
         return results
 
     def _calibrate_model(
-        self,
-        predictions: pd.DataFrame,
-        observed: pd.DataFrame
+        self, predictions: pd.DataFrame, observed: pd.DataFrame
     ) -> Dict[str, Any]:
         """
         Calibrate model predictions to observed data.
@@ -209,7 +203,9 @@ class ExternalValidationEngine:
         logger.info("Performing model calibration")
 
         # Align datasets
-        common_strategies = set(predictions["strategy"]).intersection(set(observed["strategy"]))
+        common_strategies = set(predictions["strategy"]).intersection(
+            set(observed["strategy"])
+        )
         pred_filtered = predictions[predictions["strategy"].isin(common_strategies)]
         obs_filtered = observed[observed["strategy"].isin(common_strategies)]
 
@@ -225,22 +221,26 @@ class ExternalValidationEngine:
                 pred_mean = pred_vals["effect"].mean()
                 obs_mean = obs_vals["effect"].mean()
 
-                calibration_data.append({
-                    "strategy": strategy,
-                    "predicted_mean": pred_mean,
-                    "observed_mean": obs_mean,
-                    "calibration_error": pred_mean - obs_mean,
-                    "relative_error": (pred_mean - obs_mean) / obs_mean if obs_mean != 0 else np.nan
-                })
+                calibration_data.append(
+                    {
+                        "strategy": strategy,
+                        "predicted_mean": pred_mean,
+                        "observed_mean": obs_mean,
+                        "calibration_error": pred_mean - obs_mean,
+                        "relative_error": (
+                            (pred_mean - obs_mean) / obs_mean
+                            if obs_mean != 0
+                            else np.nan
+                        ),
+                    }
+                )
 
         calibration_df = pd.DataFrame(calibration_data)
 
         # Overall calibration slope and intercept
         if len(calibration_df) > 1:
             slope, intercept = np.polyfit(
-                calibration_df["observed_mean"],
-                calibration_df["predicted_mean"],
-                1
+                calibration_df["observed_mean"], calibration_df["predicted_mean"], 1
             )
         else:
             slope, intercept = 1.0, 0.0
@@ -250,13 +250,13 @@ class ExternalValidationEngine:
             "intercept": intercept,
             "calibration_df": calibration_df,
             "mean_calibration_error": calibration_df["calibration_error"].mean(),
-            "rmse_calibration": np.sqrt((calibration_df["calibration_error"] ** 2).mean())
+            "rmse_calibration": np.sqrt(
+                (calibration_df["calibration_error"] ** 2).mean()
+            ),
         }
 
     def _cross_validate_model(
-        self,
-        predictions: pd.DataFrame,
-        observed: pd.DataFrame
+        self, predictions: pd.DataFrame, observed: pd.DataFrame
     ) -> Dict[str, Any]:
         """
         Perform cross-validation of the model.
@@ -276,10 +276,7 @@ class ExternalValidationEngine:
             merge_keys.append("draw")
 
         merged_data = pd.merge(
-            predictions,
-            observed,
-            on=merge_keys,
-            suffixes=("_pred", "_obs")
+            predictions, observed, on=merge_keys, suffixes=("_pred", "_obs")
         )
 
         if len(merged_data) < self.config["cross_validation"]["n_splits"]:
@@ -292,7 +289,7 @@ class ExternalValidationEngine:
             kf = KFold(
                 n_splits=self.config["cross_validation"]["n_splits"],
                 shuffle=self.config["cross_validation"]["shuffle"],
-                random_state=self.config["cross_validation"]["random_state"]
+                random_state=self.config["cross_validation"]["random_state"],
             )
 
             cv_scores = []
@@ -311,12 +308,14 @@ class ExternalValidationEngine:
                 score = 1.0 / (1.0 + mse)  # Normalized score
                 cv_scores.append(score)
 
-                cv_results.append({
-                    "fold": fold + 1,
-                    "score": score,
-                    "n_train": len(train_idx),
-                    "n_test": len(test_idx)
-                })
+                cv_results.append(
+                    {
+                        "fold": fold + 1,
+                        "score": score,
+                        "n_train": len(train_idx),
+                        "n_test": len(test_idx),
+                    }
+                )
 
             cv_mean = np.mean(cv_scores)
             cv_std = np.std(cv_scores)
@@ -327,13 +326,11 @@ class ExternalValidationEngine:
             "scores": cv_scores,
             "mean_score": cv_mean,
             "std_score": cv_std,
-            "cv_df": cv_df
+            "cv_df": cv_df,
         }
 
     def _posterior_predictive_checks(
-        self,
-        predictions: pd.DataFrame,
-        observed: pd.DataFrame
+        self, predictions: pd.DataFrame, observed: pd.DataFrame
     ) -> Dict[str, Any]:
         """
         Perform posterior predictive checks.
@@ -357,48 +354,58 @@ class ExternalValidationEngine:
         for stat in test_stats:
             if stat == "mean":
                 obs_stat = observed["effect"].mean()
-                pred_stats = [predictions.sample(n=len(observed), replace=True)["effect"].mean()
-                             for _ in range(self.config["predictive_checks"]["n_simulations"])]
+                pred_stats = [
+                    predictions.sample(n=len(observed), replace=True)["effect"].mean()
+                    for _ in range(self.config["predictive_checks"]["n_simulations"])
+                ]
             elif stat == "std":
                 obs_stat = observed["effect"].std()
-                pred_stats = [predictions.sample(n=len(observed), replace=True)["effect"].std()
-                             for _ in range(self.config["predictive_checks"]["n_simulations"])]
+                pred_stats = [
+                    predictions.sample(n=len(observed), replace=True)["effect"].std()
+                    for _ in range(self.config["predictive_checks"]["n_simulations"])
+                ]
             elif stat == "skewness":
                 obs_stat = stats.skew(observed["effect"])
-                pred_stats = [stats.skew(predictions.sample(n=len(observed), replace=True)["effect"])
-                             for _ in range(self.config["predictive_checks"]["n_simulations"])]
+                pred_stats = [
+                    stats.skew(
+                        predictions.sample(n=len(observed), replace=True)["effect"]
+                    )
+                    for _ in range(self.config["predictive_checks"]["n_simulations"])
+                ]
             elif stat == "kurtosis":
                 obs_stat = stats.kurtosis(observed["effect"])
-                pred_stats = [stats.kurtosis(predictions.sample(n=len(observed), replace=True)["effect"])
-                             for _ in range(self.config["predictive_checks"]["n_simulations"])]
+                pred_stats = [
+                    stats.kurtosis(
+                        predictions.sample(n=len(observed), replace=True)["effect"]
+                    )
+                    for _ in range(self.config["predictive_checks"]["n_simulations"])
+                ]
 
             # Calculate p-value (Bayesian p-value)
-            p_value = np.mean([1 if pred_stat >= obs_stat else 0 for pred_stat in pred_stats])
+            p_value = np.mean(
+                [1 if pred_stat >= obs_stat else 0 for pred_stat in pred_stats]
+            )
 
             p_values[stat] = p_value
             statistics[stat] = obs_stat
 
-            check_results.append({
-                "statistic": stat,
-                "observed_value": obs_stat,
-                "predicted_mean": np.mean(pred_stats),
-                "predicted_std": np.std(pred_stats),
-                "p_value": p_value,
-                "check_passed": 0.05 <= p_value <= 0.95  # Reasonable p-value range
-            })
+            check_results.append(
+                {
+                    "statistic": stat,
+                    "observed_value": obs_stat,
+                    "predicted_mean": np.mean(pred_stats),
+                    "predicted_std": np.std(pred_stats),
+                    "p_value": p_value,
+                    "check_passed": 0.05 <= p_value <= 0.95,  # Reasonable p-value range
+                }
+            )
 
         checks_df = pd.DataFrame(check_results)
 
-        return {
-            "p_values": p_values,
-            "statistics": statistics,
-            "checks_df": checks_df
-        }
+        return {"p_values": p_values, "statistics": statistics, "checks_df": checks_df}
 
     def _assess_goodness_of_fit(
-        self,
-        predictions: pd.DataFrame,
-        observed: pd.DataFrame
+        self, predictions: pd.DataFrame, observed: pd.DataFrame
     ) -> Dict[str, float]:
         """
         Assess goodness-of-fit between predictions and observations.
@@ -418,10 +425,7 @@ class ExternalValidationEngine:
             merge_keys.append("draw")
 
         merged = pd.merge(
-            predictions,
-            observed,
-            on=merge_keys,
-            suffixes=("_pred", "_obs")
+            predictions, observed, on=merge_keys, suffixes=("_pred", "_obs")
         )
 
         if len(merged) == 0:
@@ -432,7 +436,7 @@ class ExternalValidationEngine:
                 "r_squared": np.nan,
                 "adjusted_r_squared": np.nan,
                 "mean_prediction_error": np.nan,
-                "prediction_interval_coverage": np.nan
+                "prediction_interval_coverage": np.nan,
             }
 
         y_true = merged["effect_obs"]
@@ -464,13 +468,11 @@ class ExternalValidationEngine:
             "r_squared": r_squared,
             "adjusted_r_squared": adjusted_r_squared,
             "mean_prediction_error": mean_prediction_error,
-            "prediction_interval_coverage": coverage
+            "prediction_interval_coverage": coverage,
         }
 
     def _model_diagnostics(
-        self,
-        predictions: pd.DataFrame,
-        observed: pd.DataFrame
+        self, predictions: pd.DataFrame, observed: pd.DataFrame
     ) -> Dict[str, Any]:
         """
         Perform model diagnostics.
@@ -490,17 +492,14 @@ class ExternalValidationEngine:
             merge_keys.append("draw")
 
         merged = pd.merge(
-            predictions,
-            observed,
-            on=merge_keys,
-            suffixes=("_pred", "_obs")
+            predictions, observed, on=merge_keys, suffixes=("_pred", "_obs")
         )
 
         if len(merged) == 0:
             return {
                 "residuals_mean": np.nan,
                 "residuals_std": np.nan,
-                "normality_p": np.nan
+                "normality_p": np.nan,
             }
 
         # Calculate residuals
@@ -520,15 +519,11 @@ class ExternalValidationEngine:
             "residuals_mean": residuals_mean,
             "residuals_std": residuals_std,
             "normality_p": normality_p,
-            "residuals": residuals.tolist()
+            "residuals": residuals.tolist(),
         }
 
     def _create_validation_summary(
-        self,
-        metrics: ValidationMetrics,
-        calibration: Dict,
-        cv: Dict,
-        ppc: Dict
+        self, metrics: ValidationMetrics, calibration: Dict, cv: Dict, ppc: Dict
     ) -> Dict[str, Any]:
         """
         Create a comprehensive validation summary.
@@ -548,36 +543,40 @@ class ExternalValidationEngine:
         cv_consistent = metrics.cv_std < 0.1
         ppc_good = all(0.05 <= p <= 0.95 for p in metrics.ppc_p_values.values())
 
-        overall_quality = "Good" if all([r_squared_good, calibration_good, cv_consistent, ppc_good]) else "Needs Improvement"
+        overall_quality = (
+            "Good"
+            if all([r_squared_good, calibration_good, cv_consistent, ppc_good])
+            else "Needs Improvement"
+        )
 
         return {
             "overall_model_quality": overall_quality,
             "goodness_of_fit": {
                 "r_squared_acceptable": r_squared_good,
                 "rmse_value": metrics.rmse,
-                "mae_value": metrics.mae
+                "mae_value": metrics.mae,
             },
             "calibration": {
                 "slope_close_to_1": calibration_good,
-                "mean_calibration_error": calibration["mean_calibration_error"]
+                "mean_calibration_error": calibration["mean_calibration_error"],
             },
             "cross_validation": {
                 "consistent_performance": cv_consistent,
-                "cv_score_range": f"{metrics.cv_mean:.3f} ± {metrics.cv_std:.3f}"
+                "cv_score_range": f"{metrics.cv_mean:.3f} ± {metrics.cv_std:.3f}",
             },
             "posterior_predictive_checks": {
                 "all_checks_passed": ppc_good,
-                "extreme_p_values": [k for k, v in metrics.ppc_p_values.items() if v < 0.05 or v > 0.95]
+                "extreme_p_values": [
+                    k for k, v in metrics.ppc_p_values.items() if v < 0.05 or v > 0.95
+                ],
             },
-            "recommendations": self._generate_recommendations(metrics, calibration, cv, ppc)
+            "recommendations": self._generate_recommendations(
+                metrics, calibration, cv, ppc
+            ),
         }
 
     def _generate_recommendations(
-        self,
-        metrics: ValidationMetrics,
-        calibration: Dict,
-        cv: Dict,
-        ppc: Dict
+        self, metrics: ValidationMetrics, calibration: Dict, cv: Dict, ppc: Dict
     ) -> List[str]:
         """
         Generate recommendations based on validation results.
@@ -597,24 +596,32 @@ class ExternalValidationEngine:
             recommendations.append("Consider improving model fit - R² is below 0.7")
 
         if abs(metrics.calibration_slope - 1.0) >= 0.1:
-            recommendations.append("Model may be miscalibrated - slope deviates significantly from 1.0")
+            recommendations.append(
+                "Model may be miscalibrated - slope deviates significantly from 1.0"
+            )
 
         if metrics.cv_std >= 0.1:
-            recommendations.append("Model performance is inconsistent across folds - consider regularization")
+            recommendations.append(
+                "Model performance is inconsistent across folds - consider regularization"
+            )
 
-        extreme_p_values = [k for k, v in metrics.ppc_p_values.items() if v < 0.05 or v > 0.95]
+        extreme_p_values = [
+            k for k, v in metrics.ppc_p_values.items() if v < 0.05 or v > 0.95
+        ]
         if extreme_p_values:
-            recommendations.append(f"Posterior predictive checks failed for: {', '.join(extreme_p_values)}")
+            recommendations.append(
+                f"Posterior predictive checks failed for: {', '.join(extreme_p_values)}"
+            )
 
         if not recommendations:
-            recommendations.append("Model validation successful - no major issues identified")
+            recommendations.append(
+                "Model validation successful - no major issues identified"
+            )
 
         return recommendations
 
     def save_validation_results(
-        self,
-        results: ExternalValidationResults,
-        output_dir: str = "results/validation"
+        self, results: ExternalValidationResults, output_dir: str = "results/validation"
     ) -> None:
         """
         Save validation results to disk.
@@ -626,19 +633,19 @@ class ExternalValidationEngine:
         logger.info(f"Saving validation results to {output_dir}")
 
         # Save validation metrics
-        metrics_df = pd.DataFrame([{
-            "metric": "mse", "value": results.validation_metrics.mse
-        }, {
-            "metric": "mae", "value": results.validation_metrics.mae
-        }, {
-            "metric": "rmse", "value": results.validation_metrics.rmse
-        }, {
-            "metric": "r_squared", "value": results.validation_metrics.r_squared
-        }, {
-            "metric": "calibration_slope", "value": results.validation_metrics.calibration_slope
-        }, {
-            "metric": "cv_mean", "value": results.validation_metrics.cv_mean
-        }])
+        metrics_df = pd.DataFrame(
+            [
+                {"metric": "mse", "value": results.validation_metrics.mse},
+                {"metric": "mae", "value": results.validation_metrics.mae},
+                {"metric": "rmse", "value": results.validation_metrics.rmse},
+                {"metric": "r_squared", "value": results.validation_metrics.r_squared},
+                {
+                    "metric": "calibration_slope",
+                    "value": results.validation_metrics.calibration_slope,
+                },
+                {"metric": "cv_mean", "value": results.validation_metrics.cv_mean},
+            ]
+        )
 
         save_results(metrics_df, f"{output_dir}/validation_metrics.csv")
 
@@ -649,10 +656,14 @@ class ExternalValidationEngine:
         save_results(results.predictive_checks, f"{output_dir}/predictive_checks.csv")
 
         # Save cross-validation results
-        save_results(results.cross_validation_results, f"{output_dir}/cross_validation.csv")
+        save_results(
+            results.cross_validation_results, f"{output_dir}/cross_validation.csv"
+        )
 
         # Save validation summary
-        summary_df = pd.DataFrame(list(results.validation_summary.items()), columns=["aspect", "details"])
+        summary_df = pd.DataFrame(
+            list(results.validation_summary.items()), columns=["aspect", "details"]
+        )
         save_results(summary_df, f"{output_dir}/validation_summary.csv")
 
         logger.info("Validation results saved successfully")
@@ -662,7 +673,7 @@ def run_external_validation(
     psa_data_path: str,
     observed_data_path: str,
     config: Optional[Dict[str, Any]] = None,
-    output_dir: str = "results/validation"
+    output_dir: str = "results/validation",
 ) -> ExternalValidationResults:
     """
     Convenience function to run external validation.

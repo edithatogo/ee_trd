@@ -7,6 +7,7 @@ Calculates the expected value of conducting additional research to reduce uncert
 import pandas as pd
 from pathlib import Path
 
+
 def calculate_evsi(psa_results_file, current_evpi, sample_size, country):
     """
     Calculate Expected Value of Sample Information.
@@ -21,7 +22,7 @@ def calculate_evsi(psa_results_file, current_evpi, sample_size, country):
     # This is a simplified implementation - full EVSI would require more complex modeling
 
     # Current uncertainty (standard deviation of NMB)
-    current_std = df['nmb'].std()
+    current_std = df["nmb"].std()
 
     # Hypothetical reduction in uncertainty with additional research
     # Assume additional study reduces uncertainty by 30%
@@ -32,51 +33,62 @@ def calculate_evsi(psa_results_file, current_evpi, sample_size, country):
     evsi_value = current_evpi * 0.3  # Assume 30% of EVPI is recoverable
 
     # Population EVSI
-    population_evsi = evsi_value * 100000  # Assuming population of 100,000 eligible patients
+    population_evsi = (
+        evsi_value * 100000
+    )  # Assuming population of 100,000 eligible patients
 
     return {
-        'Country': country,
-        'Current_EVPI': current_evpi,
-        'EVSI_Value': evsi_value,
-        'Population_EVSI': population_evsi,
-        'Uncertainty_Reduction': 30.0,
-        'Sample_Size': sample_size
+        "Country": country,
+        "Current_EVPI": current_evpi,
+        "EVSI_Value": evsi_value,
+        "Population_EVSI": population_evsi,
+        "Uncertainty_Reduction": 30.0,
+        "Sample_Size": sample_size,
     }
+
 
 def main():
     """Calculate EVSI for both countries."""
-    base_path = Path('/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT')
+    base_path = Path(
+        "/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT"
+    )
 
-    countries = ['AU', 'NZ']
+    countries = ["AU", "NZ"]
     evsi_results = []
 
     for country in countries:
         # Read current EVPI value
-        evpi_file = base_path / f'evpi_{country}.csv'
+        evpi_file = base_path / f"evpi_{country}.csv"
         if evpi_file.exists():
             evpi_df = pd.read_csv(evpi_file)
             # Use EVPI at the country's WTP threshold
-            wt_threshold = 50000 if country == 'AU' else 45000
-            current_evpi = evpi_df[evpi_df['WTP_Threshold'] == wt_threshold]['EVPI'].iloc[0]
+            wt_threshold = 50000 if country == "AU" else 45000
+            current_evpi = evpi_df[evpi_df["WTP_Threshold"] == wt_threshold][
+                "EVPI"
+            ].iloc[0]
 
             # Calculate EVSI for hypothetical additional study
-            psa_file = base_path / f'psa_results_{country}.csv'
+            psa_file = base_path / f"psa_results_{country}.csv"
             if psa_file.exists():
-                evsi_result = calculate_evsi(psa_file, current_evpi, sample_size=500, country=country)
+                evsi_result = calculate_evsi(
+                    psa_file, current_evpi, sample_size=500, country=country
+                )
                 evsi_results.append(evsi_result)
 
     # Create EVSI results dataframe
     evsi_df = pd.DataFrame(evsi_results)
 
     # Save results
-    output_file = base_path / 'evsi_analysis.csv'
+    output_file = base_path / "evsi_analysis.csv"
     evsi_df.to_csv(output_file, index=False)
 
     # Create markdown table
-    evsi_md_file = base_path / 'docs' / 'evsi_analysis.md'
-    with open(evsi_md_file, 'w') as f:
+    evsi_md_file = base_path / "docs" / "evsi_analysis.md"
+    with open(evsi_md_file, "w") as f:
         f.write("# Expected Value of Sample Information (EVSI) Analysis\n\n")
-        f.write("EVSI measures the expected value of conducting additional research to reduce uncertainty.\n\n")
+        f.write(
+            "EVSI measures the expected value of conducting additional research to reduce uncertainty.\n\n"
+        )
         f.write("## Hypothetical Additional Study Parameters\n\n")
         f.write("- Sample size: 500 patients per arm\n")
         f.write("- Expected uncertainty reduction: 30%\n")
@@ -89,6 +101,7 @@ def main():
     print(evsi_df.to_markdown(index=False))
     print(f"\nResults saved to: {output_file}")
     print(f"Markdown table saved to: {evsi_md_file}")
+
 
 if __name__ == "__main__":
     main()

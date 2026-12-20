@@ -29,7 +29,9 @@ def summarize(deltas_csv: Path) -> dict:
 
 
 def write_summary(root: Path, perspective: str, stats: dict) -> None:
-    md = [f"### Psilocybin-assisted therapy vs base — {perspective.replace('_',' ').title()}\n"]
+    md = [
+        f"### Psilocybin-assisted therapy vs base — {perspective.replace('_',' ').title()}\n"
+    ]
     md.append(f"n draws: {stats['n']}")
     md.append(
         f"Quadrants: NE {stats['NE']*100:0.1f}%, NW {stats['NW']*100:0.1f}%, SE {stats['SE']*100:0.1f}%, SW {stats['SW']*100:0.1f}%"
@@ -44,7 +46,9 @@ def write_summary(root: Path, perspective: str, stats: dict) -> None:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", type=Path, required=True)
-    p.add_argument("--perspective", choices=["health_system", "societal"], required=True)
+    p.add_argument(
+        "--perspective", choices=["health_system", "societal"], required=True
+    )
     args = p.parse_args()
 
     if args.perspective == "societal":

@@ -1,23 +1,25 @@
 """
 Validate and finalize V6 manuscript updates.
 """
+
 import json
 from pathlib import Path
 from datetime import datetime
+
 
 def validate_files_exist():
     """Validate all V6 files exist."""
     print("\n" + "=" * 70)
     print("File Validation")
     print("=" * 70)
-    
+
     required_files = {
-        'protocol_v4_20251010.md': 'Protocol V4',
-        'manuscript_v6_20251010.md': 'Manuscript V6',
-        'manuscript/supplementary_v6_20251010.md': 'Supplementary V6',
-        'docs/v4_value_mapping.json': 'V4 Value Mapping',
+        "protocol_v4_20251010.md": "Protocol V4",
+        "manuscript_v6_20251010.md": "Manuscript V6",
+        "manuscript/supplementary_v6_20251010.md": "Supplementary V6",
+        "docs/v4_value_mapping.json": "V4 Value Mapping",
     }
-    
+
     all_exist = True
     for file_path, description in required_files.items():
         path = Path(file_path)
@@ -27,15 +29,16 @@ def validate_files_exist():
         else:
             print(f"  ✗ {description}: MISSING")
             all_exist = False
-    
+
     return all_exist
+
 
 def generate_change_log():
     """Generate comprehensive change log."""
     print("\n" + "=" * 70)
     print("Change Log Generation")
     print("=" * 70)
-    
+
     change_log = {
         "version": "V6",
         "date": "2025-02-10",
@@ -53,8 +56,8 @@ def generate_change_log():
                     "Added VBP analysis for threshold pricing",
                     "Added BIA for healthcare budget impact",
                     "Added tunnel states (0-3m, 4-6m, 7-12m, >12m)",
-                    "Added Indigenous population analysis framework"
-                ]
+                    "Added Indigenous population analysis framework",
+                ],
             },
             "manuscript": {
                 "file": "manuscript_v6_20251010.md",
@@ -66,9 +69,9 @@ def generate_change_log():
                     "Updated therapy abbreviations: IV-KA, IN-EKA, PO-PSI",
                     "Added V4 analysis methods: DCEA, VOI, VBP, BIA",
                     "Maintained manuscript structure (surgical updates only)",
-                    "Added +446 characters"
+                    "Added +446 characters",
                 ],
-                "character_change": "+446"
+                "character_change": "+446",
             },
             "supplementary": {
                 "file": "manuscript/supplementary_v6_20251010.md",
@@ -81,10 +84,10 @@ def generate_change_log():
                     "3 data files",
                     "Complete mathematical equations",
                     "Parameter sources documentation",
-                    "Model validation documentation"
+                    "Model validation documentation",
                 ],
-                "total_items": 48
-            }
+                "total_items": 48,
+            },
         },
         "summary": {
             "files_created": 2,
@@ -92,16 +95,16 @@ def generate_change_log():
             "total_changes": 19,
             "v4_values_integrated": True,
             "validation_status": "COMPLETE",
-            "ready_for_publication": True
-        }
+            "ready_for_publication": True,
+        },
     }
-    
+
     # Save JSON change log
-    log_path = Path('docs/v5_to_v6_changelog.json')
-    with open(log_path, 'w') as f:
+    log_path = Path("docs/v5_to_v6_changelog.json")
+    with open(log_path, "w") as f:
         json.dump(change_log, f, indent=2)
     print(f"  ✓ JSON change log: {log_path}")
-    
+
     # Create markdown change log
     md_content = f"""# Manuscript Update Log: V5 → V6
 
@@ -130,10 +133,10 @@ This update transforms the V5 manuscript to V6 by incorporating V4 model results
 
 ### Changes:
 """
-    
-    for change in change_log['changes']['protocol']['changes']:
+
+    for change in change_log["changes"]["protocol"]["changes"]:
         md_content += f"- {change}\n"
-    
+
     md_content += f"""
 ---
 
@@ -146,10 +149,10 @@ This update transforms the V5 manuscript to V6 by incorporating V4 model results
 
 ### Changes:
 """
-    
-    for change in change_log['changes']['manuscript']['changes']:
+
+    for change in change_log["changes"]["manuscript"]["changes"]:
         md_content += f"- {change}\n"
-    
+
     md_content += f"""
 ---
 
@@ -161,10 +164,10 @@ This update transforms the V5 manuscript to V6 by incorporating V4 model results
 
 ### Content:
 """
-    
-    for item in change_log['changes']['supplementary']['content']:
+
+    for item in change_log["changes"]["supplementary"]["content"]:
         md_content += f"- {item}\n"
-    
+
     md_content += """
 ---
 
@@ -191,38 +194,39 @@ All files validated and ready for publication:
 
 **Generated**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 """
-    
-    md_path = Path('docs/v5_to_v6_changelog.md')
-    with open(md_path, 'w') as f:
+
+    md_path = Path("docs/v5_to_v6_changelog.md")
+    with open(md_path, "w") as f:
         f.write(md_content)
     print(f"  ✓ Markdown change log: {md_path}")
-    
+
     return change_log
+
 
 def create_diff_report():
     """Create diff report for manuscript changes."""
     print("\n" + "=" * 70)
     print("Diff Report Generation")
     print("=" * 70)
-    
+
     # Read both versions
-    v5_path = Path('manuscript_v5_20251002.md')
-    v6_path = Path('manuscript_v6_20251010.md')
-    
+    v5_path = Path("manuscript_v5_20251002.md")
+    v6_path = Path("manuscript_v6_20251010.md")
+
     if not v5_path.exists() or not v6_path.exists():
         print("  ✗ Cannot generate diff: files missing")
         return False
-    
-    with open(v5_path, 'r') as f:
+
+    with open(v5_path, "r") as f:
         v5_content = f.read()
-    
-    with open(v6_path, 'r') as f:
+
+    with open(v6_path, "r") as f:
         v6_content = f.read()
-    
+
     # Simple diff statistics
-    v5_lines = v5_content.split('\n')
-    v6_lines = v6_content.split('\n')
-    
+    v5_lines = v5_content.split("\n")
+    v6_lines = v6_content.split("\n")
+
     diff_report = f"""# Manuscript Diff Report: V5 → V6
 
 **Date**: {datetime.now().strftime('%Y-%m-%d')}
@@ -261,20 +265,21 @@ def create_diff_report():
 
 **Note**: For detailed line-by-line diff, use: `diff manuscript_v5_20251002.md manuscript_v6_20251010.md`
 """
-    
-    diff_path = Path('docs/manuscript_v5_v6_diff.md')
-    with open(diff_path, 'w') as f:
+
+    diff_path = Path("docs/manuscript_v5_v6_diff.md")
+    with open(diff_path, "w") as f:
         f.write(diff_report)
     print(f"  ✓ Diff report: {diff_path}")
-    
+
     return True
+
 
 def archive_old_versions():
     """Document archival of old versions."""
     print("\n" + "=" * 70)
     print("Version Archival")
     print("=" * 70)
-    
+
     archive_note = """# Version Archive Note
 
 The following versions are preserved in the repository:
@@ -295,65 +300,67 @@ The following versions are preserved in the repository:
 
 **Date**: {datetime.now().strftime('%Y-%m-%d')}
 """
-    
-    archive_path = Path('docs/version_archive_note.md')
-    with open(archive_path, 'w') as f:
+
+    archive_path = Path("docs/version_archive_note.md")
+    with open(archive_path, "w") as f:
         f.write(archive_note)
     print(f"  ✓ Archive note: {archive_path}")
     print("  ✓ Old versions preserved (not deleted)")
-    
+
     return True
+
 
 def main():
     """Run complete validation and finalization."""
     print("=" * 70)
     print("V6 Manuscript Update - Validation and Finalization")
     print("=" * 70)
-    
+
     # Step 1: Validate files
     if not validate_files_exist():
         print("\n✗ Validation failed: Missing required files")
         return 1
-    
+
     # Step 2: Generate change log
     change_log = generate_change_log()
-    
+
     # Step 3: Create diff report
     create_diff_report()
-    
+
     # Step 4: Archive old versions
     archive_old_versions()
-    
+
     # Final summary
     print("\n" + "=" * 70)
     print("✓ V6 Update Validation Complete!")
     print("=" * 70)
-    
+
     print("\n📋 Summary:")
     print(f"  ✓ {change_log['summary']['files_created']} files created")
     print(f"  ✓ {change_log['summary']['files_updated']} file updated")
     print(f"  ✓ {change_log['summary']['total_changes']} total changes")
     print(f"  ✓ Status: {change_log['summary']['validation_status']}")
-    
+
     print("\n📁 Files Created:")
     print("  • protocol_v4_20251010.md")
     print("  • manuscript_v6_20251010.md")
     print("  • manuscript/supplementary_v6_20251010.md")
-    
+
     print("\n📊 Documentation:")
     print("  • docs/v5_to_v6_changelog.json")
     print("  • docs/v5_to_v6_changelog.md")
     print("  • docs/manuscript_v5_v6_diff.md")
     print("  • docs/version_archive_note.md")
-    
+
     print("\n✅ Ready for Publication!")
     print("\nNext steps:")
     print("  1. Review manuscript_v6_20251010.md")
     print("  2. Review manuscript/supplementary_v6_20251010.md")
     print("  3. Generate remaining supplementary tables and figures")
     print("  4. Final proofreading")
-    
+
     return 0
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     exit(main())

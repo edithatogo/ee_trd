@@ -8,18 +8,21 @@ from pathlib import Path
 from datetime import datetime
 import os
 
+
 def generate_provenance_report():
     """Generate comprehensive provenance documentation"""
-    
-    base_path = Path("/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT")
+
+    base_path = Path(
+        "/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT"
+    )
     timestamp = datetime.now().strftime("%Y%m%d_%H%M")
-    
+
     print("📋 Generating Dual-Perspective Implementation Provenance Report...")
-    
+
     # Create provenance directory
     provenance_dir = base_path / f"docs/provenance_dual_perspective_{timestamp}"
     provenance_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # === IMPLEMENTATION SUMMARY ===
     summary_report = f"""# Dual-Perspective Economic Evaluation Implementation Report
 ## Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}
@@ -213,136 +216,146 @@ The implementation maintains high methodological standards, uses authoritative A
 *Report generated automatically on {datetime.now().strftime('%Y-%m-%d at %H:%M')}*
 *Seed: {os.environ.get('SEED', 20250929)} | Currency: AUD 2024 | Country: Australia*
 """
-    
+
     # Save summary report
     with open(provenance_dir / "implementation_summary.md", "w") as f:
         f.write(summary_report)
-    
+
     return provenance_dir, summary_report
+
 
 def validate_implementation():
     """Perform comprehensive validation of dual-perspective implementation"""
-    
+
     print("🔍 Performing Implementation Validation...")
-    
-    base_path = Path("/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT")
-    
+
+    base_path = Path(
+        "/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT"
+    )
+
     validation_results = {
-        'data_files': [],
-        'plot_files': [],
-        'parameter_files': [],
-        'script_files': [],
-        'errors': [],
-        'warnings': []
+        "data_files": [],
+        "plot_files": [],
+        "parameter_files": [],
+        "script_files": [],
+        "errors": [],
+        "warnings": [],
     }
-    
+
     # Check data files
     outputs_dir = base_path / "outputs"
     data_dirs = list(outputs_dir.glob("data_vNEXT_*"))
-    
+
     if data_dirs:
         latest_data_dir = max(data_dirs, key=lambda x: x.name)
         expected_data_files = [
-            'outcomes_health_system.csv',
-            'outcomes_societal.csv', 
-            'psa_health_system.csv',
-            'psa_societal.csv',
-            'ceac_health_system.csv',
-            'ceac_societal.csv',
-            'perspective_comparison.csv'
+            "outcomes_health_system.csv",
+            "outcomes_societal.csv",
+            "psa_health_system.csv",
+            "psa_societal.csv",
+            "ceac_health_system.csv",
+            "ceac_societal.csv",
+            "perspective_comparison.csv",
         ]
-        
+
         for file in expected_data_files:
             file_path = latest_data_dir / file
             if file_path.exists():
-                validation_results['data_files'].append(str(file_path))
+                validation_results["data_files"].append(str(file_path))
             else:
-                validation_results['errors'].append(f"Missing data file: {file}")
+                validation_results["errors"].append(f"Missing data file: {file}")
     else:
-        validation_results['errors'].append("No dual-perspective data directories found")
-    
+        validation_results["errors"].append(
+            "No dual-perspective data directories found"
+        )
+
     # Check plot files
     plot_dirs = list(outputs_dir.glob("figures_vNEXT_*"))
     if plot_dirs:
         latest_plot_dir = max(plot_dirs, key=lambda x: x.name)
         plot_files = list(latest_plot_dir.glob("*.png"))
-        validation_results['plot_files'] = [str(f) for f in plot_files]
-        
+        validation_results["plot_files"] = [str(f) for f in plot_files]
+
         if len(plot_files) < 10:
-            validation_results['warnings'].append(f"Only {len(plot_files)} plots found, expected 12+")
+            validation_results["warnings"].append(
+                f"Only {len(plot_files)} plots found, expected 12+"
+            )
     else:
-        validation_results['errors'].append("No dual-perspective plot directories found")
-    
+        validation_results["errors"].append(
+            "No dual-perspective plot directories found"
+        )
+
     # Check parameter files
     societal_dir = base_path / "inputs/societal"
     expected_param_files = [
-        'perspective_societal.yml',
-        'sources_catalog.csv',
-        'provenance_documentation.md'
+        "perspective_societal.yml",
+        "sources_catalog.csv",
+        "provenance_documentation.md",
     ]
-    
+
     for file in expected_param_files:
         file_path = societal_dir / file
         if file_path.exists():
-            validation_results['parameter_files'].append(str(file_path))
+            validation_results["parameter_files"].append(str(file_path))
         else:
-            validation_results['errors'].append(f"Missing parameter file: {file}")
-    
+            validation_results["errors"].append(f"Missing parameter file: {file}")
+
     # Check script files
     scripts_dir = base_path / "scripts"
     expected_scripts = [
-        'perspective_audit.py',
-        'source_societal_parameters.py',
-        'dual_perspective_model.py',
-        'dual_perspective_plots.py'
+        "perspective_audit.py",
+        "source_societal_parameters.py",
+        "dual_perspective_model.py",
+        "dual_perspective_plots.py",
     ]
-    
+
     for script in expected_scripts:
         script_path = scripts_dir / script
         if script_path.exists():
-            validation_results['script_files'].append(str(script_path))
+            validation_results["script_files"].append(str(script_path))
         else:
-            validation_results['errors'].append(f"Missing script: {script}")
-    
+            validation_results["errors"].append(f"Missing script: {script}")
+
     return validation_results
+
 
 def generate_console_summary():
     """Generate final console summary"""
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("🎉 DUAL-PERSPECTIVE ECONOMIC EVALUATION IMPLEMENTATION COMPLETE")
-    print("="*80)
-    
+    print("=" * 80)
+
     # Generate provenance report
     provenance_dir, _ = generate_provenance_report()
     print(f"📋 Provenance report: {provenance_dir}")
-    
+
     # Validate implementation
     validation = validate_implementation()
-    
+
     print("\n✅ VALIDATION SUMMARY:")
     print(f"   📊 Data files: {len(validation['data_files'])}/7")
     print(f"   🎨 Plot files: {len(validation['plot_files'])}")
-    print(f"   📝 Parameter files: {len(validation['parameter_files'])}/3") 
+    print(f"   📝 Parameter files: {len(validation['parameter_files'])}/3")
     print(f"   🔧 Script files: {len(validation['script_files'])}/4")
-    
-    if validation['errors']:
+
+    if validation["errors"]:
         print(f"\n❌ ERRORS ({len(validation['errors'])}):")
-        for error in validation['errors']:
+        for error in validation["errors"]:
             print(f"     • {error}")
-    
-    if validation['warnings']:
+
+    if validation["warnings"]:
         print(f"\n⚠️  WARNINGS ({len(validation['warnings'])}):")
-        for warning in validation['warnings']:
+        for warning in validation["warnings"]:
             print(f"     • {warning}")
-    
-    if not validation['errors']:
+
+    if not validation["errors"]:
         print("\n🎯 IMPLEMENTATION STATUS: SUCCESS")
         print("   ✅ All required components implemented")
         print("   ✅ Data integration complete")
-        print("   ✅ Visualization system operational") 
+        print("   ✅ Visualization system operational")
         print("   ✅ Documentation and provenance complete")
-    
+
     print("\n📊 ECONOMIC EVALUATION METHODS IMPLEMENTED:")
     print("   • CUA (Cost-Utility Analysis) - CE planes, CEAC, INMB")
     print("   • DCEA (Distributional Cost-Effectiveness) - Integrated")
@@ -350,44 +363,49 @@ def generate_console_summary():
     print("   • VOI (Value of Information) - PSA and CEAC integration")
     print("   • VBP (Value-Based Pricing) - Pricing curves")
     print("   • OWSA (One-Way Sensitivity) - Tornado diagrams")
-    
+
     print("\n🌍 PERSPECTIVES:")
     print("   • Health System: Direct medical costs only")
     print("   • Societal: Health system + patient + productivity + informal care")
-    
+
     print("\n💰 COST CATEGORIES (SOCIETAL PERSPECTIVE):")
     print("   • Patient Time: Waiting + travel time (AUD 45.50/hour)")
     print("   • Travel Costs: Vehicle (AUD 0.85/km) + public transport")
     print("   • Productivity: Absenteeism (AUD 385/day) + presenteeism")
     print("   • Informal Care: Replacement cost (AUD 65/hour)")
     print("   • Out-of-Pocket: Copayments + medications + ancillary")
-    
-    base_path = Path("/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT")
+
+    base_path = Path(
+        "/Users/doughnut/Library/CloudStorage/OneDrive-NSWHealthDepartment/Project - EE - IV Ketamine vs ECT"
+    )
     outputs_dir = base_path / "outputs"
-    
+
     # Find latest directories
     data_dirs = list(outputs_dir.glob("data_vNEXT_*"))
     plot_dirs = list(outputs_dir.glob("figures_vNEXT_*"))
-    
+
     if data_dirs and plot_dirs:
         latest_data = max(data_dirs, key=lambda x: x.name)
         latest_plots = max(plot_dirs, key=lambda x: x.name)
-        
+
         print("\n📁 OUTPUT DIRECTORIES:")
         print(f"   📊 Data: {latest_data.name}")
         print(f"   🎨 Plots: {latest_plots.name}")
         print(f"   📋 Provenance: {provenance_dir.name}")
-    
+
     print("\n🔄 NEXT STEPS:")
     print("   1. Review generated plots for publication readiness")
-    print("   2. Validate results against clinical expectations") 
+    print("   2. Validate results against clinical expectations")
     print("   3. Consider sensitivity analysis extensions")
     print("   4. Prepare manuscript tables and appendices")
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print(f"🎯 Implementation completed: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-    print(f"🌱 Seed: {os.environ.get('SEED', 20250929)} | Currency: AUD 2024 | Country: Australia")
-    print("="*80)
+    print(
+        f"🌱 Seed: {os.environ.get('SEED', 20250929)} | Currency: AUD 2024 | Country: Australia"
+    )
+    print("=" * 80)
+
 
 if __name__ == "__main__":
     generate_console_summary()

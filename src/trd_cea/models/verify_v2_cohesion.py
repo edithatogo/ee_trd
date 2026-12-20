@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify cohesion of v2 analysis pipeline."""
+
 from __future__ import annotations
 
 import argparse
@@ -174,19 +175,14 @@ def dry_run_checks() -> tuple[bool, str]:
                 # Construct a minimal command that should work without full data
                 if "make_ceaf" in script:
                     cmd = [
-                        sys.executable, script,
-                        "--help"  # Just test help for now since full test requires data
+                        sys.executable,
+                        script,
+                        "--help",  # Just test help for now since full test requires data
                     ]
                 elif "make_vbp_curve" in script:
-                    cmd = [
-                        sys.executable, script,
-                        "--help"
-                    ]
+                    cmd = [sys.executable, script, "--help"]
                 elif "make_price_prob_curves" in script:
-                    cmd = [
-                        sys.executable, script,
-                        "--help"
-                    ]
+                    cmd = [sys.executable, script, "--help"]
 
                 result = subprocess.run(
                     cmd, capture_output=True, text=True, cwd=PROJECT_ROOT
@@ -463,32 +459,52 @@ def write_report(results: dict[str, tuple[bool, str]], report_dir: Path) -> None
             if not passed:
                 all_passed = False
                 if "Source Tree" in check:
-                    f.write("**Fix:** Ensure analysis_v2/ scripts exist and import only from analysis_core/*. Remove any seaborn imports.\n\n")
+                    f.write(
+                        "**Fix:** Ensure analysis_v2/ scripts exist and import only from analysis_core/*. Remove any seaborn imports.\n\n"
+                    )
                 elif "Config Sanity" in check:
-                    f.write("**Fix:** Add missing keys to config/strategies.yml: base, perspectives, strategies, prices, effects_unit, currency.\n\n")
+                    f.write(
+                        "**Fix:** Add missing keys to config/strategies.yml: base, perspectives, strategies, prices, effects_unit, currency.\n\n"
+                    )
                 elif "PSA Audit" in check:
-                    f.write("**Fix:** Ensure PSA CSV has columns: strategy,draw,cost,effect,perspective. Remove NaNs. Align draw IDs across strategies.\n\n")
+                    f.write(
+                        "**Fix:** Ensure PSA CSV has columns: strategy,draw,cost,effect,perspective. Remove NaNs. Align draw IDs across strategies.\n\n"
+                    )
                 elif "Dry-run Checks" in check:
-                    f.write("**Fix:** Check that analysis_v2/ scripts can be imported and their --help works.\n\n")
+                    f.write(
+                        "**Fix:** Check that analysis_v2/ scripts can be imported and their --help works.\n\n"
+                    )
                 elif "Real Run" in check:
-                    f.write("**Fix:** Check analysis_v2/ scripts for errors. Ensure input files exist.\n\n")
+                    f.write(
+                        "**Fix:** Check analysis_v2/ scripts for errors. Ensure input files exist.\n\n"
+                    )
                 elif "Outputs Completeness" in check:
-                    f.write("**Fix:** Run missing analyses or check why they were skipped.\n\n")
+                    f.write(
+                        "**Fix:** Run missing analyses or check why they were skipped.\n\n"
+                    )
                 elif "Determinism" in check:
-                    f.write("**Fix:** Ensure random seed is properly used in all analysis scripts.\n\n")
+                    f.write(
+                        "**Fix:** Ensure random seed is properly used in all analysis scripts.\n\n"
+                    )
 
         f.write("## Summary\n\n")
         if all_passed:
-            f.write("🎉 **ALL CHECKS PASSED** - Pipeline is cohesive and ready for use.\n\n")
+            f.write(
+                "🎉 **ALL CHECKS PASSED** - Pipeline is cohesive and ready for use.\n\n"
+            )
             f.write("Next steps:\n")
             f.write("- Run `make verify_v2` for ongoing verification\n")
-            f.write("- Use `python scripts/autofix_common_issues.py` for automatic fixes\n")
+            f.write(
+                "- Use `python scripts/autofix_common_issues.py` for automatic fixes\n"
+            )
         else:
             f.write("❌ **CHECKS FAILED** - See fix hints above.\n\n")
             f.write("Next steps:\n")
             f.write("- Address the issues listed above\n")
             f.write("- Re-run verification after fixes\n")
-            f.write("- Consider using `python scripts/autofix_common_issues.py` for automatic fixes\n")
+            f.write(
+                "- Consider using `python scripts/autofix_common_issues.py` for automatic fixes\n"
+            )
 
     print(f"Report written to {report_path}")
 

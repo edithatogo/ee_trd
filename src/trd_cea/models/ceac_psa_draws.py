@@ -5,6 +5,7 @@ The script reads PSA outputs, computes the probability that each non-ECT strateg
 is cost-effective across a grid of willingness-to-pay (WTP) thresholds, and saves
 high-resolution plots without overwriting existing images.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,11 +19,14 @@ import pandas as pd
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
-if script_dir.name in ('main.py', 'run.py'):
+if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from trd_cea.core.logging_config import get_default_logging_config, setup_analysis_logging  # noqa: E402
+from trd_cea.core.logging_config import (
+    get_default_logging_config,
+    setup_analysis_logging,
+)  # noqa: E402
 
 logging_config = get_default_logging_config()
 logging_config.level = "INFO"
@@ -77,7 +81,9 @@ def load_psa(country: str, perspective: str) -> pd.DataFrame:
         )
 
     psa = psa[psa["strategy"].isin(STRATEGIES)].copy()
-    psa = psa.replace([np.inf, -np.inf], np.nan).dropna(subset=["incremental_cost", "incremental_qalys"])
+    psa = psa.replace([np.inf, -np.inf], np.nan).dropna(
+        subset=["incremental_cost", "incremental_qalys"]
+    )
     return psa
 
 
@@ -138,7 +144,9 @@ def plot_ceac(df: pd.DataFrame, country: str, perspective: str, output: Path) ->
 def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate CEAC from PSA results")
     parser.add_argument("--country", choices=["AU", "NZ"], required=True)
-    parser.add_argument("--perspective", choices=["healthcare", "societal"], required=True)
+    parser.add_argument(
+        "--perspective", choices=["healthcare", "societal"], required=True
+    )
     parser.add_argument(
         "--output",
         type=Path,

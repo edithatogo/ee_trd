@@ -14,11 +14,14 @@ import logging
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
-if script_dir.name in ('main.py', 'run.py'):
+if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from analysis.core.logging_config import get_default_logging_config, setup_analysis_logging  # noqa: E402
+from analysis.core.logging_config import (
+    get_default_logging_config,
+    setup_analysis_logging,
+)  # noqa: E402
 
 logging_config = get_default_logging_config()
 logging_config.level = "INFO"
@@ -37,8 +40,7 @@ from analysis.plotting.publication import validate_plot_completeness  # noqa: E4
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -64,103 +66,88 @@ Examples:
 
   # Sensitivity analysis
   python scripts/run_roi.py --psa-data data/psa.csv --sensitivity --param-ranges config/sensitivity_ranges.yml --output results/roi_sensitivity.csv
-        """
+        """,
     )
 
     # Required arguments
     parser.add_argument(
-        '--psa-data',
-        type=str,
-        required=True,
-        help='Path to PSA data CSV file'
+        "--psa-data", type=str, required=True, help="Path to PSA data CSV file"
     )
 
     # Optional analysis parameters
     parser.add_argument(
-        '--wtp',
+        "--wtp",
         type=float,
         default=50000,
-        help='Willingness to pay threshold (default: 50000)'
+        help="Willingness to pay threshold (default: 50000)",
     )
 
     parser.add_argument(
-        '--discount-rate',
+        "--discount-rate",
         type=float,
         default=0.05,
-        help='Annual discount rate (default: 0.05)'
+        help="Annual discount rate (default: 0.05)",
     )
 
     parser.add_argument(
-        '--time-horizon',
+        "--time-horizon",
         type=int,
         default=5,
-        help='Analysis time horizon in years (default: 5)'
+        help="Analysis time horizon in years (default: 5)",
     )
 
     # Strategy selection
     parser.add_argument(
-        '--strategies',
-        nargs='+',
-        help='Specific strategies to analyze (default: all)'
+        "--strategies", nargs="+", help="Specific strategies to analyze (default: all)"
     )
 
     # Output options
+    parser.add_argument("--output", type=str, help="Path to save ROI results JSON file")
+
     parser.add_argument(
-        '--output',
+        "--plot-dir",
         type=str,
-        help='Path to save ROI results JSON file'
+        help="Directory to save ROI plots (creates multiple plot files)",
     )
 
     parser.add_argument(
-        '--plot-dir',
-        type=str,
-        help='Directory to save ROI plots (creates multiple plot files)'
-    )
-
-    parser.add_argument(
-        '--include-all-strategies',
-        action='store_true',
+        "--include-all-strategies",
+        action="store_true",
         default=True,
-        help='Include all 10 treatment strategies in plots even if they lack data (default: True)'
+        help="Include all 10 treatment strategies in plots even if they lack data (default: True)",
     )
 
     # Sensitivity analysis
     parser.add_argument(
-        '--sensitivity',
-        action='store_true',
-        help='Perform sensitivity analysis'
+        "--sensitivity", action="store_true", help="Perform sensitivity analysis"
     )
 
     parser.add_argument(
-        '--param-ranges',
+        "--param-ranges",
         type=str,
-        help='YAML file with parameter ranges for sensitivity analysis'
+        help="YAML file with parameter ranges for sensitivity analysis",
     )
 
     parser.add_argument(
-        '--n-samples',
+        "--n-samples",
         type=int,
         default=1000,
-        help='Number of samples for sensitivity analysis (default: 1000)'
+        help="Number of samples for sensitivity analysis (default: 1000)",
     )
 
     parser.add_argument(
-        '--sensitivity-output',
+        "--sensitivity-output",
         type=str,
-        help='Path to save sensitivity analysis results CSV'
+        help="Path to save sensitivity analysis results CSV",
     )
 
     # Logging options
     parser.add_argument(
-        '--verbose', '-v',
-        action='store_true',
-        help='Enable verbose logging'
+        "--verbose", "-v", action="store_true", help="Enable verbose logging"
     )
 
     parser.add_argument(
-        '--quiet', '-q',
-        action='store_true',
-        help='Suppress all output except errors'
+        "--quiet", "-q", action="store_true", help="Suppress all output except errors"
     )
 
     return parser.parse_args()
@@ -188,7 +175,9 @@ def validate_arguments(args: argparse.Namespace) -> None:
         if not args.param_ranges:
             raise ValueError("--param-ranges required for sensitivity analysis")
         if not Path(args.param_ranges).exists():
-            raise FileNotFoundError(f"Parameter ranges file not found: {args.param_ranges}")
+            raise FileNotFoundError(
+                f"Parameter ranges file not found: {args.param_ranges}"
+            )
 
     # Create output directories if needed
     if args.output:
@@ -208,11 +197,14 @@ def load_parameter_ranges(ranges_file: str) -> dict:
     """Load parameter ranges from YAML file."""
     try:
         import yaml
-        with open(ranges_file, 'r') as f:
+
+        with open(ranges_file, "r") as f:
             ranges = yaml.safe_load(f)
         return ranges
     except ImportError:
-        raise ImportError("PyYAML required for sensitivity analysis. Install with: pip install PyYAML")
+        raise ImportError(
+            "PyYAML required for sensitivity analysis. Install with: pip install PyYAML"
+        )
     except Exception as e:
         raise ValueError(f"Error loading parameter ranges: {e}")
 
@@ -243,12 +235,15 @@ def run_roi_analysis(args: argparse.Namespace) -> dict:
     return results.to_dict()
 
 
-def generate_plots(roi_results: dict, plot_dir: Path, include_all_strategies: bool = True) -> dict:
+def generate_plots(
+    roi_results: dict, plot_dir: Path, include_all_strategies: bool = True
+) -> dict:
     """Generate and save ROI plots."""
     logger.info(f"Generating plots in {plot_dir}")
 
     # Load expected strategies from config
     from analysis.core.io import load_strategies_config
+
     config = load_strategies_config()
     expected_strategies = list(config.keys())
 
@@ -259,66 +254,76 @@ def generate_plots(roi_results: dict, plot_dir: Path, include_all_strategies: bo
     fig_bcr = plotter.plot_benefit_cost_ratios(
         roi_results,
         save_path=plot_dir / "benefit_cost_ratios.png",
-        include_all_strategies=include_all_strategies
+        include_all_strategies=include_all_strategies,
     )
-    validation = validate_plot_completeness(fig_bcr, expected_strategies, "benefit-cost ratios")
-    if not validation['complete']:
+    validation = validate_plot_completeness(
+        fig_bcr, expected_strategies, "benefit-cost ratios"
+    )
+    if not validation["complete"]:
         logger.warning(f"Benefit-cost ratios plot incomplete: {validation['warnings']}")
     plt.close(fig_bcr)
-    plot_paths['benefit_cost_ratios'] = plot_dir / "benefit_cost_ratios.png"
+    plot_paths["benefit_cost_ratios"] = plot_dir / "benefit_cost_ratios.png"
 
     fig_roi = plotter.plot_roi_percentages(
         roi_results,
         save_path=plot_dir / "roi_percentages.png",
-        include_all_strategies=include_all_strategies
+        include_all_strategies=include_all_strategies,
     )
-    validation = validate_plot_completeness(fig_roi, expected_strategies, "ROI percentages")
-    if not validation['complete']:
+    validation = validate_plot_completeness(
+        fig_roi, expected_strategies, "ROI percentages"
+    )
+    if not validation["complete"]:
         logger.warning(f"ROI percentages plot incomplete: {validation['warnings']}")
     plt.close(fig_roi)
-    plot_paths['roi_percentages'] = plot_dir / "roi_percentages.png"
+    plot_paths["roi_percentages"] = plot_dir / "roi_percentages.png"
 
     fig_payback = plotter.plot_payback_periods(
         roi_results,
         save_path=plot_dir / "payback_periods.png",
-        include_all_strategies=include_all_strategies
+        include_all_strategies=include_all_strategies,
     )
-    validation = validate_plot_completeness(fig_payback, expected_strategies, "payback periods")
-    if not validation['complete']:
+    validation = validate_plot_completeness(
+        fig_payback, expected_strategies, "payback periods"
+    )
+    if not validation["complete"]:
         logger.warning(f"Payback periods plot incomplete: {validation['warnings']}")
     plt.close(fig_payback)
-    plot_paths['payback_periods'] = plot_dir / "payback_periods.png"
+    plot_paths["payback_periods"] = plot_dir / "payback_periods.png"
 
     fig_be = plotter.plot_break_even_probabilities(
         roi_results,
         save_path=plot_dir / "break_even_probabilities.png",
-        include_all_strategies=include_all_strategies
+        include_all_strategies=include_all_strategies,
     )
-    validation = validate_plot_completeness(fig_be, expected_strategies, "break-even probabilities")
-    if not validation['complete']:
-        logger.warning(f"Break-even probabilities plot incomplete: {validation['warnings']}")
+    validation = validate_plot_completeness(
+        fig_be, expected_strategies, "break-even probabilities"
+    )
+    if not validation["complete"]:
+        logger.warning(
+            f"Break-even probabilities plot incomplete: {validation['warnings']}"
+        )
     plt.close(fig_be)
-    plot_paths['break_even_probabilities'] = plot_dir / "break_even_probabilities.png"
+    plot_paths["break_even_probabilities"] = plot_dir / "break_even_probabilities.png"
 
     fig_stats = plotter.plot_roi_summary_stats(
-        roi_results,
-        save_path=plot_dir / "roi_summary_stats.png"
+        roi_results, save_path=plot_dir / "roi_summary_stats.png"
     )
     # Summary stats plot doesn't include strategies, so skip validation
     plt.close(fig_stats)
-    plot_paths['roi_summary_stats'] = plot_dir / "roi_summary_stats.png"
+    plot_paths["roi_summary_stats"] = plot_dir / "roi_summary_stats.png"
 
     # Create interactive dashboard
-    plot_paths['roi_dashboard'] = plotter.create_roi_dashboard(
-        roi_results,
-        save_path=plot_dir / "roi_dashboard.html"
+    plot_paths["roi_dashboard"] = plotter.create_roi_dashboard(
+        roi_results, save_path=plot_dir / "roi_dashboard.html"
     )
 
     logger.info("Plot generation completed")
     return plot_paths
 
 
-def run_sensitivity_analysis(args: argparse.Namespace, psa_data: pd.DataFrame) -> pd.DataFrame:
+def run_sensitivity_analysis(
+    args: argparse.Namespace, psa_data: pd.DataFrame
+) -> pd.DataFrame:
     """Run sensitivity analysis."""
     logger.info("Running sensitivity analysis")
 
@@ -349,9 +354,9 @@ def run_sensitivity_analysis(args: argparse.Namespace, psa_data: pd.DataFrame) -
 
 def print_summary(roi_results: dict) -> None:
     """Print analysis summary to console."""
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("RETURN ON INVESTMENT (ROI) ANALYSIS SUMMARY")
-    print("="*60)
+    print("=" * 60)
 
     metadata = roi_results["analysis_metadata"]
     print(f"Willingness to Pay: ${metadata['willingness_to_pay']:,.0f}")
@@ -369,7 +374,7 @@ def print_summary(roi_results: dict) -> None:
         print(".2f")
         print(".1f")
         print(".1%")
-        if metric['payback_period_years'] is not None:
+        if metric["payback_period_years"] is not None:
             print(".1f")
         else:
             print("  Payback Period: N/A")
@@ -379,14 +384,14 @@ def print_summary(roi_results: dict) -> None:
 
     summary_stats = roi_results["summary_stats"]
     for metric_name, stats in summary_stats.items():
-        formatted_name = metric_name.replace('_', ' ').title()
+        formatted_name = metric_name.replace("_", " ").title()
         print(f"\n{formatted_name}:")
         print(".2f")
         print(".2f")
         print(".2f")
         print(".2f")
 
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
 
 
 def main() -> int:
@@ -409,14 +414,26 @@ def main() -> int:
 
         # Generate plots if requested
         if args.plot_dir:
-            plot_paths = generate_plots(roi_results, Path(args.plot_dir), include_all_strategies=args.include_all_strategies)
-            
+            plot_paths = generate_plots(
+                roi_results,
+                Path(args.plot_dir),
+                include_all_strategies=args.include_all_strategies,
+            )
+
             # Validate plot completeness
             _expected_strategies = [
-                "ECT", "KA-ECT", "IV-KA", "IN-EKA", "PO-PSI", "PO-KA", 
-                "rTMS", "UC+Li", "UC+AA", "Usual care"
+                "ECT",
+                "KA-ECT",
+                "IV-KA",
+                "IN-EKA",
+                "PO-PSI",
+                "PO-KA",
+                "rTMS",
+                "UC+Li",
+                "UC+AA",
+                "Usual care",
             ]
-            
+
             if len(plot_paths) == 0:
                 logger.warning("No plots were generated")
             else:
@@ -428,7 +445,9 @@ def main() -> int:
         if args.sensitivity:
             psa_data = load_psa(Path(args.psa_data))
             sensitivity_results = run_sensitivity_analysis(args, psa_data)
-            logger.info(f"Sensitivity analysis completed with {len(sensitivity_results)} scenarios")
+            logger.info(
+                f"Sensitivity analysis completed with {len(sensitivity_results)} scenarios"
+            )
 
         # Print summary
         if not args.quiet:
@@ -441,6 +460,7 @@ def main() -> int:
         logger.error(f"Error during ROI analysis: {e}")
         if args.verbose:
             import traceback
+
             traceback.print_exc()
         return 1
 

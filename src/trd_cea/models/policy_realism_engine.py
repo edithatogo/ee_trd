@@ -97,170 +97,187 @@ class PolicyRealismEngine:
         logger.info("Loading default policy scenarios...")
 
         # Australian policy scenarios
-        self.policy_scenarios.update({
-            "au_conservative": PolicyScenario(
-                name="au_conservative",
-                description="Conservative Australian reimbursement - limited coverage, high barriers",
-                jurisdiction="AU",
-                perspective="health_system",
-                reimbursement_rates={
-                    "ECT": 0.46,  # 46% of costs reimbursed
-                    "IV-KA": 0.6,  # 60% - experimental therapy
-                    "KA-ECT": 0.5,  # 50% - novel combination
-                    "rTMS": 0.8,   # 80% - established
-                    "Usual Care": 1.0  # 100% - standard care
-                },
-                coverage_restrictions={
-                    "IV-KA": {"max_sessions": 6, "requires_specialist": True},
-                    "KA-ECT": {"requires_anaesthetist": True, "hospital_only": True},
-                    "rTMS": {"max_sessions": 30, "requires_neurologist": True}
-                },
-                prior_authorization_requirements={
-                    "IV-KA": True,
-                    "KA-ECT": True,
-                    "rTMS": True,
-                    "ECT": False  # Established therapy
-                },
-                staffing_requirements={
-                    "IV-KA": {"psychiatrists": 1, "nurses": 2, "anaesthetists": 1},
-                    "KA-ECT": {"psychiatrists": 1, "nurses": 3, "anaesthetists": 2},
-                    "ECT": {"psychiatrists": 1, "nurses": 2}
-                },
-                administrative_burden={
-                    "IV-KA": 0.15,  # 15% administrative overhead
-                    "KA-ECT": 0.20,  # 20% administrative overhead
-                    "rTMS": 0.10    # 10% administrative overhead
-                },
-                eligibility_criteria={
-                    "treatment_resistant": True,
-                    "minimum_episodes": 2,
-                    "max_age": 75
-                }
-            ),
-
-            "au_progressive": PolicyScenario(
-                name="au_progressive",
-                description="Progressive Australian reimbursement - expanded access, lower barriers",
-                jurisdiction="AU",
-                perspective="health_system",
-                reimbursement_rates={
-                    "ECT": 1.0,
-                    "IV-KA": 0.8,
-                    "KA-ECT": 0.75,
-                    "rTMS": 0.9,
-                    "Usual Care": 1.0
-                },
-                coverage_restrictions={
-                    "IV-KA": {"max_sessions": 12, "can_be_outpatient": True},
-                    "KA-ECT": {"can_be_outpatient": True},
-                    "rTMS": {"max_sessions": 60}
-                },
-                prior_authorization_requirements={
-                    "IV-KA": False,  # Streamlined approval
-                    "KA-ECT": True,
-                    "rTMS": False
-                },
-                administrative_burden={
-                    "IV-KA": 0.08,  # Reduced administrative burden
-                    "KA-ECT": 0.12,
-                    "rTMS": 0.05
-                },
-                regional_variations={
-                    "rural_access": {"additional_reimbursement": 0.1},
-                    "telemedicine": {"allowed": True, "reimbursement_rate": 0.8}
-                }
-            )
-        })
+        self.policy_scenarios.update(
+            {
+                "au_conservative": PolicyScenario(
+                    name="au_conservative",
+                    description="Conservative Australian reimbursement - limited coverage, high barriers",
+                    jurisdiction="AU",
+                    perspective="health_system",
+                    reimbursement_rates={
+                        "ECT": 0.46,  # 46% of costs reimbursed
+                        "IV-KA": 0.6,  # 60% - experimental therapy
+                        "KA-ECT": 0.5,  # 50% - novel combination
+                        "rTMS": 0.8,  # 80% - established
+                        "Usual Care": 1.0,  # 100% - standard care
+                    },
+                    coverage_restrictions={
+                        "IV-KA": {"max_sessions": 6, "requires_specialist": True},
+                        "KA-ECT": {
+                            "requires_anaesthetist": True,
+                            "hospital_only": True,
+                        },
+                        "rTMS": {"max_sessions": 30, "requires_neurologist": True},
+                    },
+                    prior_authorization_requirements={
+                        "IV-KA": True,
+                        "KA-ECT": True,
+                        "rTMS": True,
+                        "ECT": False,  # Established therapy
+                    },
+                    staffing_requirements={
+                        "IV-KA": {"psychiatrists": 1, "nurses": 2, "anaesthetists": 1},
+                        "KA-ECT": {"psychiatrists": 1, "nurses": 3, "anaesthetists": 2},
+                        "ECT": {"psychiatrists": 1, "nurses": 2},
+                    },
+                    administrative_burden={
+                        "IV-KA": 0.15,  # 15% administrative overhead
+                        "KA-ECT": 0.20,  # 20% administrative overhead
+                        "rTMS": 0.10,  # 10% administrative overhead
+                    },
+                    eligibility_criteria={
+                        "treatment_resistant": True,
+                        "minimum_episodes": 2,
+                        "max_age": 75,
+                    },
+                ),
+                "au_progressive": PolicyScenario(
+                    name="au_progressive",
+                    description="Progressive Australian reimbursement - expanded access, lower barriers",
+                    jurisdiction="AU",
+                    perspective="health_system",
+                    reimbursement_rates={
+                        "ECT": 1.0,
+                        "IV-KA": 0.8,
+                        "KA-ECT": 0.75,
+                        "rTMS": 0.9,
+                        "Usual Care": 1.0,
+                    },
+                    coverage_restrictions={
+                        "IV-KA": {"max_sessions": 12, "can_be_outpatient": True},
+                        "KA-ECT": {"can_be_outpatient": True},
+                        "rTMS": {"max_sessions": 60},
+                    },
+                    prior_authorization_requirements={
+                        "IV-KA": False,  # Streamlined approval
+                        "KA-ECT": True,
+                        "rTMS": False,
+                    },
+                    administrative_burden={
+                        "IV-KA": 0.08,  # Reduced administrative burden
+                        "KA-ECT": 0.12,
+                        "rTMS": 0.05,
+                    },
+                    regional_variations={
+                        "rural_access": {"additional_reimbursement": 0.1},
+                        "telemedicine": {"allowed": True, "reimbursement_rate": 0.8},
+                    },
+                ),
+            }
+        )
 
         # New Zealand policy scenarios
-        self.policy_scenarios.update({
-            "nz_universal": PolicyScenario(
-                name="nz_universal",
-                description="New Zealand universal coverage - comprehensive access",
-                jurisdiction="NZ",
-                perspective="health_system",
-                reimbursement_rates={
-                    "ECT": 1.0,
-                    "IV-KA": 0.9,
-                    "KA-ECT": 0.85,
-                    "rTMS": 0.95,
-                    "Usual Care": 1.0
-                },
-                coverage_restrictions={},  # Minimal restrictions
-                prior_authorization_requirements={
-                    "KA-ECT": True,  # Only for complex procedures
-                },
-                regional_variations={
-                    "district_health_boards": {"equal_access": True},
-                    "maori_health": {"cultural_competence_required": True}
-                },
-                indigenous_access_provisions={
-                    "maori": {"cultural_adaptation_required": True, "additional_funding": 0.1},
-                    "pacific": {"community_engagement_required": True}
-                }
-            ),
-
-            "nz_conservative": PolicyScenario(
-                name="nz_conservative",
-                description="Conservative New Zealand reimbursement - cost containment focus",
-                jurisdiction="NZ",
-                perspective="health_system",
-                reimbursement_rates={
-                    "ECT": 0.85,
-                    "IV-KA": 0.5,
-                    "KA-ECT": 0.4,
-                    "rTMS": 0.7,
-                    "Usual Care": 1.0
-                },
-                coverage_restrictions={
-                    "IV-KA": {"requires_cost_benefit_analysis": True},
-                    "KA-ECT": {"requires_ethics_approval": True}
-                },
-                prior_authorization_requirements={
-                    "IV-KA": True,
-                    "KA-ECT": True,
-                    "rTMS": True
-                },
-                administrative_burden={
-                    "IV-KA": 0.25,  # High administrative burden
-                    "KA-ECT": 0.30,
-                    "rTMS": 0.15
-                }
-            )
-        })
+        self.policy_scenarios.update(
+            {
+                "nz_universal": PolicyScenario(
+                    name="nz_universal",
+                    description="New Zealand universal coverage - comprehensive access",
+                    jurisdiction="NZ",
+                    perspective="health_system",
+                    reimbursement_rates={
+                        "ECT": 1.0,
+                        "IV-KA": 0.9,
+                        "KA-ECT": 0.85,
+                        "rTMS": 0.95,
+                        "Usual Care": 1.0,
+                    },
+                    coverage_restrictions={},  # Minimal restrictions
+                    prior_authorization_requirements={
+                        "KA-ECT": True,  # Only for complex procedures
+                    },
+                    regional_variations={
+                        "district_health_boards": {"equal_access": True},
+                        "maori_health": {"cultural_competence_required": True},
+                    },
+                    indigenous_access_provisions={
+                        "maori": {
+                            "cultural_adaptation_required": True,
+                            "additional_funding": 0.1,
+                        },
+                        "pacific": {"community_engagement_required": True},
+                    },
+                ),
+                "nz_conservative": PolicyScenario(
+                    name="nz_conservative",
+                    description="Conservative New Zealand reimbursement - cost containment focus",
+                    jurisdiction="NZ",
+                    perspective="health_system",
+                    reimbursement_rates={
+                        "ECT": 0.85,
+                        "IV-KA": 0.5,
+                        "KA-ECT": 0.4,
+                        "rTMS": 0.7,
+                        "Usual Care": 1.0,
+                    },
+                    coverage_restrictions={
+                        "IV-KA": {"requires_cost_benefit_analysis": True},
+                        "KA-ECT": {"requires_ethics_approval": True},
+                    },
+                    prior_authorization_requirements={
+                        "IV-KA": True,
+                        "KA-ECT": True,
+                        "rTMS": True,
+                    },
+                    administrative_burden={
+                        "IV-KA": 0.25,  # High administrative burden
+                        "KA-ECT": 0.30,
+                        "rTMS": 0.15,
+                    },
+                ),
+            }
+        )
 
         # Cross-jurisdictional scenarios
-        self.policy_scenarios.update({
-            "harmonized_access": PolicyScenario(
-                name="harmonized_access",
-                description="Harmonized access across AU/NZ - reduced cross-border barriers",
-                jurisdiction="both",
-                perspective="health_system",
-                reimbursement_rates={
-                    "ECT": 0.95,
-                    "IV-KA": 0.75,
-                    "KA-ECT": 0.7,
-                    "rTMS": 0.85,
-                    "Usual Care": 1.0
-                },
-                regional_variations={
-                    "cross_border_access": {"allowed": True, "reimbursement_rate": 0.8},
-                    "telemedicine": {"international_allowed": True}
-                }
-            )
-        })
+        self.policy_scenarios.update(
+            {
+                "harmonized_access": PolicyScenario(
+                    name="harmonized_access",
+                    description="Harmonized access across AU/NZ - reduced cross-border barriers",
+                    jurisdiction="both",
+                    perspective="health_system",
+                    reimbursement_rates={
+                        "ECT": 0.95,
+                        "IV-KA": 0.75,
+                        "KA-ECT": 0.7,
+                        "rTMS": 0.85,
+                        "Usual Care": 1.0,
+                    },
+                    regional_variations={
+                        "cross_border_access": {
+                            "allowed": True,
+                            "reimbursement_rate": 0.8,
+                        },
+                        "telemedicine": {"international_allowed": True},
+                    },
+                )
+            }
+        )
 
     def _load_custom_scenarios(self):
         """Load custom policy scenarios from configuration file."""
         try:
-            with open(self.config_path, 'r') as f:
+            with open(self.config_path, "r") as f:
                 custom_config = yaml.safe_load(f)
 
-            for scenario_name, scenario_data in custom_config.get('policy_scenarios', {}).items():
+            for scenario_name, scenario_data in custom_config.get(
+                "policy_scenarios", {}
+            ).items():
                 scenario = PolicyScenario(**scenario_data)
                 self.policy_scenarios[scenario_name] = scenario
 
-            logger.info(f"Loaded {len(custom_config.get('policy_scenarios', {}))} custom policy scenarios")
+            logger.info(
+                f"Loaded {len(custom_config.get('policy_scenarios', {}))} custom policy scenarios"
+            )
 
         except Exception as e:
             logger.warning(f"Could not load custom scenarios: {e}")
@@ -270,7 +287,7 @@ class PolicyRealismEngine:
         base_results: pd.DataFrame,
         scenario_names: List[str],
         jurisdiction: str = "AU",
-        perspective: str = "health_system"
+        perspective: str = "health_system",
     ) -> PolicyToggleResults:
         """
         Apply policy toggles to analysis results.
@@ -284,18 +301,26 @@ class PolicyRealismEngine:
         Returns:
             PolicyToggleResults with modified results for each scenario
         """
-        logger.info(f"Applying policy toggles for {jurisdiction} ({perspective} perspective)")
+        logger.info(
+            f"Applying policy toggles for {jurisdiction} ({perspective} perspective)"
+        )
 
         # Filter scenarios by jurisdiction and perspective
         applicable_scenarios = {
-            name: scenario for name, scenario in self.policy_scenarios.items()
-            if (scenario.jurisdiction == jurisdiction or scenario.jurisdiction == "both") and
-               scenario.perspective == perspective
+            name: scenario
+            for name, scenario in self.policy_scenarios.items()
+            if (
+                scenario.jurisdiction == jurisdiction or scenario.jurisdiction == "both"
+            )
+            and scenario.perspective == perspective
         }
 
         # Only apply requested scenarios
-        scenarios_to_apply = {name: applicable_scenarios[name] for name in scenario_names
-                            if name in applicable_scenarios}
+        scenarios_to_apply = {
+            name: applicable_scenarios[name]
+            for name in scenario_names
+            if name in applicable_scenarios
+        }
 
         if not scenarios_to_apply:
             logger.warning("No applicable policy scenarios found")
@@ -304,7 +329,7 @@ class PolicyRealismEngine:
                 policy_scenario_results={},
                 sensitivity_analysis=pd.DataFrame(),
                 implementation_impact=pd.DataFrame(),
-                policy_summary={"warning": "No applicable scenarios"}
+                policy_summary={"warning": "No applicable scenarios"},
             )
 
         # Apply each policy scenario
@@ -321,14 +346,18 @@ class PolicyRealismEngine:
             policy_results[scenario_name] = modified_results
 
             # Calculate sensitivity metrics
-            sensitivity_data.extend(self._calculate_sensitivity_metrics(
-                base_results, modified_results, scenario_name
-            ))
+            sensitivity_data.extend(
+                self._calculate_sensitivity_metrics(
+                    base_results, modified_results, scenario_name
+                )
+            )
 
             # Calculate implementation impact
-            implementation_impacts.extend(self._calculate_implementation_impact(
-                base_results, modified_results, scenario
-            ))
+            implementation_impacts.extend(
+                self._calculate_implementation_impact(
+                    base_results, modified_results, scenario
+                )
+            )
 
         # Create summary
         policy_summary = self._create_policy_summary(
@@ -340,13 +369,11 @@ class PolicyRealismEngine:
             policy_scenario_results=policy_results,
             sensitivity_analysis=pd.DataFrame(sensitivity_data),
             implementation_impact=pd.DataFrame(implementation_impacts),
-            policy_summary=policy_summary
+            policy_summary=policy_summary,
         )
 
     def _apply_single_policy_scenario(
-        self,
-        results: pd.DataFrame,
-        scenario: PolicyScenario
+        self, results: pd.DataFrame, scenario: PolicyScenario
     ) -> pd.DataFrame:
         """
         Apply a single policy scenario to results.
@@ -361,22 +388,28 @@ class PolicyRealismEngine:
         modified_results = results.copy()
 
         # Apply reimbursement rate adjustments
-        if 'strategy' in modified_results.columns and 'cost' in modified_results.columns:
-            for strategy in modified_results['strategy'].unique():
+        if (
+            "strategy" in modified_results.columns
+            and "cost" in modified_results.columns
+        ):
+            for strategy in modified_results["strategy"].unique():
                 if strategy in scenario.reimbursement_rates:
                     rate = scenario.reimbursement_rates[strategy]
-                    mask = modified_results['strategy'] == strategy
-                    modified_results.loc[mask, 'cost'] *= rate
+                    mask = modified_results["strategy"] == strategy
+                    modified_results.loc[mask, "cost"] *= rate
 
         # Apply administrative burden
-        if 'strategy' in modified_results.columns and 'cost' in modified_results.columns:
-            for strategy in modified_results['strategy'].unique():
+        if (
+            "strategy" in modified_results.columns
+            and "cost" in modified_results.columns
+        ):
+            for strategy in modified_results["strategy"].unique():
                 burden = scenario.administrative_burden.get(strategy, 0.15)
-                mask = modified_results['strategy'] == strategy
-                modified_results.loc[mask, 'cost'] *= (1 + burden)
+                mask = modified_results["strategy"] == strategy
+                modified_results.loc[mask, "cost"] *= 1 + burden
 
         # Add policy scenario identifier
-        modified_results['policy_scenario'] = scenario.name
+        modified_results["policy_scenario"] = scenario.name
 
         return modified_results
 
@@ -384,7 +417,7 @@ class PolicyRealismEngine:
         self,
         base_results: pd.DataFrame,
         modified_results: pd.DataFrame,
-        scenario_name: str
+        scenario_name: str,
     ) -> List[Dict[str, Any]]:
         """
         Calculate sensitivity metrics for policy scenario.
@@ -400,34 +433,43 @@ class PolicyRealismEngine:
         sensitivity_data = []
 
         # Calculate key metrics for each strategy
-        for strategy in base_results['strategy'].unique():
-            base_strategy = base_results[base_results['strategy'] == strategy]
-            modified_strategy = modified_results[modified_results['strategy'] == strategy]
+        for strategy in base_results["strategy"].unique():
+            base_strategy = base_results[base_results["strategy"] == strategy]
+            modified_strategy = modified_results[
+                modified_results["strategy"] == strategy
+            ]
 
             if len(base_strategy) > 0 and len(modified_strategy) > 0:
-                base_cost = base_strategy['cost'].mean()
-                base_effect = base_strategy['effect'].mean()
-                modified_cost = modified_strategy['cost'].mean()
-                modified_effect = modified_strategy['effect'].mean()
+                base_cost = base_strategy["cost"].mean()
+                base_effect = base_strategy["effect"].mean()
+                modified_cost = modified_strategy["cost"].mean()
+                modified_effect = modified_strategy["effect"].mean()
 
-                sensitivity_data.append({
-                    'scenario': scenario_name,
-                    'strategy': strategy,
-                    'base_cost': base_cost,
-                    'modified_cost': modified_cost,
-                    'cost_change_percent': ((modified_cost - base_cost) / base_cost) * 100,
-                    'base_effect': base_effect,
-                    'modified_effect': modified_effect,
-                    'effect_change_percent': ((modified_effect - base_effect) / base_effect) * 100 if base_effect != 0 else 0,
-                    'icer_change': self._calculate_icer_change(base_strategy, modified_strategy)
-                })
+                sensitivity_data.append(
+                    {
+                        "scenario": scenario_name,
+                        "strategy": strategy,
+                        "base_cost": base_cost,
+                        "modified_cost": modified_cost,
+                        "cost_change_percent": ((modified_cost - base_cost) / base_cost)
+                        * 100,
+                        "base_effect": base_effect,
+                        "modified_effect": modified_effect,
+                        "effect_change_percent": (
+                            ((modified_effect - base_effect) / base_effect) * 100
+                            if base_effect != 0
+                            else 0
+                        ),
+                        "icer_change": self._calculate_icer_change(
+                            base_strategy, modified_strategy
+                        ),
+                    }
+                )
 
         return sensitivity_data
 
     def _calculate_icer_change(
-        self,
-        base_strategy: pd.DataFrame,
-        modified_strategy: pd.DataFrame
+        self, base_strategy: pd.DataFrame, modified_strategy: pd.DataFrame
     ) -> float:
         """
         Calculate change in ICER due to policy scenario.
@@ -441,15 +483,23 @@ class PolicyRealismEngine:
         """
         # Simplified ICER calculation (would be more sophisticated in practice)
         try:
-            base_cost_diff = base_strategy['cost'].mean()
-            base_effect_diff = base_strategy['effect'].mean()
-            modified_cost_diff = modified_strategy['cost'].mean()
-            modified_effect_diff = modified_strategy['effect'].mean()
+            base_cost_diff = base_strategy["cost"].mean()
+            base_effect_diff = base_strategy["effect"].mean()
+            modified_cost_diff = modified_strategy["cost"].mean()
+            modified_effect_diff = modified_strategy["effect"].mean()
 
-            base_icer = base_cost_diff / base_effect_diff if base_effect_diff != 0 else float('inf')
-            modified_icer = modified_cost_diff / modified_effect_diff if modified_effect_diff != 0 else float('inf')
+            base_icer = (
+                base_cost_diff / base_effect_diff
+                if base_effect_diff != 0
+                else float("inf")
+            )
+            modified_icer = (
+                modified_cost_diff / modified_effect_diff
+                if modified_effect_diff != 0
+                else float("inf")
+            )
 
-            if base_icer == float('inf') or modified_icer == float('inf'):
+            if base_icer == float("inf") or modified_icer == float("inf"):
                 return 0.0
 
             return ((modified_icer - base_icer) / base_icer) * 100
@@ -460,7 +510,7 @@ class PolicyRealismEngine:
         self,
         base_results: pd.DataFrame,
         modified_results: pd.DataFrame,
-        scenario: PolicyScenario
+        scenario: PolicyScenario,
     ) -> List[Dict[str, Any]]:
         """
         Calculate implementation impact of policy scenario.
@@ -475,27 +525,43 @@ class PolicyRealismEngine:
         """
         implementation_data = []
 
-        for strategy in base_results['strategy'].unique():
-            base_cost = base_results[base_results['strategy'] == strategy]['cost'].mean()
-            modified_cost = modified_results[modified_results['strategy'] == strategy]['cost'].mean()
+        for strategy in base_results["strategy"].unique():
+            base_cost = base_results[base_results["strategy"] == strategy][
+                "cost"
+            ].mean()
+            modified_cost = modified_results[modified_results["strategy"] == strategy][
+                "cost"
+            ].mean()
 
-            implementation_data.append({
-                'scenario': scenario.name,
-                'strategy': strategy,
-                'reimbursement_rate': scenario.reimbursement_rates.get(strategy, 1.0),
-                'administrative_burden': scenario.administrative_burden.get(strategy, 0.0),
-                'requires_prior_auth': scenario.prior_authorization_requirements.get(strategy, False),
-                'cost_impact': modified_cost - base_cost,
-                'cost_impact_percent': ((modified_cost - base_cost) / base_cost) * 100 if base_cost != 0 else 0,
-                'implementation_complexity': self._assess_implementation_complexity(scenario, strategy)
-            })
+            implementation_data.append(
+                {
+                    "scenario": scenario.name,
+                    "strategy": strategy,
+                    "reimbursement_rate": scenario.reimbursement_rates.get(
+                        strategy, 1.0
+                    ),
+                    "administrative_burden": scenario.administrative_burden.get(
+                        strategy, 0.0
+                    ),
+                    "requires_prior_auth": scenario.prior_authorization_requirements.get(
+                        strategy, False
+                    ),
+                    "cost_impact": modified_cost - base_cost,
+                    "cost_impact_percent": (
+                        ((modified_cost - base_cost) / base_cost) * 100
+                        if base_cost != 0
+                        else 0
+                    ),
+                    "implementation_complexity": self._assess_implementation_complexity(
+                        scenario, strategy
+                    ),
+                }
+            )
 
         return implementation_data
 
     def _assess_implementation_complexity(
-        self,
-        scenario: PolicyScenario,
-        strategy: str
+        self, scenario: PolicyScenario, strategy: str
     ) -> str:
         """
         Assess implementation complexity for a strategy under a policy scenario.
@@ -537,7 +603,7 @@ class PolicyRealismEngine:
         self,
         base_results: pd.DataFrame,
         policy_results: Dict[str, pd.DataFrame],
-        scenarios: Dict[str, PolicyScenario]
+        scenarios: Dict[str, PolicyScenario],
     ) -> Dict[str, Any]:
         """
         Create comprehensive policy summary.
@@ -551,55 +617,62 @@ class PolicyRealismEngine:
             Dictionary with policy summary
         """
         summary = {
-            'total_scenarios_applied': len(policy_results),
-            'scenarios': list(scenarios.keys()),
-            'jurisdiction': list(scenarios.values())[0].jurisdiction if scenarios else None,
-            'perspective': list(scenarios.values())[0].perspective if scenarios else None,
-            'key_findings': []
+            "total_scenarios_applied": len(policy_results),
+            "scenarios": list(scenarios.keys()),
+            "jurisdiction": (
+                list(scenarios.values())[0].jurisdiction if scenarios else None
+            ),
+            "perspective": (
+                list(scenarios.values())[0].perspective if scenarios else None
+            ),
+            "key_findings": [],
         }
 
         # Calculate overall impact
-        base_total_cost = base_results['cost'].sum()
+        base_total_cost = base_results["cost"].sum()
         max_cost_impact = 0
         max_cost_scenario = None
 
         for scenario_name, results in policy_results.items():
-            scenario_cost = results['cost'].sum()
+            scenario_cost = results["cost"].sum()
             cost_impact = ((scenario_cost - base_total_cost) / base_total_cost) * 100
 
             if abs(cost_impact) > abs(max_cost_impact):
                 max_cost_impact = cost_impact
                 max_cost_scenario = scenario_name
 
-        summary['max_cost_impact_percent'] = max_cost_impact
-        summary['max_cost_impact_scenario'] = max_cost_scenario
+        summary["max_cost_impact_percent"] = max_cost_impact
+        summary["max_cost_impact_scenario"] = max_cost_scenario
 
         # Key findings
         if max_cost_impact > 10:
-            summary['key_findings'].append("Significant cost impact from policy changes")
+            summary["key_findings"].append(
+                "Significant cost impact from policy changes"
+            )
         elif max_cost_impact < -10:
-            summary['key_findings'].append("Policy changes substantially reduce costs")
+            summary["key_findings"].append("Policy changes substantially reduce costs")
         else:
-            summary['key_findings'].append("Moderate policy impact on costs")
+            summary["key_findings"].append("Moderate policy impact on costs")
 
         # Implementation complexity assessment
         high_complexity_scenarios = [
-            name for name, scenario in scenarios.items()
-            if any(self._assess_implementation_complexity(scenario, strategy) == "High"
-                  for strategy in ['IV-KA', 'KA-ECT', 'rTMS'])
+            name
+            for name, scenario in scenarios.items()
+            if any(
+                self._assess_implementation_complexity(scenario, strategy) == "High"
+                for strategy in ["IV-KA", "KA-ECT", "rTMS"]
+            )
         ]
 
         if high_complexity_scenarios:
-            summary['key_findings'].append(
+            summary["key_findings"].append(
                 f"High implementation complexity in scenarios: {', '.join(high_complexity_scenarios)}"
             )
 
         return summary
 
     def save_policy_results(
-        self,
-        results: PolicyToggleResults,
-        output_dir: str = "results/policy_analysis"
+        self, results: PolicyToggleResults, output_dir: str = "results/policy_analysis"
     ) -> None:
         """
         Save policy toggle results to disk.
@@ -611,28 +684,37 @@ class PolicyRealismEngine:
         logger.info(f"Saving policy analysis results to {output_dir}")
 
         # Save base case results
-        save_results(results.base_case_results, Path(f"{output_dir}/base_case_results.csv"))
+        save_results(
+            results.base_case_results, Path(f"{output_dir}/base_case_results.csv")
+        )
 
         # Save policy scenario results
         for scenario_name, scenario_results in results.policy_scenario_results.items():
-            save_results(scenario_results, Path(f"{output_dir}/{scenario_name}_results.csv"))
+            save_results(
+                scenario_results, Path(f"{output_dir}/{scenario_name}_results.csv")
+            )
 
         # Save sensitivity analysis
-        save_results(results.sensitivity_analysis, Path(f"{output_dir}/sensitivity_analysis.csv"))
+        save_results(
+            results.sensitivity_analysis, Path(f"{output_dir}/sensitivity_analysis.csv")
+        )
 
         # Save implementation impact
-        save_results(results.implementation_impact, Path(f"{output_dir}/implementation_impact.csv"))
+        save_results(
+            results.implementation_impact,
+            Path(f"{output_dir}/implementation_impact.csv"),
+        )
 
         # Save policy summary
-        summary_df = pd.DataFrame(list(results.policy_summary.items()), columns=["metric", "value"])
+        summary_df = pd.DataFrame(
+            list(results.policy_summary.items()), columns=["metric", "value"]
+        )
         save_results(summary_df, Path(f"{output_dir}/policy_summary.csv"))
 
         logger.info("Policy analysis results saved successfully")
 
     def get_available_scenarios(
-        self,
-        jurisdiction: Optional[str] = None,
-        perspective: Optional[str] = None
+        self, jurisdiction: Optional[str] = None, perspective: Optional[str] = None
     ) -> List[str]:
         """
         Get list of available policy scenarios.
@@ -647,13 +729,19 @@ class PolicyRealismEngine:
         scenarios = self.policy_scenarios.keys()
 
         if jurisdiction:
-            scenarios = [s for s in scenarios
-                        if self.policy_scenarios[s].jurisdiction == jurisdiction or
-                           self.policy_scenarios[s].jurisdiction == "both"]
+            scenarios = [
+                s
+                for s in scenarios
+                if self.policy_scenarios[s].jurisdiction == jurisdiction
+                or self.policy_scenarios[s].jurisdiction == "both"
+            ]
 
         if perspective:
-            scenarios = [s for s in scenarios
-                        if self.policy_scenarios[s].perspective == perspective]
+            scenarios = [
+                s
+                for s in scenarios
+                if self.policy_scenarios[s].perspective == perspective
+            ]
 
         return list(scenarios)
 
@@ -676,7 +764,7 @@ def run_policy_analysis(
     jurisdiction: str = "AU",
     perspective: str = "health_system",
     config_path: Optional[str] = None,
-    output_dir: str = "results/policy_analysis"
+    output_dir: str = "results/policy_analysis",
 ) -> PolicyToggleResults:
     """
     Convenience function to run policy realism analysis.

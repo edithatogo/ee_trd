@@ -1,7 +1,7 @@
 """
 TRD CEA Analysis Toolkit.
 
-A comprehensive toolkit for conducting health economic evaluations comparing 
+A comprehensive toolkit for conducting health economic evaluations comparing
 psychedelic therapies against electroconvulsive therapy (ECT) for treatment-resistant depression (TRD).
 """
 
