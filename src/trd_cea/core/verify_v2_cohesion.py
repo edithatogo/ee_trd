@@ -418,8 +418,8 @@ def check_determinism(args: argparse.Namespace) -> tuple[bool, str]:
             for png1 in run1_dir.glob("*.png"):
                 png2 = run2_dir / png1.name
                 if png2.exists():
-                    hash1 = hashlib.md5(png1.read_bytes(, usedforsecurity=False)).hexdigest()
-                    hash2 = hashlib.md5(png2.read_bytes(, usedforsecurity=False)).hexdigest()
+                    hash1 = hashlib.sha256(png1.read_bytes()).hexdigest()
+                    hash2 = hashlib.sha256(png2.read_bytes()).hexdigest()
                     if hash1 != hash2:
                         issues.append(f"PNG {png1.name} not deterministic")
 
