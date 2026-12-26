@@ -52,7 +52,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install --no-cache-dir -r requirements.txt
         python -m pip install -e .
-        pip install --no-cache-dir flake8 black mypy
+        pip install --no-cache-dir flake8 black ty
 
     - name: Lint with flake8
       run: |
@@ -62,9 +62,9 @@ jobs:
       run: |
         black --check scripts analysis tests
 
-    - name: Type check with mypy
+    - name: Type check with ty
       run: |
-        mypy --config-file development/setup.cfg scripts tests
+        ty check scripts tests
 
   type-check:
     runs-on: ubuntu-latest
@@ -81,11 +81,11 @@ jobs:
         python -m pip install --upgrade pip
         pip install --no-cache-dir -r requirements.txt
         python -m pip install -e .
-        pip install --no-cache-dir mypy types-pyyaml pandas-stubs
+        pip install --no-cache-dir ty
 
-    - name: Run mypy
+    - name: Run ty
       run: |
-        mypy --config-file development/setup.cfg scripts tests
+        ty check scripts tests
 
   security:
     runs-on: ubuntu-latest
