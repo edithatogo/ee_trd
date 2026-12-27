@@ -1,12 +1,11 @@
 """
-Pytest configuration for TRD CEA Toolkit
+Pytest configuration for TRD CEA Toolkit.
 
 This file contains configuration and fixtures for the test suite.
 """
 
 import pytest
 import tempfile
-import os
 from pathlib import Path
 import sys
 import pandas as pd
@@ -34,7 +33,7 @@ def sample_cost_data():
             "cost": [10000, 8000, 6000],
             "cost_lower": [9000, 7000, 5000],
             "cost_upper": [11000, 9000, 7000],
-        }
+        },
     )
 
 
@@ -47,7 +46,7 @@ def sample_effect_data():
             "effect": [0.60, 0.75, 0.68],
             "effect_lower": [0.55, 0.70, 0.63],
             "effect_upper": [0.65, 0.80, 0.73],
-        }
+        },
     )
 
 
@@ -78,19 +77,32 @@ def mock_psa_data(sample_analysis_parameters):
     for i in range(n_simulations):
         for idx, strategy in enumerate(strategies):
             # Add some correlation between costs and effects
-            cost_noise = rng.normal(0, 0.1 * sample_analysis_parameters["costs"][idx])
+            cost_noise = rng.normal(
+                0,
+                0.1 * sample_analysis_parameters["costs"][idx],
+            )
             effect_noise = rng.normal(
-                0, 0.05 * sample_analysis_parameters["effects"][idx]
+                0,
+                0.05 * sample_analysis_parameters["effects"][idx],
             )
 
             # Ensure positive values
-            cost = max(100, sample_analysis_parameters["costs"][idx] + cost_noise)
+            cost = max(
+                100,
+                sample_analysis_parameters["costs"][idx] + cost_noise,
+            )
             effect = max(
-                0.01, sample_analysis_parameters["effects"][idx] + effect_noise
+                0.01,
+                sample_analysis_parameters["effects"][idx] + effect_noise,
             )
 
             psa_data.append(
-                {"simulation": i, "strategy": strategy, "cost": cost, "effect": effect}
+                {
+                    "simulation": i,
+                    "strategy": strategy,
+                    "cost": cost,
+                    "effect": effect,
+                },
             )
 
     return pd.DataFrame(psa_data)
@@ -108,7 +120,10 @@ def test_config():
             "perspective": "healthcare",
         },
         "strategies": {
-            "ECT": {"name": "Electroconvulsive Therapy", "abbreviation": "ECT"},
+            "ECT": {
+                "name": "Electroconvulsive Therapy",
+                "abbreviation": "ECT",
+            },
             "IV-KA": {"name": "Intravenous Ketamine", "abbreviation": "IV-KA"},
             "PO-KA": {"name": "Oral Ketamine", "abbreviation": "PO-KA"},
         },
@@ -118,18 +133,31 @@ def test_config():
 def pytest_configure(config):
     """Configure pytest."""
     config.addinivalue_line(
-        "markers", "slow: marks tests as slow (deselect with '-m \"not slow\"')"
+        "markers",
+        "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     )
-    config.addinivalue_line("markers", "integration: marks tests as integration tests")
+    config.addinivalue_line(
+        "markers",
+        "integration: marks tests as integration tests",
+    )
     config.addinivalue_line("markers", "e2e: marks tests as end-to-end tests")
-    config.addinivalue_line("markers", "voi: marks tests as value of information tests")
-    config.addinivalue_line("markers", "performance: marks tests as performance tests")
+    config.addinivalue_line(
+        "markers",
+        "voi: marks tests as value of information tests",
+    )
+    config.addinivalue_line(
+        "markers",
+        "performance: marks tests as performance tests",
+    )
 
 
 def pytest_addoption(parser):
     """Add command-line options to pytest."""
     parser.addoption(
-        "--runslow", action="store_true", default=False, help="run slow tests"
+        "--runslow",
+        action="store_true",
+        default=False,
+        help="run slow tests",
     )
 
 

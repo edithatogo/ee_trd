@@ -1,13 +1,12 @@
 """
 End-to-End tests for the TRD CEA Toolkit.
 
-These tests simulate complete user workflows from configuration to final results,
+These tests simulate complete user workflows from configuration to final \
+results,
 ensuring the entire system works as expected for real-world applications.
 """
 
 import unittest
-import sys
-import os
 import tempfile
 import shutil
 from pathlib import Path
@@ -19,7 +18,6 @@ import json
 from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
 from trd_cea.models.bia_engine import run_bia_all_arms
 from trd_cea.core.config import load_config
-from trd_cea.cli import main as cli_main
 
 
 class TestCompleteCEAWorkflow(unittest.TestCase):
@@ -108,7 +106,8 @@ class TestCompleteCEAWorkflow(unittest.TestCase):
         self.assertTrue(all(e > 0 for e in effects))
         self.assertGreater(wtp_threshold, 0)
 
-        # 5. Calculate basic metrics to ensure the workflow would produce results
+        # 5. Calculate basic metrics to ensure the workflow would produce
+        # results
         # This simulates what would happen in the engine
         results = {
             "strategies": strategies,
@@ -157,13 +156,14 @@ class TestCompleteCEAWorkflow(unittest.TestCase):
         best_nmb = results["nmbs"][best_strategy_idx]
 
         # Verify all NMBs are calculated correctly
-        for i, (cost, effect) in enumerate(zip(results["costs"], results["effects"])):
+        for i, (cost, effect) in enumerate(
+            zip(results["costs"], results["effects"]),
+        ):
             expected_nmb = effect * wtp_threshold - cost
             self.assertAlmostEqual(results["nmbs"][i], expected_nmb)
 
         # 8. Test result persistence
         # Create results dataframe
-        from trd_cea.core.utils import calculate_icer, calculate_nmb
 
         results_df = pd.DataFrame(
             {
@@ -172,11 +172,12 @@ class TestCompleteCEAWorkflow(unittest.TestCase):
                 "Effect": results["effects"],
                 "NMB": results["nmbs"],
                 "ICER": results["icers"],
-            }
+            },
         )
 
         # Export results
-        results_path = Path(config["outputs"]["results_dir"]) / "cea_results.csv"
+        results_dir = Path(config["outputs"]["results_dir"])
+        results_path = results_dir / "cea_results.csv"
         results_df.to_csv(results_path, index=False)
 
         # Verify file was created and has expected content
@@ -184,7 +185,7 @@ class TestCompleteCEAWorkflow(unittest.TestCase):
         loaded_results = pd.read_csv(results_path)
         pd.testing.assert_frame_equal(results_df, loaded_results)
 
-        print(f"✓ CEA workflow completed successfully")
+        print("✓ CEA workflow completed successfully")
         print(f"  Best strategy: {best_strategy} (NMB: ${best_nmb:,.2f})")
 
 
@@ -272,13 +273,16 @@ class TestCompleteBIAWorkflow(unittest.TestCase):
         for strategy in strategies:
             strat_data = config["strategies"][strategy]
             base_year_costs.append(strat_data["unit_cost"])
-            patient_populations.append(strat_data.get("annual_incident_cases", 0))
+            patient_populations.append(
+                strat_data.get("annual_incident_cases", 0),
+            )
             current_shares.append(strat_data.get("current_market_share", 0))
             # Use projected share if available, otherwise use current
             projected_shares.append(
                 strat_data.get(
-                    "projected_market_share", strat_data.get("current_market_share", 0)
-                )
+                    "projected_market_share",
+                    strat_data.get("current_market_share", 0),
+                ),
             )
 
         time_horizon = config["analysis"]["time_horizon"]
@@ -318,7 +322,7 @@ class TestCompleteBIAWorkflow(unittest.TestCase):
                     * (
                         current_share
                         + (projected_share - current_share) * adoption_factor
-                    )
+                    ),
                 )
 
                 unit_cost = base_year_costs[i]
@@ -343,7 +347,8 @@ class TestCompleteBIAWorkflow(unittest.TestCase):
         bia_df = pd.DataFrame(results)
 
         # Export results
-        results_path = Path(config["outputs"]["results_dir"]) / "bia_results.csv"
+        results_dir = Path(config["outputs"]["results_dir"])
+        results_path = results_dir / "bia_results.csv"
         bia_df.to_csv(results_path, index=False)
 
         # Verify file was created
@@ -363,8 +368,9 @@ class TestCompleteBIAWorkflow(unittest.TestCase):
 
         budget_impact = last_year_total_cost - first_year_total_cost
 
-        print(f"✓ BIA workflow completed successfully")
-        print(f"  Budget impact over {time_horizon} years: ${budget_impact:,.2f}")
+        print("✓ BIA workflow completed successfully")
+        budget_label = f"  Budget impact over {time_horizon} years: "
+        print(f"{budget_label}${budget_impact:,.2f}")
         print(f"  First year total cost: ${first_year_total_cost:,.2f}")
         print(f"  Last year total cost: ${last_year_total_cost:,.2f}")
 
@@ -431,7 +437,8 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
         effects = [config["strategies"][s]["effect"] for s in strategies]
         wtp = config["analysis"]["wtp_threshold"]
 
-        print(f"Testing complete analysis pipeline for {len(strategies)} strategies...")
+        print(f"Testing complete analysis pipeline for {len(strategies)} \
+strategies...")
 
         # 3. Run CEA analysis
         cea_params = {
@@ -465,7 +472,12 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
                 delta_cost = costs[i] - costs[0]
                 delta_effect = effects[i] - effects[0]
                 if delta_effect != 0:
-                    icer = calculate_icer(costs[i], costs[0], effects[i], effects[0])
+                    icer = calculate_icer(
+                        costs[i],
+                        costs[0],
+                        effects[i],
+                        effects[0],
+                    )
                 else:
                     icer = float("inf") if delta_cost > 0 else float("-inf")
                 cea_results["icers"].append(icer)
@@ -487,11 +499,18 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
         if config.get("sensitivity_analysis", {}).get("enable_one_way", False):
             # Define parameters for sensitivity analysis
             sa_params = [
-                {"parameter": "effect", "values": [0.55, 0.60, 0.65, 0.70, 0.75, 0.80]},
-                {"parameter": "cost", "values": [5000, 6000, 7000, 8000, 9000, 10000]},
+                {
+                    "parameter": "effect",
+                    "values": [0.55, 0.60, 0.65, 0.70, 0.75, 0.80],
+                },
+                {
+                    "parameter": "cost",
+                    "values": [5000, 6000, 7000, 8000, 9000, 10000],
+                },
             ]
 
-            # Create a simple one-way sensitivity analysis for the primary outcome
+            # Create a simple one-way sensitivity analysis for the primary
+            # outcome
             sa_results = {
                 "strategy": [],
                 "parameter": [],
@@ -503,7 +522,8 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
             iv_ka_base_effect = next(
                 e for s, e in zip(strategies, effects) if s == "IV-KA"
             )
-            iv_ka_base_cost = next(c for s, c in zip(strategies, costs) if s == "IV-KA")
+            costs_iter = (c for s, c in zip(strategies, costs) if s == "IV-KA")
+            iv_ka_base_cost = next(costs_iter)
 
             for effect_val in [0.70, 0.725, 0.75, 0.775, 0.80]:
                 nmb = effect_val * wtp - iv_ka_base_cost
@@ -515,11 +535,12 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
             print("✓ Sensitivity analysis completed")
 
         # 6. Generate comprehensive results summary
+        best_idx = np.argmax(cea_results["nmbs"])
         summary = {
             "analysis_types_completed": ["CEA"],
             "strategies_analyzed": len(strategies),
             "willingness_to_pay": wtp,
-            "most_cost_effective_strategy": strategies[np.argmax(cea_results["nmbs"])],
+            "most_cost_effective_strategy": strategies[best_idx],
             "best_nmb": max(cea_results["nmbs"]),
             "total_strategies": len(strategies),
         }
@@ -533,9 +554,8 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
             summary["sensitivity_analyses_performed"] = len(sa_params)
 
         # 7. Save comprehensive results
-        summary_path = (
-            Path(config["outputs"]["results_dir"]) / "comprehensive_summary.json"
-        )
+        results_dir = Path(config["outputs"]["results_dir"])
+        summary_path = results_dir / "comprehensive_summary.json"
         with open(summary_path, "w") as f:
             json.dump(summary, f, indent=2)
 
@@ -547,12 +567,10 @@ class TestCompleteAnalysisPipeline(unittest.TestCase):
         self.assertTrue(strategies)  # At least one strategy analyzed
         self.assertGreaterEqual(summary["total_strategies"], 1)
 
-        print(
-            f"✓ Pipeline completed with {len(summary['analysis_types_completed'])} analysis types"
-        )
-        print(
-            f"  Most cost-effective strategy: {summary['most_cost_effective_strategy']}"
-        )
+        print(f"✓ Pipeline completed with \
+{len(summary['analysis_types_completed'])} analysis types")
+        print(f"  Most cost-effective strategy: \
+{summary['most_cost_effective_strategy']}")
         print(f"  Best NMB: ${summary['best_nmb']:,.2f}")
         print(f"  WTP threshold: ${summary['willingness_to_pay']:,}/QALY")
 

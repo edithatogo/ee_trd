@@ -1,6 +1,4 @@
-"""
-Basic functionality test for the TRD CEA Toolkit.
-"""
+"""Basic functionality test for the TRD CEA Toolkit."""
 
 
 def test_basic_imports():
@@ -13,14 +11,17 @@ def test_basic_imports():
 def test_configuration_loading():
     """Test configuration loading functionality."""
     # Test that configuration related functionality works
-    from pathlib import Path
     import tempfile
     import yaml
 
     # Create a temporary config
     config_data = {"analysis": {"time_horizon": 10, "wtp_threshold": 50000}}
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as tf:
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        suffix=".yaml",
+        delete=False,
+    ) as tf:
         yaml.dump(config_data, tf)
         temp_path = tf.name
 

@@ -6,25 +6,21 @@ Fixture results do not qualify the complete scientific analysis pipeline.
 """
 
 import unittest
-import sys
-import os
 import tempfile
 from pathlib import Path
 from typing import Any
 import pandas as pd
-import numpy as np
 import yaml
 
-from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
 from trd_cea.models.dcea_engine import DCEAResult, save_dcea_results
 from trd_cea.models.voi_engine import run_voi_analysis
 from trd_cea.core.config import load_config
 from trd_cea.core.utils import calculate_icer, calculate_nmb
-from trd_cea.core.io import save_results
 
 
 def example_dcea_result(params: dict[str, Any]) -> DCEAResult:
-    """Build a result-contract fixture; this does not run a scientific model."""
+    """Build a result-contract fixture; this does not run a scientific \
+model."""
     return DCEAResult(
         ede_qalys=pd.DataFrame(
             {"strategy": params["strategies"], "ede_qalys": params["effects"]}
@@ -55,8 +51,14 @@ class TestCEAIntegration(unittest.TestCase):
                 "wtp_threshold": 50000,
             },
             "strategies": {
-                "ECT": {"name": "Electroconvulsive Therapy", "abbreviation": "ECT"},
-                "IV_KA": {"name": "Intravenous Ketamine", "abbreviation": "IV-KA"},
+                "ECT": {
+                    "name": "Electroconvulsive Therapy",
+                    "abbreviation": "ECT",
+                },
+                "IV_KA": {
+                    "name": "Intravenous Ketamine",
+                    "abbreviation": "IV-KA",
+                },
                 "PO_KA": {"name": "Oral Ketamine", "abbreviation": "PO-KA"},
             },
             "parameters": {
@@ -75,7 +77,8 @@ class TestCEAIntegration(unittest.TestCase):
         shutil.rmtree(self.temp_dir)
 
     def test_utility_functions_integration(self):
-        """Test that utility functions work correctly with analysis parameters."""
+        """Test that utility functions work correctly with analysis \
+parameters."""
         # Load configuration
         config = load_config(str(self.config_path))
 
@@ -137,7 +140,7 @@ class TestCEAIntegration(unittest.TestCase):
                 "cost": results["costs"],
                 "effect": results["effects"],
                 "nmb": results["nmbs"],
-            }
+            },
         )
         df.to_csv(output_path, index=False)
 
@@ -182,7 +185,8 @@ class TestDCEAIntegration(unittest.TestCase):
         output_dir = self.temp_dir / "dcea"
         save_dcea_results(result, output_dir)
         pd.testing.assert_frame_equal(
-            pd.read_csv(output_dir / "dcea_ede_qalys.csv"), result.ede_qalys
+            pd.read_csv(output_dir / "dcea_ede_qalys.csv"),
+            result.ede_qalys,
         )
         self.assertEqual(result.perspective, "healthcare")
         self.assertEqual(result.jurisdiction, "AU")
@@ -191,12 +195,17 @@ class TestDCEAIntegration(unittest.TestCase):
         self.assertEqual(len(params["strategies"]), len(params["costs"]))
         self.assertEqual(len(params["strategies"]), len(params["effects"]))
         self.assertEqual(
-            len(params["population_subgroups"]), len(params["equity_weights"])
+            len(params["population_subgroups"]),
+            len(params["equity_weights"]),
         )
 
         # Verify that weights and subgroups are valid
         for weight in params["equity_weights"]:
-            self.assertGreaterEqual(weight, 0.0, "Equity weight should be non-negative")
+            self.assertGreaterEqual(
+                weight,
+                0.0,
+                "Equity weight should be non-negative",
+            )
 
 
 class TestVOIIntegration(unittest.TestCase):
@@ -261,7 +270,10 @@ class TestWorkflowIntegration(unittest.TestCase):
             cea_results["nmbs"].append(nmb)
 
         # Verify CEA results
-        self.assertEqual(len(cea_results["nmbs"]), len(cea_results["strategies"]))
+        self.assertEqual(
+            len(cea_results["nmbs"]),
+            len(cea_results["strategies"]),
+        )
 
         # Step 2: Prepare DCEA with results from CEA
         dcea_params = base_params.copy()
@@ -269,21 +281,27 @@ class TestWorkflowIntegration(unittest.TestCase):
             {
                 "population_subgroups": ["general", "indigenous"],
                 "equity_weights": [1.0, 1.8],
-            }
+            },
         )
 
         # Exercise the declared result container with the preceding fixture.
         dcea_result = example_dcea_result(dcea_params)
         self.assertEqual(
-            dcea_result.ede_qalys["strategy"].tolist(), cea_results["strategies"]
+            dcea_result.ede_qalys["strategy"].tolist(),
+            cea_results["strategies"],
         )
         self.assertEqual(
-            dcea_result.ede_qalys["ede_qalys"].tolist(), cea_results["effects"]
+            dcea_result.ede_qalys["ede_qalys"].tolist(),
+            cea_results["effects"],
         )
 
         # Verify DCEA integration with CEA results
         self.assertIn("strategies", dcea_params)
-        self.assertEqual(len(dcea_params["strategies"]), len(dcea_params["costs"]))
+        strategies = dcea_params["strategies"]
+        costs = dcea_params["costs"]
+        assert isinstance(strategies, list)
+        assert isinstance(costs, list)
+        self.assertEqual(len(strategies), len(costs))
 
         # Step 3: Prepare VOI with results from previous analyses
         voi_params = base_params.copy()
@@ -292,7 +310,7 @@ class TestWorkflowIntegration(unittest.TestCase):
                 "cost_uncertainty": [0.1, 0.12, 0.1],
                 "effect_uncertainty": [0.05, 0.07, 0.06],
                 "n_simulations": 500,
-            }
+            },
         )
 
         # Would run VOI with these parameters
@@ -301,16 +319,19 @@ class TestWorkflowIntegration(unittest.TestCase):
         # Verify VOI parameters
         self.assertIn("cost_uncertainty", voi_params)
         self.assertIn("effect_uncertainty", voi_params)
-        self.assertEqual(
-            len(voi_params["cost_uncertainty"]), len(voi_params["strategies"])
-        )
+        cost_uncertainty = voi_params["cost_uncertainty"]
+        strategies = voi_params["strategies"]
+        assert isinstance(cost_uncertainty, list)
+        assert isinstance(strategies, list)
+        self.assertEqual(len(cost_uncertainty), len(strategies))
 
         # Verify the workflow connected properly
         self.assertEqual(base_params["wtp_threshold"], 50000)
         self.assertEqual(cea_results["wtp"], base_params["wtp_threshold"])
 
     def test_parameter_propagation_through_pipeline(self):
-        """Test that parameters correctly propagate through the analysis pipeline."""
+        """Test that parameters correctly propagate through the analysis \
+pipeline."""
         # Create parameters
         analysis_config = {
             "time_horizon": 10,
@@ -336,10 +357,22 @@ class TestWorkflowIntegration(unittest.TestCase):
 
         # Verify parameter consistency
         n_strategies = len(analysis_config["strategies"])
-        self.assertEqual(len(analysis_config["base_values"]["costs"]), n_strategies)
-        self.assertEqual(len(analysis_config["base_values"]["effects"]), n_strategies)
-        self.assertEqual(len(analysis_config["uncertainty"]["cost_cv"]), n_strategies)
-        self.assertEqual(len(analysis_config["uncertainty"]["effect_cv"]), n_strategies)
+        self.assertEqual(
+            len(analysis_config["base_values"]["costs"]),
+            n_strategies,
+        )
+        self.assertEqual(
+            len(analysis_config["base_values"]["effects"]),
+            n_strategies,
+        )
+        self.assertEqual(
+            len(analysis_config["uncertainty"]["cost_cv"]),
+            n_strategies,
+        )
+        self.assertEqual(
+            len(analysis_config["uncertainty"]["effect_cv"]),
+            n_strategies,
+        )
 
         # Verify parameter relationships
         self.assertGreaterEqual(analysis_config["wtp_threshold"], 0)
