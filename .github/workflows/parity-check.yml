@@ -9,6 +9,9 @@ on:
     paths:
       - 'nextgen_v3/**'
 
+permissions:
+  contents: read
+
 jobs:
   parity-check:
     runs-on: ubuntu-latest
