@@ -28,9 +28,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        python -m pip install -e .
-        pip install pytest pytest-cov
+        python -m pip install --only-binary=matplotlib -c .github/ci-constraints.txt -r requirements.txt -e . pytest pytest-cov
 
     - name: Run tests
       run: |
