@@ -11,10 +11,10 @@ import logging
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from trd_cea.core.io import PSAData, StrategyConfig  # noqa: E402
-from trd_cea.core.log_utils import setup_script_logging, AnalysisContext  # noqa: E402
-from analysis.engines import cea_engine, dcea_engine, voi_engine  # noqa: E402
-from analysis.plotting import cea_plots, dcea_plots, voi_plots  # noqa: E402
+from trd_cea.models.io import PSAData, StrategyConfig  # noqa: E402
+from trd_cea.models.log_utils import setup_script_logging, AnalysisContext  # noqa: E402
+from trd_cea.models import cea_engine, dcea_engine, voi_engine  # noqa: E402
+from trd_cea.plotting import cea_plots, dcea_plots, voi_plots  # noqa: E402
 
 
 def create_ect_focused_config():

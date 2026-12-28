@@ -80,6 +80,8 @@ class PerformanceMonitor:
         Returns:
             PerformanceMetrics
         """
+        if self.start_time is None:
+            raise RuntimeError("Start performance monitoring before stopping it")
         self.end_time = time.time()
 
         # Calculate metrics

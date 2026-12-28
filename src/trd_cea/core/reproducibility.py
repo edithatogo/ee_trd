@@ -17,9 +17,29 @@ from datetime import datetime
 import hashlib
 import subprocess
 import platform
-from typing import Dict, List, Any, Optional, Callable
+from typing import Dict, List, Any, Optional, Callable, TypedDict
 import logging
 from functools import wraps
+
+
+class Provenance(TypedDict):
+    analysis: dict[str, dict[str, Any]]
+    environment: dict[str, Any]
+    dependencies: dict[str, str]
+    data_versions: dict[str, dict[str, Any]]
+    executions: list[dict[str, Any]]
+
+
+class Documentation(TypedDict):
+    modules: dict[str, dict[str, Any]]
+    functions: dict[str, dict[str, Any]]
+    classes: dict[str, dict[str, Any]]
+    analysis_summary: dict[str, dict[str, Any]]
+    generated_at: str
+
+
+def _callable_name(func: Callable) -> str:
+    return getattr(func, "__name__", type(func).__name__)
 
 
 class ProvenanceTracker:
@@ -32,7 +52,7 @@ class ProvenanceTracker:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
 
-        self.provenance_data = {
+        self.provenance_data: Provenance = {
             "analysis": {},
             "environment": self._collect_environment_info(),
             "dependencies": self._collect_python_packages(),
@@ -68,11 +88,11 @@ class ProvenanceTracker:
     def _collect_python_packages(self) -> Dict[str, str]:
         """Collect information about installed Python packages."""
         try:
-            import pkg_resources
+            from importlib.metadata import distributions
 
             packages = {}
-            for dist in pkg_resources.working_set:
-                packages[dist.project_name] = dist.version
+            for dist in distributions():
+                packages[dist.name] = dist.version
             return packages
         except ImportError:
             return {}
@@ -80,7 +100,7 @@ class ProvenanceTracker:
     def track_analysis(self, name: str, func: Callable, **kwargs) -> None:
         """Track an analysis function and its parameters."""
         self.provenance_data["analysis"][name] = {
-            "function": func.__name__,
+            "function": _callable_name(func),
             "module": func.__module__,
             "parameters": kwargs,
             "signature": str(inspect.signature(func)),
@@ -88,7 +108,9 @@ class ProvenanceTracker:
             "tracked_at": str(datetime.now()),
         }
 
-    def track_data_source(self, name: str, filepath: str, checksum: str = None) -> None:
+    def track_data_source(
+        self, name: str, filepath: str, checksum: str | None = None
+    ) -> None:
         """Track data sources with their checksums."""
         if checksum is None:
             checksum = self.calculate_checksum(filepath)
@@ -124,7 +146,10 @@ class ProvenanceTracker:
         self.provenance_data["executions"].append(execution_info)
 
     def complete_execution(
-        self, execution_id: str, status: str = "success", results: Dict[str, Any] = None
+        self,
+        execution_id: str,
+        status: str = "success",
+        results: Dict[str, Any] | None = None,
     ) -> None:
         """Record the completion of an execution."""
         for exec_info in self.provenance_data["executions"]:
@@ -270,15 +295,15 @@ class ReproducibilityChecker:
                 # This is a simplified test - actual implementation would depend on specific function signatures
                 # For now, we'll just record that we attempted to check determinism
                 self.add_check(
-                    f"deterministic_{func.__name__}",
+                    f"deterministic_{_callable_name(func)}",
                     True,  # Simplified check
-                    f"Function {func.__name__} checked for determinism",
+                    f"Function {_callable_name(func)} checked for determinism",
                 )
             except Exception as e:
                 self.add_check(
-                    f"deterministic_{func.__name__}",
+                    f"deterministic_{_callable_name(func)}",
                     False,
-                    f"Function {func.__name__} raised exception during determinism check: {str(e)}",
+                    f"Function {_callable_name(func)} raised exception during determinism check: {str(e)}",
                 )
                 all_deterministic = False
 
@@ -345,7 +370,7 @@ class AutoDocumentationGenerator:
     def __init__(self, output_dir: str = "docs/"):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
-        self.documentation = {
+        self.documentation: Documentation = {
             "modules": {},
             "functions": {},
             "classes": {},
@@ -391,7 +416,7 @@ class AutoDocumentationGenerator:
                 code_snippet = "Source code not available"
 
             return {
-                "name": func.__name__,
+                "name": _callable_name(func),
                 "signature": str(sig),
                 "docstring": docstring,
                 "parameters": [
@@ -412,7 +437,10 @@ class AutoDocumentationGenerator:
                 "module": func.__module__,
             }
         except Exception as e:
-            return {"name": func.__name__, "error": f"Could not extract info: {str(e)}"}
+            return {
+                "name": _callable_name(func),
+                "error": f"Could not extract info: {str(e)}",
+            }
 
     def extract_class_info(self, cls) -> Dict[str, Any]:
         """Extract information about a class for documentation."""
@@ -581,7 +609,7 @@ class AutoDocumentationGenerator:
 
 
 def reproducible_analysis(
-    provenance_tracker: ProvenanceTracker, execution_id: str = None
+    provenance_tracker: ProvenanceTracker, execution_id: str | None = None
 ):
     """
     Decorator to make analysis functions automatically tracked for reproducibility.
@@ -593,11 +621,13 @@ def reproducible_analysis(
             # Generate execution ID if not provided
             exec_id = (
                 execution_id
-                or f"{func.__name__}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+                or f"{_callable_name(func)}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             )
 
             # Start tracking execution
-            provenance_tracker.start_execution(exec_id, f"Execution of {func.__name__}")
+            provenance_tracker.start_execution(
+                exec_id, f"Execution of {_callable_name(func)}"
+            )
 
             try:
                 # Execute the function

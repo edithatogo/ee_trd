@@ -13,14 +13,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
+    FigureArtifacts,
     figure_context,
     save_multiformat,
     format_axis_currency,
     format_axis_percentage,
     create_legend,
 )
-from analysis.plotting.publication import format_axis_wtp
+from trd_cea.plotting.publication import format_axis_wtp
 from matplotlib.ticker import FuncFormatter
 
 
@@ -31,7 +32,7 @@ def plot_vbp_curve(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot value-based pricing curve showing price vs probability of cost-effectiveness.
 
@@ -121,7 +122,7 @@ def plot_threshold_price(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot threshold prices at different WTP thresholds.
 
@@ -189,7 +190,7 @@ def plot_price_elasticity(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot price elasticity of demand.
 
@@ -246,7 +247,7 @@ def plot_multi_indication_vbp(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot value-based pricing across multiple indications.
 
@@ -308,7 +309,7 @@ def plot_risk_sharing_scenarios(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot risk-sharing agreement scenarios.
 

@@ -545,7 +545,9 @@ def align_draws(
 
 
 def save_results(
-    data: pd.DataFrame, output_path: Path, metadata: Optional[Dict[str, Any]] = None
+    data: pd.DataFrame,
+    output_path: str | Path,
+    metadata: Optional[Dict[str, Any]] = None,
 ) -> None:
     """
     Save analysis results to CSV with optional metadata.
@@ -555,6 +557,7 @@ def save_results(
         output_path: Output file path
         metadata: Optional metadata dictionary
     """
+    output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Save CSV

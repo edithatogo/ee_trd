@@ -11,7 +11,7 @@ from typing import Dict, Any, Optional
 import logging
 
 
-def load_config(config_path: str) -> Dict[str, Any]:
+def load_config(config_path: str | Path) -> Dict[str, Any]:
     """
     Load configuration from YAML file.
 

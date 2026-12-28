@@ -18,7 +18,7 @@ if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from analysis.core.logging_config import (
+from trd_cea.models.logging_config import (
     get_default_logging_config,
     setup_analysis_logging,
 )  # noqa: E402
@@ -33,10 +33,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from analysis.core.io import load_psa  # noqa: E402
-from analysis.engines.roi_engine import ROIAnalysisEngine  # noqa: E402
-from analysis.plotting.roi_plots import ROIPlotter  # noqa: E402
-from analysis.plotting.publication import validate_plot_completeness  # noqa: E402
+from trd_cea.models.io import load_psa  # noqa: E402
+from trd_cea.models.roi_engine import ROIAnalysisEngine  # noqa: E402
+from trd_cea.plotting.roi_plots import ROIPlotter  # noqa: E402
+from trd_cea.plotting.publication import validate_plot_completeness  # noqa: E402
 
 # Configure logging
 logging.basicConfig(
@@ -242,7 +242,7 @@ def generate_plots(
     logger.info(f"Generating plots in {plot_dir}")
 
     # Load expected strategies from config
-    from analysis.core.io import load_strategies_config
+    from trd_cea.models.io import load_strategies_config
 
     config = load_strategies_config()
     expected_strategies = list(config.keys())

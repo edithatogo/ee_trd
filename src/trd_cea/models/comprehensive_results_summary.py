@@ -14,7 +14,7 @@ import logging
 # Add parent to path for logging modules
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from trd_cea.core.log_utils import (
+from trd_cea.models.log_utils import (
     setup_script_logging,
     AnalysisContext,
     log_data_summary,

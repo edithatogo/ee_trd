@@ -21,9 +21,9 @@ from typing import Optional
 # Add analysis module to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from analysis.engines.roa_engine import RealOptionsEngine, ROAResults  # noqa: E402
-from analysis.plotting.roa_plots import ROAPlotter  # noqa: E402
-from trd_cea.core.io import load_psa  # noqa: E402
+from trd_cea.models.roa_engine import RealOptionsEngine, ROAResults  # noqa: E402
+from trd_cea.plotting.roa_plots import ROAPlotter  # noqa: E402
+from trd_cea.models.io import load_psa  # noqa: E402
 
 
 def setup_logging(verbose: bool = False) -> None:

@@ -10,12 +10,13 @@ from pathlib import Path
 from typing import Optional, List
 
 import matplotlib.pyplot as plt
+from matplotlib.container import BarContainer
 import numpy as np
 import pandas as pd
 import re
 import unicodedata
 
-from trd_cea.core.log_utils import create_analysis_logger
+from trd_cea.models.log_utils import create_analysis_logger
 
 # Create logger
 logger = create_analysis_logger(__name__)
@@ -38,7 +39,7 @@ def normalize_label_for_matching(s: str) -> str:
     return s
 
 
-from analysis.plotting.publication import (  # noqa: E402
+from trd_cea.plotting.publication import (  # noqa: E402
     figure_context,
     save_multiformat,
     add_reference_line,
@@ -457,7 +458,8 @@ def plot_age_subgroup_analysis(
 
             # Add value labels on bars
             for container in ax.containers:
-                ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
+                if isinstance(container, BarContainer):
+                    ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
 
             # Add reference line at common WTP threshold
             add_reference_line(ax, 50000, "horizontal", label="WTP = A$50,000/QALY")
@@ -536,7 +538,8 @@ def plot_gender_subgroup_analysis(
 
             # Add value labels on bars
             for container in ax.containers:
-                ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
+                if isinstance(container, BarContainer):
+                    ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
 
             # Add reference line
             add_reference_line(ax, 50000, "horizontal", label="WTP = A$50,000/QALY")
@@ -614,7 +617,8 @@ def plot_severity_subgroup_analysis(
 
             # Add value labels on bars
             for container in ax.containers:
-                ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
+                if isinstance(container, BarContainer):
+                    ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
 
             # Add reference line
             add_reference_line(ax, 50000, "horizontal", label="WTP = A$50,000/QALY")
@@ -695,7 +699,8 @@ def plot_indigenous_subgroup_analysis(
 
             # Add value labels on bars
             for container in ax.containers:
-                ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
+                if isinstance(container, BarContainer):
+                    ax.bar_label(container, fmt="%.0f", label_type="edge", fontsize=8)
 
             # Add reference line
             add_reference_line(ax, 50000, "horizontal", label="WTP = A$50,000/QALY")

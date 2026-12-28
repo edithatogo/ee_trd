@@ -16,7 +16,7 @@ import pandas as pd
 from matplotlib.colors import Normalize
 from matplotlib.lines import Line2D
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     journal_style,
     save_multiformat,
     JournalStandards,

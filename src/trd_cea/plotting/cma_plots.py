@@ -16,12 +16,12 @@ import numpy as np
 from typing import Optional, Dict
 from pathlib import Path
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     journal_style,
     save_multiformat,
     format_axis_currency,
 )
-from analysis.engines.cma_engine import CMAResults
+from trd_cea.models.cma_engine import CMAResults
 
 
 def _build_display_map(config):
@@ -31,7 +31,7 @@ def _build_display_map(config):
     - Fall back to V4_THERAPY_ABBREVIATIONS
     - Provide a mapping for placeholder names like "Therapy A", "Therapy B" -> canonical strategies by order
     """
-    from analysis.core.io import V4_THERAPY_ABBREVIATIONS
+    from trd_cea.models.io import V4_THERAPY_ABBREVIATIONS
 
     individual_strategies = [
         s for s in config.strategies if not s.startswith("Step-care:")
@@ -80,7 +80,7 @@ def plot_cma_equivalence_tests(
     ), "CMAResults object missing 'equivalence_tests' attribute"
 
     # Strategy coverage validation
-    from analysis.core.io import StrategyConfig
+    from trd_cea.models.io import StrategyConfig
     from pathlib import Path
 
     config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -265,7 +265,7 @@ def plot_cma_cost_comparison(
     ), "CMAResults object missing 'cost_minimization_results' attribute"
 
     # Strategy coverage validation and display mapping
-    from analysis.core.io import StrategyConfig
+    from trd_cea.models.io import StrategyConfig
     from pathlib import Path
 
     config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -524,7 +524,7 @@ def plot_cma_cost_comparison(
             getattr(results, "base_case_results", None) is not None
             and not results.base_case_results.empty
         ):
-            from analysis.plotting.publication import _get_cmap
+            from trd_cea.plotting.publication import _get_cmap
 
             cmap = _get_cmap("tab10")
             colors = cmap(np.linspace(0, 1, len(all_strategies)))
@@ -570,7 +570,7 @@ def plot_cma_cost_comparison(
         else:
             # Fallback: plot mean effect vs mean cost from cost_minimization_results
             if not cost_data.empty:
-                from analysis.plotting.publication import _get_cmap
+                from trd_cea.plotting.publication import _get_cmap
 
                 cmap = _get_cmap("tab10")
                 colors = cmap(np.linspace(0, 1, len(cost_data)))
@@ -675,7 +675,7 @@ def plot_cma_sensitivity_analysis(
     ), "CMAResults object missing 'sensitivity_analysis' attribute"
 
     # Strategy coverage validation
-    from analysis.core.io import StrategyConfig
+    from trd_cea.models.io import StrategyConfig
     from pathlib import Path
 
     config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -886,7 +886,7 @@ def create_cma_report_plots(
     ), "CMAResults object missing 'sensitivity_analysis' attribute"
 
     # Strategy coverage validation
-    from analysis.core.io import StrategyConfig
+    from trd_cea.models.io import StrategyConfig
     from pathlib import Path
 
     config = StrategyConfig.from_yaml(Path("config/strategies.yml"))

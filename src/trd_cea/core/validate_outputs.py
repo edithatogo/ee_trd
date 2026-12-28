@@ -9,7 +9,7 @@ import json
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from analysis.pipeline.quality_checks import (  # noqa: E402
+from trd_cea.analysis.quality_checks import (  # noqa: E402
     check_output_completeness,
     check_publication_readiness,
     run_quality_checks,

@@ -13,7 +13,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
+    FigureArtifacts,
     figure_context,
     save_multiformat,
     format_axis_currency,
@@ -28,7 +29,7 @@ def plot_annual_budget_impact(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot annual budget impact over time.
 
@@ -94,7 +95,7 @@ def plot_cumulative_budget_impact(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot cumulative budget impact over time.
 
@@ -162,7 +163,7 @@ def plot_cumulative_budget_impact(
 
 def plot_market_share_evolution(
     market_data: pd.DataFrame, output_path: Path, title: Optional[str] = None, **kwargs
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot market share evolution over time.
 
@@ -215,7 +216,7 @@ def plot_budget_impact_breakdown(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot budget impact breakdown by cost category.
 
@@ -302,7 +303,7 @@ def plot_population_impact(
     output_path: Path,
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot population impact over time.
 
@@ -356,7 +357,7 @@ def plot_affordability_analysis(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot affordability analysis showing budget impact vs budget capacity.
 
@@ -429,7 +430,7 @@ def plot_scenario_comparison(
     currency: str = "A$",
     title: Optional[str] = None,
     **kwargs,
-) -> Path:
+) -> FigureArtifacts:
     """
     Plot budget impact across different scenarios.
 

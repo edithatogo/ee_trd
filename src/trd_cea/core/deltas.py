@@ -44,13 +44,13 @@ def compute_deltas(psa: "PSAData", therapy: str, base: Optional[str] = None) -> 
     Args:
         psa: PSAData object
         therapy: Therapy to compare
-        base: Base strategy (defaults to psa.config.base)
+        base: Base strategy (defaults to psa.config["base"])
 
     Returns:
         DeltaDF with incremental costs and effects
     """
     if base is None:
-        base = psa.config.base
+        base = psa.config["base"]
 
     df = psa.table.copy()
 
@@ -134,17 +134,17 @@ def compute_incremental_analysis(
     Args:
         psa: PSAData object
         therapies: List of therapies to analyze (defaults to all non-base)
-        base: Base strategy (defaults to psa.config.base)
+        base: Base strategy (defaults to psa.config["base"])
         lambda_threshold: WTP threshold for cost-effectiveness
 
     Returns:
         DataFrame with incremental analysis results
     """
     if base is None:
-        base = psa.config.base
+        base = psa.config["base"]
 
     if therapies is None:
-        therapies = [s for s in psa.strategies if s != base]
+        therapies = [s for s in psa.table["strategy"].unique() if s != base]
 
     results = []
 

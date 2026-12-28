@@ -16,8 +16,8 @@ from typing import Dict, List, Optional, Any, Callable
 from enum import Enum
 
 
-from trd_cea.core.io import PSAData
-from trd_cea.core.validation import run_comprehensive_validation, ValidationReport
+from trd_cea.models.io import PSAData
+from trd_cea.models.validation import run_comprehensive_validation, ValidationReport
 
 __all__ = [
     "AnalysisType",
@@ -134,13 +134,16 @@ class PipelineOrchestrator:
             config: Pipeline configuration
         """
         self.config = config
+        if config.checkpoint_dir is None:
+            raise ValueError("Missing checkpoint directory")
+        self.checkpoint_dir = config.checkpoint_dir
         self.tasks: List[PipelineTask] = []
 
         # Create output directories FIRST
         self.config.output_dir.mkdir(parents=True, exist_ok=True)
         self.config.figures_dir.mkdir(parents=True, exist_ok=True)
         if self.config.checkpoint_enabled:
-            self.config.checkpoint_dir.mkdir(parents=True, exist_ok=True)
+            self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
         # Then setup logging (which needs output_dir to exist)
         self.logger = self._setup_logging()
@@ -178,7 +181,7 @@ class PipelineOrchestrator:
         if not self.config.checkpoint_enabled:
             return
 
-        checkpoint_file = self.config.checkpoint_dir / f"{task.task_id}.json"
+        checkpoint_file = self.checkpoint_dir / f"{task.task_id}.json"
         with open(checkpoint_file, "w") as f:
             json.dump(task.to_dict(), f, indent=2)
 
@@ -197,7 +200,7 @@ class PipelineOrchestrator:
         if not self.config.checkpoint_enabled:
             return None
 
-        checkpoint_file = self.config.checkpoint_dir / f"{task_id}.json"
+        checkpoint_file = self.checkpoint_dir / f"{task_id}.json"
         if not checkpoint_file.exists():
             return None
 
@@ -528,11 +531,11 @@ class PipelineOrchestrator:
         self.logger.info("Resuming pipeline from checkpoints...")
 
         # Load all checkpoints
-        if not self.config.checkpoint_dir.exists():
+        if not self.checkpoint_dir.exists():
             self.logger.warning("No checkpoint directory found. Starting fresh.")
             return self.run()
 
-        checkpoint_files = list(self.config.checkpoint_dir.glob("*.json"))
+        checkpoint_files = list(self.checkpoint_dir.glob("*.json"))
         if not checkpoint_files:
             self.logger.warning("No checkpoints found. Starting fresh.")
             return self.run()

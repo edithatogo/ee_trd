@@ -125,7 +125,9 @@ def load_parameters(filepath: Union[str, Path]) -> Dict[str, Any]:
 
 
 def validate_data_schema(
-    df: pd.DataFrame, expected_columns: list, required_dtypes: Dict[str, type] = None
+    df: pd.DataFrame,
+    expected_columns: list,
+    required_dtypes: Dict[str, type] | None = None,
 ) -> list[str]:
     """
     Validate data schema against expected columns and types.

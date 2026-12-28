@@ -21,12 +21,12 @@ from typing import Optional, Dict
 from pathlib import Path
 import logging
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     journal_style,
     save_multiformat,
     format_axis_currency,
 )
-from analysis.engines.cca_engine import CCAResults
+from trd_cea.models.cca_engine import CCAResults
 
 
 def plot_cca_cost_comparison(
@@ -54,7 +54,7 @@ def plot_cca_cost_comparison(
 
     # Data validation: Check strategy coverage when include_all_strategies is True
     if include_all_strategies:
-        from analysis.core.io import StrategyConfig
+        from trd_cea.models.io import StrategyConfig
         from pathlib import Path
 
         config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -77,7 +77,7 @@ def plot_cca_cost_comparison(
 
         # Get all individual strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from analysis.core.io import StrategyConfig
+            from trd_cea.models.io import StrategyConfig
             from pathlib import Path
 
             config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -187,7 +187,7 @@ def plot_cca_outcome_comparison(
 
     # Data validation: Check strategy coverage when include_all_strategies is True
     if include_all_strategies:
-        from analysis.core.io import StrategyConfig
+        from trd_cea.models.io import StrategyConfig
         from pathlib import Path
 
         config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -211,7 +211,7 @@ def plot_cca_outcome_comparison(
 
         # Get all individual strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from analysis.core.io import StrategyConfig
+            from trd_cea.models.io import StrategyConfig
             from pathlib import Path
 
             config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -262,7 +262,7 @@ def plot_cca_outcome_comparison(
                         }
                     )
 
-        if outcome_data:
+        if outcome_measure is not None and outcome_data:
             df = pd.DataFrame(outcome_data)
 
             # Sort by mean outcome (descending for "higher is better"), but keep missing data strategies at end
@@ -340,7 +340,7 @@ def plot_cca_cost_outcome_plane(
     ), "CCAResults object missing 'base_case_results' attribute"
 
     # Strategy coverage validation
-    from analysis.core.io import StrategyConfig
+    from trd_cea.models.io import StrategyConfig
     from pathlib import Path
 
     config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -361,14 +361,14 @@ def plot_cca_cost_outcome_plane(
 
         # Get all 10 strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from analysis.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
         else:
             all_strategies = strategies
 
-        from analysis.plotting.publication import _get_cmap
+        from trd_cea.plotting.publication import _get_cmap
 
         cmap = _get_cmap("tab10")
         sampled = cmap(np.linspace(0, 1, max(len(all_strategies), 10)))
@@ -452,7 +452,7 @@ def plot_cca_scenario_analysis(
 
     # Data validation: Check strategy coverage when include_all_strategies is True
     if include_all_strategies:
-        from analysis.core.io import StrategyConfig
+        from trd_cea.models.io import StrategyConfig
         from pathlib import Path
 
         config = StrategyConfig.from_yaml(Path("config/strategies.yml"))
@@ -490,14 +490,14 @@ def plot_cca_scenario_analysis(
 
         # Get all 10 strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from analysis.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
         else:
             all_strategies = list(results.scenario_analysis.keys())
 
-        from analysis.plotting.publication import _get_cmap
+        from trd_cea.plotting.publication import _get_cmap
 
         cmap = _get_cmap("tab10")
         sampled = cmap(np.linspace(0, 1, max(len(all_strategies), 10)))

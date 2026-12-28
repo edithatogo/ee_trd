@@ -10,7 +10,7 @@ Date: October 2025
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from analysis.plotting.publication import _get_cmap
+from trd_cea.plotting.publication import _get_cmap
 from matplotlib.figure import Figure
 import matplotlib.cm as cm
 import seaborn as sns
@@ -20,7 +20,7 @@ from scipy import stats
 from typing import Optional, Dict, Any, List
 from pathlib import Path
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     journal_style,
     save_multiformat,
     format_axis_currency,

@@ -18,7 +18,7 @@ if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from analysis.core.logging_config import (
+from trd_cea.models.logging_config import (
     get_default_logging_config,
     setup_analysis_logging,
 )  # noqa: E402
@@ -29,8 +29,8 @@ logger = setup_analysis_logging(__name__, logging_config)
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from analysis.core.io import PSAData  # noqa: E402
-from analysis.engines import (  # noqa: E402
+from trd_cea.models.io import PSAData  # noqa: E402
+from trd_cea.models import (  # noqa: E402
     cea_engine,
     dcea_engine,
     voi_engine,
@@ -534,7 +534,7 @@ def run_complete_analysis(jurisdiction: str, perspective: str):
         print("  ✗ Skipping - data not found")
         return None
 
-    from trd_cea.run_v4_analysis import load_psa_data
+    from trd_cea.analysis.run_v4_analysis import load_psa_data
 
     psa = load_psa_data(data_path, perspective, jurisdiction)
 

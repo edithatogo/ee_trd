@@ -21,7 +21,7 @@ from pathlib import Path
 import yaml
 import logging
 
-from trd_cea.core.io import save_results
+from trd_cea.models.io import save_results
 
 # Configure logger for this module
 logger = logging.getLogger(__name__)

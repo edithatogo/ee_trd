@@ -12,7 +12,7 @@ from pathlib import Path
 def setup_logging(
     module_name: str,
     log_level: int = logging.INFO,
-    log_file: str = None,
+    log_file: str | None = None,
     console_output: bool = True,
 ) -> logging.Logger:
     """
@@ -152,11 +152,11 @@ def log_execution_info(logger: logging.Logger):
 
     # Log installed packages
     try:
-        import pkg_resources
+        from importlib.metadata import distributions
 
         logger.info("  Installed packages:")
-        for dist in pkg_resources.working_set:
-            logger.info(f"    {dist.project_name}: {dist.version}")
+        for dist in distributions():
+            logger.info(f"    {dist.name}: {dist.version}")
     except Exception as e:
         logger.warning(f"  Could not log package information: {e}")
 

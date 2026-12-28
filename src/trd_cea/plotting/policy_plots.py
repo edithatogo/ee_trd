@@ -25,7 +25,7 @@ import numpy as np
 from typing import Dict, List, Optional
 from pathlib import Path
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     journal_style,
     save_multiformat,
     add_reference_line,
@@ -33,7 +33,7 @@ from analysis.plotting.publication import (
     format_axis_percentage,
     format_axis_wtp,
 )
-from analysis.engines.policy_realism_engine import PolicyToggleResults
+from trd_cea.models.policy_realism_engine import PolicyToggleResults
 
 
 def plot_policy_scenario_comparison(
