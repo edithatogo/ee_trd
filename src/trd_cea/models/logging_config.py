@@ -11,7 +11,7 @@ import logging
 import logging.handlers
 import json
 from pathlib import Path
-from typing import Dict, Optional, Any
+from typing import Dict, Optional, Any, MutableMapping
 from dataclasses import dataclass, asdict
 from datetime import datetime
 import yaml
@@ -194,7 +194,9 @@ class AnalysisLoggerAdapter(logging.LoggerAdapter):
     def __init__(self, logger: logging.Logger, extra: Dict[str, Any]):
         super().__init__(logger, extra)
 
-    def process(self, msg: str, kwargs: Dict[str, Any]) -> tuple[str, Dict[str, Any]]:
+    def process(
+        self, msg: object, kwargs: MutableMapping[str, Any]
+    ) -> tuple[object, MutableMapping[str, Any]]:
         """Process log message with extra context."""
         # Add any extra fields from kwargs to the record
         extra = dict(self.extra) if self.extra else {}

@@ -6,7 +6,7 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, TypedDict
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
@@ -24,7 +24,12 @@ logging_config.level = "INFO"
 logger = setup_analysis_logging(__name__, logging_config)
 
 
-def get_script_flags(script_path: Path) -> dict[str, dict]:
+class Flag(TypedDict):
+    description: str
+    required: bool
+
+
+def get_script_flags(script_path: Path) -> dict[str, Flag] | dict[str, str]:
     """Get flags from script --help output."""
     try:
         result = subprocess.run(
@@ -73,7 +78,7 @@ def get_script_flags(script_path: Path) -> dict[str, dict]:
                     required_flags.update(flags_in_part)
 
         # Parse flags
-        flags = {}
+        flags: dict[str, Flag] = {}
         lines = help_text.split("\n")
         current_flag = None
 
@@ -87,7 +92,7 @@ def get_script_flags(script_path: Path) -> dict[str, dict]:
                     "description": line.strip(),
                     "required": flag in required_flags,
                 }
-            elif current_flag and line.strip().startswith(" "):
+            elif current_flag and line.startswith(" ") and line.strip():
                 # Continuation of description
                 flags[current_flag]["description"] += " " + line.strip()
 
@@ -177,7 +182,7 @@ def print_flags_table(flags_dict: dict[str, dict]) -> None:
     """Print a neat table of flags per script."""
     all_flags = set()
     for script_flags in flags_dict.values():
-        if isinstance(script_flags, dict):
+        if isinstance(script_flags, dict) and "error" not in script_flags:
             all_flags.update(script_flags.keys())
 
     all_flags = sorted(all_flags)
@@ -189,6 +194,9 @@ def print_flags_table(flags_dict: dict[str, dict]) -> None:
 
     for script_name, script_flags in flags_dict.items():
         if not isinstance(script_flags, dict):
+            continue
+        if "error" in script_flags:
+            print(f"{script_name}: {script_flags['error']}")
             continue
         for flag in all_flags:
             if flag in script_flags:

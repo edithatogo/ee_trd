@@ -33,29 +33,12 @@ def generate_vbp_data(psa: PSAData, output_dir: Path):
             lambda_grid = np.arange(10000, 150000, 5000)
             vbp_result = vbp_engine.calculate_vbp_curve(psa, therapy, lambda_grid)
 
-            for i, wtp in enumerate(lambda_grid):
-                vbp_data.append(
-                    {
-                        "therapy": therapy,
-                        "wtp": wtp,
-                        "threshold_price": vbp_result.threshold_prices[i],
-                        "probability_ce": vbp_result.probabilities[i],
-                    }
-                )
-
-            # Threshold prices at key WTP values
-            for wtp in [25000, 50000, 75000, 100000]:
-                threshold_result = vbp_engine.calculate_threshold_price(
-                    psa, therapy, wtp
-                )
-                threshold_data.append(
-                    {
-                        "therapy": therapy,
-                        "wtp": wtp,
-                        "threshold_price": threshold_result.threshold_price,
-                        "probability_ce": threshold_result.probability_ce,
-                    }
-                )
+            curve = vbp_result.rename(columns={"lambda": "wtp"})[
+                ["therapy", "wtp", "threshold_price", "probability_ce"]
+            ]
+            vbp_data.extend(curve.to_dict("records"))
+            thresholds = curve[curve["wtp"].isin([25000, 50000, 75000, 100000])]
+            threshold_data.extend(thresholds.to_dict("records"))
         except Exception as e:
             print(f"    Warning: Could not calculate VBP for {therapy}: {e}")
             continue

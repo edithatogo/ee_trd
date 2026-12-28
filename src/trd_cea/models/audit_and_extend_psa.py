@@ -38,13 +38,10 @@ import numpy as np
 import pandas as pd
 import yaml
 
-try:
-    from utils import set_seed
-except ImportError:  # pragma: no cover - fallback for standalone usage
 
-    def set_seed(seed: Optional[int] = None) -> int:
-        np.random.seed(12345 if seed is None else seed)
-        return 12345 if seed is None else seed
+def set_seed(seed: Optional[int] = None) -> int:
+    np.random.seed(12345 if seed is None else seed)
+    return 12345 if seed is None else seed
 
 
 REQUIRED_COLUMNS = {"strategy", "draw", "cost", "effect", "perspective"}

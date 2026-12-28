@@ -11,6 +11,7 @@ import pandas as pd
 import numpy as np
 import yaml
 from datetime import datetime
+from typing import TypedDict
 
 # Setup logging infrastructure
 script_dir = Path(__file__)
@@ -30,6 +31,11 @@ logger = setup_analysis_logging(__name__, logging_config)
 # Set reproducible seed
 SEED = int(os.environ.get("SEED", 20250929))
 np.random.seed(SEED)
+
+
+class VisitPattern(TypedDict):
+    sessions: int
+    intensity: str
 
 
 class DualPerspectiveModel:
@@ -206,7 +212,7 @@ class DualPerspectiveModel:
         )
 
         # Strategy-specific visit patterns
-        visit_patterns = {
+        visit_patterns: dict[str, VisitPattern] = {
             "Usual care": {"sessions": 0, "intensity": "low"},
             "ECT": {"sessions": 12, "intensity": "high"},  # Initial + maintenance
             "ECT-KA": {"sessions": 12, "intensity": "high"},

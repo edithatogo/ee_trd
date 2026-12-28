@@ -13,7 +13,7 @@ import pandas as pd
 
 
 def get_cost_parameter(
-    cost_parameters: Dict[str, Any], key: str, strategy: str, default: float
+    cost_parameters: Dict[str, Any], key: str, strategy: Optional[str], default: float
 ) -> float:
     """Helper function to get cost parameter that may be dict or scalar."""
     param_value = cost_parameters.get(key, default)

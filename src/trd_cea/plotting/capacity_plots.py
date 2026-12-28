@@ -17,7 +17,6 @@ from plotly.subplots import make_subplots
 
 from trd_cea.models.capacity_constraints_engine import (
     CapacityConstraintResult,
-    ImplementationCostResult,
 )
 from trd_cea.models.implementation_costs_engine import ImplementationCostResult
 from trd_cea.models.external_validation_engine import ExternalValidationResults

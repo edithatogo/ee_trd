@@ -19,10 +19,16 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, TypedDict
 from pathlib import Path
 
 from trd_cea.models.io import load_psa
+
+
+class MeasureInfo(TypedDict):
+    description: str
+    unit: str
+    higher_is_better: bool
 
 
 @dataclass
@@ -216,7 +222,7 @@ class CostConsequenceEngine:
         measures = []
 
         # Default outcome measures
-        default_measures = {
+        default_measures: dict[str, MeasureInfo] = {
             "effect": {
                 "description": "Clinical effectiveness",
                 "unit": "QALYs",
@@ -261,7 +267,7 @@ class CostConsequenceEngine:
         self, data: pd.DataFrame, strategies: List[str]
     ) -> Dict[str, Dict[str, float]]:
         """Calculate total costs for each strategy."""
-        total_costs = {}
+        total_costs: dict[str, dict[str, float]] = {}
 
         for strategy in strategies:
             strategy_data = data[data["strategy"] == strategy]["cost"]

@@ -90,7 +90,7 @@ class PolicyRealismEngine:
         self._load_default_scenarios()
 
         if self.config_path and self.config_path.exists():
-            self._load_custom_scenarios()
+            self._load_custom_scenarios(self.config_path)
 
     def _load_default_scenarios(self):
         """Load default policy scenarios for AU and NZ."""
@@ -263,10 +263,10 @@ class PolicyRealismEngine:
             }
         )
 
-    def _load_custom_scenarios(self):
+    def _load_custom_scenarios(self, config_path: Path):
         """Load custom policy scenarios from configuration file."""
         try:
-            with open(self.config_path, "r") as f:
+            with open(config_path, "r") as f:
                 custom_config = yaml.safe_load(f)
 
             for scenario_name, scenario_data in custom_config.get(

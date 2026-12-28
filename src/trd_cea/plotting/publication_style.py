@@ -49,7 +49,7 @@ THERAPY_LABELS = {
 
 def apply_publication_style():
     """Apply publication-quality styling to matplotlib."""
-    plt.rcParams.update(PUBLICATION_STYLE)
+    plt.style.use(PUBLICATION_STYLE)
 
 
 def get_therapy_color(therapy: str) -> str:

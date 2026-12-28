@@ -118,17 +118,8 @@ def run_complete_voi(psa: PSAData, output_dir: Path):
     # EVPI
     lambda_grid = np.arange(0, 150000, 5000)
     evpi_results = voi_engine.calculate_evpi(psa, lambda_grid)
-    # EVPI (object with .evpi and .population_evpi)
-    # evpi_results is expected to be a container with DataFrames
-    try:
-        evpi_results.evpi.to_csv(output_dir / "evpi.csv", index=False)
-        evpi_results.population_evpi.to_csv(
-            output_dir / "population_evpi.csv", index=False
-        )
-    except Exception:
-        # Fallback if API differs
-        if hasattr(evpi_results, "to_csv"):
-            evpi_results.to_csv(output_dir / "evpi.csv", index=False)
+    evpi_results.evpi.to_csv(output_dir / "evpi.csv", index=False)
+    evpi_results.population_evpi.to_csv(output_dir / "population_evpi.csv", index=False)
 
     # EVPPI for key parameters
     key_params = ["efficacy", "cost", "utility", "relapse_rate"]

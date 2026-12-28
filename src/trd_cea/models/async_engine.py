@@ -320,6 +320,8 @@ class AsyncEngineWrapper:
         # Handle exceptions
         processed_results = []
         for i, result in enumerate(results):
+            if isinstance(result, BaseException) and not isinstance(result, Exception):
+                raise result
             if isinstance(result, Exception):
                 logger.error(f"Task {i} failed: {result}")
                 processed_results.append(
@@ -485,6 +487,8 @@ async def run_engines_concurrently(
     # Convert to AsyncExecutionResult format
     processed_results = []
     for i, result in enumerate(results):
+        if isinstance(result, BaseException) and not isinstance(result, Exception):
+            raise result
         if isinstance(result, Exception):
             processed_results.append(
                 AsyncExecutionResult(

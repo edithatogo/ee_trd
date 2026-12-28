@@ -18,6 +18,7 @@ from trd_cea.models import (  # noqa: E402
     v4_cea,
     dcea_engine,
     voi_engine,
+    evsi_engine,
     vbp_engine,
     v4_bia,
     sensitivity_engine,
@@ -95,8 +96,10 @@ def run_complete_voi(psa: PSAData, output_dir: Path):
 
     # EVSI (for sample sizes)
     sample_sizes = [50, 100, 200, 500, 1000]
-    evsi_results = voi_engine.calculate_evsi(psa, sample_sizes, lambda_threshold=50000)
-    evsi_results.to_csv(output_dir / "evsi.csv", index=False)
+    evsi_results = evsi_engine.calculate_evsi(
+        psa, sample_sizes, willingness_to_pay=50000
+    )
+    evsi_results.evsi_curve.to_csv(output_dir / "evsi.csv", index=False)
 
     # VOI summary for tornado
     voi_summary = voi_engine.create_voi_summary(evppi_results, lambda_threshold=50000)

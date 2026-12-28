@@ -337,7 +337,7 @@ class HeadroomPlotter:
         bars = ax2.bar(
             strategy_names,
             max_multiples,
-            color=plt.cm.tab10.colors[: len(strategy_names)],
+            color=plt.get_cmap("tab10")(np.arange(min(10, len(strategy_names)))),
         )
         ax2.set_ylabel("Maximum Headroom Multiple", fontsize=12)
         ax2.set_title(
