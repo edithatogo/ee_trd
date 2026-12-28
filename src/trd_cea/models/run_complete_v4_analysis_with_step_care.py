@@ -15,11 +15,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from trd_cea.models.io import PSAData, StrategyConfig  # noqa: E402
 from trd_cea.models import (  # noqa: E402
-    cea_engine,
+    v4_cea,
     dcea_engine,
     voi_engine,
     vbp_engine,
-    bia_engine,
+    v4_bia,
     sensitivity_engine,
 )
 
@@ -63,14 +63,14 @@ def run_complete_cea(psa: PSAData, output_dir: Path):
     print("\n  1. Cost-Effectiveness Analysis...")
 
     # Deterministic CEA
-    det_results = cea_engine.run_deterministic_cea(psa, lambda_threshold=50000)
+    det_results = v4_cea.run_deterministic_cea(psa, lambda_threshold=50000)
     det_results.deterministic.to_csv(output_dir / "cea_deterministic.csv", index=False)
     det_results.incremental.to_csv(output_dir / "cea_incremental.csv", index=False)
     det_results.frontier.to_csv(output_dir / "cea_frontier.csv", index=False)
 
     # CEAC
-    lambda_grid = cea_engine.build_lambda_grid(0, 150000, 5000)
-    ceac_results = cea_engine.compute_ceac(psa, lambda_grid)
+    lambda_grid = v4_cea.build_lambda_grid(0, 150000, 5000)
+    ceac_results = v4_cea.compute_ceac(psa, lambda_grid)
     ceac_results.ceac.to_csv(output_dir / "ceac.csv", index=False)
 
     print("     ✓ CEA complete (4 outputs)")
@@ -144,35 +144,33 @@ def run_complete_bia(psa: PSAData, output_dir: Path):
 
     # Annual budget impact (5 years)
     years = 5
-    annual_bia = bia_engine.calculate_annual_budget_impact(psa, years)
+    annual_bia = v4_bia.calculate_annual_budget_impact(psa, years)
     annual_bia.to_csv(output_dir / "bia_annual.csv", index=False)
 
     # Cumulative budget impact
-    cumulative_bia = bia_engine.calculate_cumulative_budget_impact(annual_bia)
+    cumulative_bia = v4_bia.calculate_cumulative_budget_impact(annual_bia)
     cumulative_bia.to_csv(output_dir / "bia_cumulative.csv", index=False)
 
     # Market share evolution
-    market_share = bia_engine.calculate_market_share_evolution(psa, years)
+    market_share = v4_bia.calculate_market_share_evolution_from_psa(psa, years)
     market_share.to_csv(output_dir / "market_share.csv", index=False)
 
     # Budget impact breakdown
-    breakdown = bia_engine.calculate_budget_breakdown(psa)
+    breakdown = v4_bia.calculate_budget_breakdown(psa)
     breakdown.to_csv(output_dir / "bia_breakdown.csv", index=False)
 
     # Population impact
-    population_impact = bia_engine.calculate_population_impact(psa, years)
+    population_impact = v4_bia.calculate_population_impact(psa, years)
     population_impact.to_csv(output_dir / "population_impact.csv", index=False)
 
     # Affordability analysis
     # Use default budget constraint
-    affordability = bia_engine.calculate_affordability(
-        psa, years, budget_constraint=1e8
-    )
+    affordability = v4_bia.calculate_affordability(psa, years, budget_constraint=1e8)
     affordability.to_csv(output_dir / "affordability.csv", index=False)
 
     # Scenario comparison
     # Use default scenario set
-    scenarios = bia_engine.calculate_scenario_comparison(
+    scenarios = v4_bia.calculate_scenario_comparison(
         psa, years, scenarios=["optimistic", "pessimistic", "base"]
     )
     scenarios.to_csv(output_dir / "bia_scenarios.csv", index=False)

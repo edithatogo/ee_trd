@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from trd_cea.models.io import PSAData  # noqa: E402
-from trd_cea.models import vbp_engine, bia_engine  # noqa: E402
+from trd_cea.models import vbp_engine, v4_bia  # noqa: E402
 from trd_cea.analysis.run_v4_analysis import load_psa_data  # noqa: E402
 
 
@@ -130,7 +130,7 @@ def generate_bia_data(psa: PSAData, output_dir: Path):
     final_shares = {"UC": 0.4, "ECT": 0.3, "IV-KA": 0.15, "PO-KA": 0.15}
 
     try:
-        market_evolution = bia_engine.calculate_market_share_evolution(
+        market_evolution = v4_bia.calculate_market_share_evolution(
             initial_shares, final_shares, years
         )
         market_evolution.to_csv(output_dir / "market_share.csv", index=False)
@@ -140,9 +140,13 @@ def generate_bia_data(psa: PSAData, output_dir: Path):
 
     # Budget impact
     try:
-        bia_result = bia_engine.calculate_budget_impact(psa, population_size, years)
-        bia_result.annual_impact.to_csv(output_dir / "bia_annual.csv", index=False)
-        bia_result.cumulative_impact.to_csv(
+        bia_result = v4_bia.calculate_budget_impact(
+            psa, population_size, years, initial_shares, final_shares
+        )
+        bia_result.annual_budget_impact.to_csv(
+            output_dir / "bia_annual.csv", index=False
+        )
+        bia_result.cumulative_budget_impact.to_csv(
             output_dir / "bia_cumulative.csv", index=False
         )
         print("    ✓ Budget impact (annual & cumulative)")
