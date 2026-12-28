@@ -107,8 +107,6 @@ def main(args: Optional[list] = None) -> int:
 
 def run_cea_analysis(args) -> int:
     """Run cost-effectiveness analysis."""
-    from .analysis.cea import run_analysis
-
     try:
         # This would call the actual CEA engine with parameters from args
         print(f"Running CEA analysis with config: {args.config}")
@@ -124,8 +122,6 @@ def run_cea_analysis(args) -> int:
 
 def run_dcea_analysis(args) -> int:
     """Run distributional cost-effectiveness analysis."""
-    from .analysis.dcea import run_analysis
-
     try:
         # This would call the actual DCEA engine with parameters from args
         print(f"Running DCEA analysis with config: {args.config}")
@@ -141,8 +137,6 @@ def run_dcea_analysis(args) -> int:
 
 def run_voi_analysis(args) -> int:
     """Run value of information analysis."""
-    from .analysis.voi import run_analysis
-
     try:
         # This would call the actual VOI engine with parameters from args
         print(f"Running {args.type.upper()} analysis with config: {args.config}")
@@ -156,8 +150,6 @@ def run_voi_analysis(args) -> int:
 
 def run_bia_analysis(args) -> int:
     """Run budget impact analysis."""
-    from .analysis.bia import run_analysis
-
     try:
         # This would call the actual BIA engine with parameters from args
         print(f"Running BIA analysis with config: {args.config}")
