@@ -10,6 +10,7 @@ import os
 import tempfile
 import yaml
 from pathlib import Path
+from typing import TypedDict
 import numpy as np
 import pandas as pd
 
@@ -32,7 +33,9 @@ class TestConfiguration(unittest.TestCase):
         """Set up test fixtures before each test method."""
         # Create a temporary config file for testing
         self.temp_config = tempfile.NamedTemporaryFile(
-            mode="w", suffix=".yaml", delete=False
+            mode="w",
+            suffix=".yaml",
+            delete=False,
         )
 
         test_config = {
@@ -43,8 +46,14 @@ class TestConfiguration(unittest.TestCase):
                 "wtp_threshold": 50000,
             },
             "strategies": {
-                "ECT": {"name": "Electroconvulsive Therapy", "abbreviation": "ECT"},
-                "IV_KA": {"name": "Intravenous Ketamine", "abbreviation": "IV-KA"},
+                "ECT": {
+                    "name": "Electroconvulsive Therapy",
+                    "abbreviation": "ECT",
+                },
+                "IV_KA": {
+                    "name": "Intravenous Ketamine",
+                    "abbreviation": "IV-KA",
+                },
             },
         }
 
@@ -99,13 +108,17 @@ class TestUtilityFunctions(unittest.TestCase):
     def test_calculate_icer_basic(self):
         """Test basic ICER calculation."""
         icer = calculate_icer(
-            cost_new=1500, cost_ref=1000, effect_new=0.8, effect_ref=0.6
+            cost_new=1500,
+            cost_ref=1000,
+            effect_new=0.8,
+            effect_ref=0.6,
         )
         expected = (1500 - 1000) / (0.8 - 0.6)  # 500 / 0.2 = 2500
         self.assertAlmostEqual(icer, expected)
 
     def test_calculate_icer_dominant(self):
-        """Test ICER calculation with dominant strategy (better effect, lower cost)."""
+        """Test ICER calculation with dominant strategy (better effect, \
+lower cost)."""
         icer = calculate_icer(
             cost_new=800,  # cheaper
             cost_ref=1000,
@@ -118,10 +131,14 @@ class TestUtilityFunctions(unittest.TestCase):
     def test_calculate_icer_same_effect(self):
         """Test ICER calculation with same effect (should return infinity)."""
         icer = calculate_icer(
-            cost_new=1200, cost_ref=1000, effect_new=0.6, effect_ref=0.6  # Same effect
+            cost_new=1200,
+            cost_ref=1000,
+            effect_new=0.6,
+            effect_ref=0.6,  # Same effect
         )
 
-        # When effect difference is zero, ICER should be infinite (or undefined)
+        # When effect difference is zero, ICER should be infinite (or
+        # undefined)
         self.assertEqual(icer, float("inf"))
 
     def test_calculate_icer_same_cost(self):
@@ -163,10 +180,22 @@ class TestUtilityFunctions(unittest.TestCase):
         discount_rate = 0.035  # 3.5%
 
         dalys = calculate_dalys_averted(
-            mortality_rate, morbidities, time_horizon, discount_rate
+            mortality_rate,
+            morbidities,
+            time_horizon,
+            discount_rate,
         )
         self.assertIsInstance(dalys, (int, float))
         self.assertGreaterEqual(dalys, 0)  # DALYs should be non-negative
+
+
+class AnalysisParameters(TypedDict):
+    """Parameter fixture matching the validation function contract."""
+
+    strategies: list[str]
+    costs: list[float]
+    effects: list[float]
+    wtp_threshold: float
 
 
 class TestValidation(unittest.TestCase):
@@ -174,7 +203,7 @@ class TestValidation(unittest.TestCase):
 
     def test_validate_analysis_parameters_basic(self):
         """Test basic parameter validation."""
-        params = {
+        params: AnalysisParameters = {
             "strategies": ["A", "B"],
             "costs": [1000, 1500],
             "effects": [0.5, 0.7],
@@ -187,7 +216,7 @@ class TestValidation(unittest.TestCase):
 
     def test_validate_analysis_parameters_invalid_costs(self):
         """Test validation with invalid (negative) costs."""
-        params = {
+        params: AnalysisParameters = {
             "strategies": ["A", "B"],
             "costs": [1000, -1500],  # Negative cost is invalid
             "effects": [0.5, 0.7],
@@ -200,7 +229,7 @@ class TestValidation(unittest.TestCase):
 
     def test_validate_analysis_parameters_invalid_effects(self):
         """Test validation with invalid (negative) effects."""
-        params = {
+        params: AnalysisParameters = {
             "strategies": ["A", "B"],
             "costs": [1000, 1500],
             "effects": [0.5, -0.2],  # Negative effect is invalid
@@ -213,7 +242,7 @@ class TestValidation(unittest.TestCase):
 
     def test_validate_analysis_parameters_mismatched_lengths(self):
         """Test validation with mismatched array lengths."""
-        params = {
+        params: AnalysisParameters = {
             "strategies": ["A", "B", "C"],  # 3 strategies
             "costs": [1000, 1500],  # Only 2 costs
             "effects": [0.5, 0.7, 0.6],  # 3 effects
@@ -223,12 +252,13 @@ class TestValidation(unittest.TestCase):
         is_valid, errors = validate_analysis_parameters(**params)
         self.assertFalse(is_valid)
         self.assertEqual(
-            errors, ["Mismatched lengths: strategies=3, costs=2, effects=3"]
+            errors,
+            ["Mismatched lengths: strategies=3, costs=2, effects=3"],
         )
 
     def test_validate_analysis_parameters_negative_wtp(self):
         """Test validation with negative WTP threshold."""
-        params = {
+        params: AnalysisParameters = {
             "strategies": ["A", "B"],
             "costs": [1000, 1500],
             "effects": [0.5, 0.7],
@@ -237,12 +267,18 @@ class TestValidation(unittest.TestCase):
 
         is_valid, errors = validate_analysis_parameters(**params)
         self.assertFalse(is_valid)
-        self.assertEqual(errors, ["WTP threshold must be positive, got: -50000"])
+        self.assertEqual(
+            errors,
+            ["WTP threshold must be positive, got: -50000"],
+        )
 
     def test_validate_analysis_parameters_zero_wtp(self):
         """Require the documented strictly positive willingness to pay."""
         valid, errors = validate_analysis_parameters(
-            strategies=["synthetic"], costs=[1000], effects=[0.5], wtp_threshold=0
+            strategies=["synthetic"],
+            costs=[1000],
+            effects=[0.5],
+            wtp_threshold=0,
         )
         self.assertFalse(valid)
         self.assertEqual(errors, ["WTP threshold must be positive, got: 0"])
@@ -288,7 +324,7 @@ class TestDataIO(unittest.TestCase):
                 "strategy": ["A", "B", "C"],
                 "cost": [1000, 1500, 1200],
                 "effect": [0.5, 0.7, 0.6],
-            }
+            },
         )
 
         # Test CSV format

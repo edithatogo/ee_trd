@@ -15,12 +15,12 @@ from scipy import stats
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from ..engines.capacity_constraints_engine import (
+from trd_cea.models.capacity_constraints_engine import (
     CapacityConstraintResult,
     ImplementationCostResult,
 )
-from ..engines.implementation_costs_engine import ImplementationCostResult
-from ..engines.external_validation_engine import ExternalValidationResults
+from trd_cea.models.implementation_costs_engine import ImplementationCostResult
+from trd_cea.models.external_validation_engine import ExternalValidationResults
 
 
 def plot_waiting_time_distributions(
@@ -258,7 +258,7 @@ def plot_cost_amortization_schedule(
 
     # Group by strategy and plot cumulative costs
     strategies = amortization_data["strategy"].unique()
-    from analysis.plotting.publication import _get_cmap
+    from trd_cea.plotting.publication import _get_cmap
 
     cmap = _get_cmap("tab10")
     sampled = cmap(np.linspace(0, 1, max(len(strategies), 10)))

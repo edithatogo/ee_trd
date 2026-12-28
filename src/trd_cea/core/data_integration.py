@@ -242,7 +242,7 @@ def calculate_cea_from_psa(
 
 
 def calculate_ceac_from_psa(
-    psa_df: pd.DataFrame, wtp_range: List[float] = None
+    psa_df: pd.DataFrame, wtp_range: List[float] | None = None
 ) -> pd.DataFrame:
     """Calculate Cost-Effectiveness Acceptability Curves"""
 

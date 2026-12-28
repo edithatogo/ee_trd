@@ -499,7 +499,8 @@ def perform_breakeven_analysis(
 
 
 def perform_cost_sensitivity_analysis(
-    base_costs: pd.DataFrame, sensitivity_ranges: Dict[str, Tuple[float, float]] = None
+    base_costs: pd.DataFrame,
+    sensitivity_ranges: Dict[str, Tuple[float, float]] | None = None,
 ) -> pd.DataFrame:
     """
     Perform sensitivity analysis on cost parameters.

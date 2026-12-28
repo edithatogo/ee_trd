@@ -14,10 +14,8 @@ import pandas as pd
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Any, Callable, Type
-import importlib
+import importlib.util
 import pydoc
-from docutils.core import publish_doctree, publish_string
-from sphinx.application import Sphinx
 import numpy as np
 import logging
 from functools import wraps
@@ -59,6 +57,8 @@ class DocumentationGenerator:
             try:
                 # Import the module
                 spec = importlib.util.spec_from_file_location(module_name, py_file)
+                if spec is None or spec.loader is None:
+                    raise ImportError(f"Cannot load {py_file}")
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
 
@@ -553,8 +553,8 @@ class KnowledgeManagementSystem:
         topic: str,
         content: str,
         category: str = "best_practices",
-        tags: List[str] = None,
-        metadata: Dict[str, Any] = None,
+        tags: List[str] | None = None,
+        metadata: Dict[str, Any] | None = None,
     ) -> str:
         """Store a knowledge article."""
         if tags is None:
@@ -610,7 +610,10 @@ class KnowledgeManagementSystem:
         return "\n".join(header_parts) + content
 
     def retrieve_knowledge(
-        self, query: str = "", category: str = None, tags: List[str] = None
+        self,
+        query: str = "",
+        category: str | None = None,
+        tags: List[str] | None = None,
     ) -> List[Dict[str, Any]]:
         """Retrieve knowledge articles based on query, category, or tags."""
         results = []
@@ -708,7 +711,9 @@ class KnowledgeManagementSystem:
 
         return False
 
-    def _match_tags(self, required_tags: List[str], article_tags: List[str]) -> bool:
+    def _match_tags(
+        self, required_tags: List[str] | None, article_tags: List[str]
+    ) -> bool:
         """Check if article contains all required tags."""
         if required_tags is None:
             return True  # If no tag filter, match all
@@ -801,7 +806,7 @@ class AutoDocumentationDecorator:
         def wrapper(*args, **kwargs):
             # Log function usage
             usage_info = {
-                "function": func.__name__,
+                "function": wrapper.__name__,
                 "module": func.__module__,
                 "args": str(args),
                 "kwargs": str(kwargs),
@@ -814,14 +819,8 @@ class AutoDocumentationDecorator:
 
             return result
 
-        # Add documentation attributes to the wrapper
-        wrapper.__name__ = func.__name__
-        wrapper.__doc__ = func.__doc__
-        wrapper.__module__ = func.__module__
-
-        # Store reference to the original function
-        wrapper._original_func = func
-        wrapper._usage_log = self.documentation_log
+        # wraps already keeps the function metadata and __wrapped__ reference.
+        wrapper.__dict__.update(_original_func=func, _usage_log=self.documentation_log)
 
         return wrapper
 

@@ -135,7 +135,9 @@ def add_publication_legend(ax, **kwargs):
     return ax.legend(**default_kwargs)
 
 
-def format_axis_labels(ax, xlabel: str = None, ylabel: str = None, title: str = None):
+def format_axis_labels(
+    ax, xlabel: str | None = None, ylabel: str | None = None, title: str | None = None
+):
     """Apply consistent axis labeling."""
     if xlabel:
         ax.set_xlabel(xlabel, fontweight="bold")

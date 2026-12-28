@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     figure_context,
     save_multiformat,
     add_reference_line,
@@ -23,7 +23,7 @@ from analysis.plotting.publication import (
     create_legend,
     JournalStandards,
 )
-from analysis.plotting.publication import format_axis_wtp
+from trd_cea.plotting.publication import format_axis_wtp
 
 __all__ = [
     "plot_ce_plane",
@@ -233,7 +233,7 @@ def plot_ceaf(
 
     # Assign colors using a larger colormap if needed
     n_strategies = len(complete_strategies)
-    from analysis.plotting.publication import _get_cmap
+    from trd_cea.plotting.publication import _get_cmap
 
     cmap_name = "tab10" if n_strategies <= 10 else "Set3"
     cmap = _get_cmap(cmap_name)

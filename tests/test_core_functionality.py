@@ -1,14 +1,11 @@
 """
 Test suite for TRD CEA data science toolkit.
 
-This module tests the core functionalities of the health economic evaluation toolkit.
+This module tests the core functionalities of the health economic evaluation \
+toolkit.
 """
 
 import unittest
-import sys
-import os
-import pandas as pd
-import numpy as np
 
 
 class TestCoreModules(unittest.TestCase):
@@ -22,7 +19,8 @@ class TestCoreModules(unittest.TestCase):
             from trd_cea.core import deltas
             from trd_cea.core import nmb
 
-            self.assertTrue(True)
+            for module in (config, io, deltas, nmb):
+                self.assertTrue(module.__name__.startswith("trd_cea.core."))
         except ImportError as e:
             self.fail(f"Failed to import core modules: {e}")
 
@@ -31,7 +29,8 @@ class TestCoreModules(unittest.TestCase):
         from trd_cea.core.config import load_config
 
         # Since we don't have actual config files in the expected locations,
-        # we'll just test that the function exists and has the expected signature
+        # we'll just test that the function exists and has the expected
+        # signature
         self.assertTrue(callable(load_config))
 
     def test_io_module(self):
@@ -64,13 +63,17 @@ class TestCoreModules(unittest.TestCase):
 
 
 class TestAnalysisEngines(unittest.TestCase):
-    """Test that analysis engines can be imported and have basic functionality."""
+    """Test that analysis engines can be imported and have basic \
+functionality."""
 
     def test_cea_engine_import(self):
         """Test CEA engine import."""
         try:
             # Import the CEA engine
-            from trd_cea.models.cea_engine import run_cea_all_arms, simulate_arm
+            from trd_cea.models.cea_engine import (
+                run_cea_all_arms,
+                simulate_arm,
+            )
 
             self.assertTrue(callable(run_cea_all_arms))
             self.assertTrue(callable(simulate_arm))
@@ -100,7 +103,10 @@ class TestAnalysisEngines(unittest.TestCase):
     def test_voi_engine_import(self):
         """Test VOI engine import."""
         try:
-            from trd_cea.models.voi_engine import run_voi_analysis, calculate_evpi
+            from trd_cea.models.voi_engine import (
+                run_voi_analysis,
+                calculate_evpi,
+            )
 
             self.assertTrue(callable(run_voi_analysis))
             self.assertTrue(callable(calculate_evpi))

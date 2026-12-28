@@ -9,8 +9,9 @@ matplotlib.use("Agg")
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from analysis.plotting import plot_ce_plane, JournalStandards  # noqa: E402
-from trd_cea.run_v4_analysis import load_psa_data  # noqa: E402
+from trd_cea.plotting.cea_plots import plot_ce_plane
+from trd_cea.plotting.publication import JournalStandards  # noqa: E402
+from trd_cea.analysis.run_v4_analysis import load_psa_data  # noqa: E402
 
 base_dir = Path("outputs_v4/run_latest")
 analyses = [

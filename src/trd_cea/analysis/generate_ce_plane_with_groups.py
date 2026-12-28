@@ -12,15 +12,15 @@ from matplotlib.patches import Ellipse
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from analysis.plotting import JournalStandards  # noqa: E402
-from analysis.plotting.publication import (  # noqa: E402
+from trd_cea.plotting.publication import JournalStandards  # noqa: E402
+from trd_cea.plotting.publication import (  # noqa: E402
     figure_context,
     save_multiformat,
     add_reference_line,
     format_axis_currency,
     add_wtp_threshold,
 )
-from trd_cea.run_v4_analysis import load_psa_data
+from trd_cea.analysis.run_v4_analysis import load_psa_data
 
 
 def plot_ce_plane_with_groups(

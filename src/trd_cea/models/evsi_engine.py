@@ -16,7 +16,7 @@ from scipy.stats import norm
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import RBF, ConstantKernel as C
 
-from trd_cea.core.io import PSAData
+from trd_cea.models.io import PSAData
 
 
 @dataclass
@@ -119,7 +119,7 @@ def calculate_evsi_gaussian_process(
             sample_evpi = calculate_evpi(
                 PSAData(
                     table=sample_data,
-                    strategies=psa.strategies,
+                    config=psa.config,
                     perspective=psa.perspective,
                     jurisdiction=psa.jurisdiction,
                 ),

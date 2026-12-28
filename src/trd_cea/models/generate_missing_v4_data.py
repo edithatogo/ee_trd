@@ -12,9 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from trd_cea.core.io import PSAData  # noqa: E402
-from analysis.engines import vbp_engine, bia_engine  # noqa: E402
-from trd_cea.run_v4_analysis import load_psa_data  # noqa: E402
+from trd_cea.models.io import PSAData  # noqa: E402
+from trd_cea.models import vbp_engine, bia_engine  # noqa: E402
+from trd_cea.analysis.run_v4_analysis import load_psa_data  # noqa: E402
 
 
 def generate_vbp_data(psa: PSAData, output_dir: Path):

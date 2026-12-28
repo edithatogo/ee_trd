@@ -1,21 +1,17 @@
 """
-Quality Assurance Test Suite for TRD CEA Toolkit
+Quality Assurance Test Suite for TRD CEA Toolkit.
 
 This test suite validates the implementation of quality assurance measures,
-reproducibility features, automated documentation, and other quality management tools.
+reproducibility features, automated documentation, and other quality \
+management tools.
 """
 
 import unittest
-import sys
-import os
 import tempfile
 import shutil
 from pathlib import Path
-import json
 import yaml
 import numpy as np
-import pandas as pd
-from unittest.mock import patch, MagicMock
 
 
 class TestQualityAssurance(unittest.TestCase):
@@ -83,7 +79,8 @@ class TestQualityAssurance(unittest.TestCase):
 
             # Test ICER calculation
             icer = calculate_icer(6000, 5000, 0.75, 0.6)
-            expected_icer = (6000 - 5000) / (0.75 - 0.6)  # 1000 / 0.15 = 6666.67
+            # 1000 / 0.15 = 6666.67
+            expected_icer = (6000 - 5000) / (0.75 - 0.6)
             self.assertAlmostEqual(icer, expected_icer, places=2)
 
             # Test NMB calculation
@@ -100,7 +97,8 @@ class TestQualityAssurance(unittest.TestCase):
             from trd_cea.analysis import run_analysis_pipeline
 
             # This would test the actual analysis pipeline, but with mock data
-            # For now, just verify the function exists and has the correct signature
+            # For now, just verify the function exists and has the correct
+            # signature
             self.assertTrue(callable(run_analysis_pipeline))
         except Exception as e:
             self.fail(f"Analysis module functionality test failed: {e}")
@@ -162,8 +160,12 @@ class TestDocumentation(unittest.TestCase):
         self.assertIsNotNone(calculate_nmb.__doc__)
 
         # Check that docstrings are informative
-        self.assertGreater(len(calculate_icer.__doc__), 10)
-        self.assertGreater(len(calculate_nmb.__doc__), 10)
+        icer_doc = calculate_icer.__doc__
+        nmb_doc = calculate_nmb.__doc__
+        assert icer_doc is not None
+        assert nmb_doc is not None
+        self.assertGreater(len(icer_doc), 10)
+        self.assertGreater(len(nmb_doc), 10)
 
 
 class TestMemoryManagement(unittest.TestCase):
@@ -205,21 +207,23 @@ class TestAnalysisEngines(unittest.TestCase):
         """Test that CEA engine is available."""
         try:
             # Check if CEA engine exists in models
-            import trd_cea.models.cea_engine
+            from trd_cea.models import cea_engine
 
-            self.assertTrue(True)
+            self.assertTrue(cea_engine.__name__.endswith(".cea_engine"))
         except ImportError:
-            # Engine might not be fully implemented, which is okay for this structural test
+            # Engine might not be fully implemented, which is okay for this
+            # structural test
             pass
 
     def test_voi_engine_available(self):
         """Test that VOI engine is available."""
         try:
-            import trd_cea.models.voi_engine
+            from trd_cea.models import voi_engine
 
-            self.assertTrue(True)
+            self.assertTrue(voi_engine.__name__.endswith(".voi_engine"))
         except ImportError:
-            # Engine might not be fully implemented, which is okay for this structural test
+            # Engine might not be fully implemented, which is okay for this
+            # structural test
             pass
 
 
@@ -240,9 +244,12 @@ class TestOutputGeneration(unittest.TestCase):
             }
 
             df = pd.DataFrame(mock_results)
+            self.assertEqual(len(df), len(mock_results["strategies"]))
 
-            # Test saving functionality (without actually saving to persistent storage for test isolation)
-            # Just verify the function exists and accepts the expected parameters
+            # Test saving functionality (without actually saving to persistent
+            # storage for test isolation)
+            # Just verify the function exists and accepts the expected
+            # parameters
             self.assertTrue(callable(save_results))
 
         except Exception as e:

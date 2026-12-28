@@ -21,14 +21,14 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
-from trd_cea.core.logging_config import (
+from trd_cea.models.logging_config import (
     get_default_logging_config,
     setup_analysis_logging,
 )  # noqa: E402
-from trd_cea.core.io import load_psa, StrategyConfig  # noqa: E402
-from analysis.engines.headroom_engine import HeadroomAnalysisEngine  # noqa: E402
-from analysis.plotting.headroom_plots import HeadroomPlotter  # noqa: E402
-from analysis.plotting.publication import validate_plot_completeness  # noqa: E402
+from trd_cea.models.io import load_psa, StrategyConfig  # noqa: E402
+from trd_cea.models.headroom_engine import HeadroomAnalysisEngine  # noqa: E402
+from trd_cea.plotting.headroom_plots import HeadroomPlotter  # noqa: E402
+from trd_cea.plotting.publication import validate_plot_completeness  # noqa: E402
 
 # Set up logging
 logging_config = get_default_logging_config()
@@ -332,7 +332,7 @@ Examples:
             logger.info("Generating plots...")
 
             # Load expected strategies from config
-            from trd_cea.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             expected_strategies = list(config.keys())

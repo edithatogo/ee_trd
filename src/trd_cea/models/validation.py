@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import List, Dict, Optional, Any
 
 
-from trd_cea.core.io import PSAData
+from trd_cea.models.io import PSAData
 
 __all__ = [
     "ValidationResult",
@@ -164,7 +164,9 @@ def validate_analysis_outputs(
 
 
 def validate_publication_readiness(
-    figures_dir: Path, required_dpi: int = 300, required_formats: List[str] = None
+    figures_dir: Path,
+    required_dpi: int = 300,
+    required_formats: List[str] | None = None,
 ) -> List[ValidationResult]:
     """
     Validate figures meet publication standards.

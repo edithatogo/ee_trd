@@ -16,7 +16,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     figure_context,
     save_multiformat,
     add_reference_line,
@@ -24,12 +24,12 @@ from analysis.plotting.publication import (
     format_axis_percentage,
     JournalStandards,
 )
-from trd_cea.core.io import load_strategies_config
+from trd_cea.models.io import load_strategies_config
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from analysis.engines.headroom_engine import HeadroomResults
+    from trd_cea.models.headroom_engine import HeadroomResults
 
 
 class HeadroomPlotter:

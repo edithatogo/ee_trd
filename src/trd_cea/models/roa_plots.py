@@ -25,7 +25,7 @@ from matplotlib.figure import Figure
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from analysis.plotting.publication import JournalStandards
+from trd_cea.plotting.publication import JournalStandards
 
 
 class ROAPlotter:
@@ -70,7 +70,7 @@ class ROAPlotter:
         ), "ROAResults object missing 'option_values' attribute"
 
         # Strategy coverage validation
-        from trd_cea.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         _expected_strategies = set(config.keys())
@@ -83,7 +83,7 @@ class ROAPlotter:
 
         # Get all 10 strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from trd_cea.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -169,7 +169,7 @@ class ROAPlotter:
         ), "ROAResults object missing 'value_of_flexibility' attribute"
 
         # Strategy coverage validation
-        from trd_cea.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         _expected_strategies = set(config.keys())
@@ -179,7 +179,7 @@ class ROAPlotter:
 
         # Get all 10 strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from trd_cea.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -263,7 +263,7 @@ class ROAPlotter:
         ), "ROAResults object missing 'total_value_with_options' attribute"
 
         # Strategy coverage validation
-        from trd_cea.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         _expected_strategies = set(config.keys())
@@ -273,7 +273,7 @@ class ROAPlotter:
 
         # Get all 10 strategies from config if include_all_strategies is True
         if include_all_strategies:
-            from trd_cea.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -386,7 +386,7 @@ class ROAPlotter:
         ), "ROAResults object missing 'options' attribute"
 
         # Strategy coverage validation
-        from trd_cea.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         _expected_strategies = set(config.keys())
@@ -483,7 +483,7 @@ class ROAPlotter:
         ), "ROAResults object missing 'options' attribute"
 
         # Strategy coverage validation
-        from trd_cea.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         _expected_strategies = set(config.keys())
@@ -658,7 +658,7 @@ class ROAPlotter:
         ), "ROAResults object missing 'options' attribute"
 
         # Strategy coverage validation
-        from trd_cea.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         _expected_strategies = set(config.keys())

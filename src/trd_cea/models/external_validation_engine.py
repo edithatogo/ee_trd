@@ -22,7 +22,7 @@ from sklearn.model_selection import KFold
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import logging
 
-from trd_cea.core.io import save_results, load_psa
+from trd_cea.models.io import save_results, load_psa
 
 # Configure logger for this module
 logger = logging.getLogger(__name__)

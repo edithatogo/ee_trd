@@ -7,16 +7,15 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
+from trd_cea.core.utils import parse_icers
+
 
 def create_frontier_plot(results_path, output_path):
     """Create cost-effectiveness frontier plot for step-care sequences."""
 
     # Load results
-    results_df = pd.read_csv(results_path, index_col=0)
-
-    # Parse ICERs from string format
-    results_df["icers"] = results_df["icers"].apply(
-        lambda x: eval(x) if isinstance(x, str) else x
+    results_df = pd.read_csv(
+        results_path, index_col=0, converters={"icers": parse_icers}
     )
 
     fig, ax = plt.subplots(figsize=(10, 8))

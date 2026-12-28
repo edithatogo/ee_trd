@@ -13,8 +13,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from trd_cea.core.io import PSAData, StrategyConfig  # noqa: E402
-from analysis.engines import (  # noqa: E402
+from trd_cea.models.io import PSAData, StrategyConfig  # noqa: E402
+from trd_cea.models import (  # noqa: E402
     cea_engine,
     dcea_engine,
     voi_engine,

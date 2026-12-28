@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.stats import beta, gamma, lognorm, norm
 from .cea_engine import simulate_arm
-from ..plots.pricing import plot_pricing
+from trd_cea.plotting.pricing import plot_pricing
 
 
 def sample_parameters(psa_df, n_iter=2000, correlated=False, correlations_path=None):
@@ -261,7 +261,7 @@ def run_psa(settings_path, inputs, n_iter=2000, out_dir="nextgen_v3/out/"):
     print(f"Minimax arm: {minimax_arm}")
 
     # Plot regret curves
-    from nextgen_v3.plots.frontier import plot_regret_curves
+    from trd_cea.plotting.frontier import plot_regret_curves
 
     plot_regret_curves(expected_regret, output_path=f"{out_dir}/regret_curves_v3.png")
 

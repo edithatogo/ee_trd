@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import pandas as pd
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     journal_style,
     save_multiformat,
     format_axis_currency,

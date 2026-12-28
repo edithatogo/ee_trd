@@ -11,12 +11,12 @@ from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 import matplotlib.pyplot as plt
-from analysis.plotting.publication import _get_cmap
+from trd_cea.plotting.publication import _get_cmap
 import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from analysis.plotting.publication import JournalStandards
+from trd_cea.plotting.publication import JournalStandards
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ class ROIPlotter:
         assert "metrics" in roi_results, "roi_results missing 'metrics' key"
 
         # Strategy coverage validation
-        from analysis.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
@@ -81,7 +81,7 @@ class ROIPlotter:
 
         # Ensure all strategies are included if requested
         if include_all_strategies:
-            from analysis.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -171,7 +171,7 @@ class ROIPlotter:
         assert "metrics" in roi_results, "roi_results missing 'metrics' key"
 
         # Strategy coverage validation
-        from analysis.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
@@ -187,7 +187,7 @@ class ROIPlotter:
 
         # Ensure all strategies are included if requested
         if include_all_strategies:
-            from analysis.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -270,7 +270,7 @@ class ROIPlotter:
         assert "metrics" in roi_results, "roi_results missing 'metrics' key"
 
         # Strategy coverage validation
-        from analysis.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
@@ -285,7 +285,7 @@ class ROIPlotter:
 
         # Ensure all strategies are included if requested
         if include_all_strategies:
-            from analysis.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -370,7 +370,7 @@ class ROIPlotter:
         assert len(roi_results["metrics"]) > 0, "roi_results['metrics'] cannot be empty"
 
         # Validate strategy coverage
-        from analysis.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
@@ -395,7 +395,7 @@ class ROIPlotter:
 
         # Ensure all strategies are included if requested
         if include_all_strategies:
-            from analysis.core.io import load_strategies_config
+            from trd_cea.models.io import load_strategies_config
 
             config = load_strategies_config()
             all_strategies = list(config.keys())
@@ -481,7 +481,7 @@ class ROIPlotter:
         assert len(roi_results["metrics"]) > 0, "roi_results['metrics'] cannot be empty"
 
         # Validate strategy coverage
-        from analysis.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
@@ -714,7 +714,7 @@ class ROIPlotter:
         assert len(roi_results["metrics"]) > 0, "roi_results['metrics'] cannot be empty"
 
         # Validate strategy coverage
-        from analysis.core.io import load_strategies_config
+        from trd_cea.models.io import load_strategies_config
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())

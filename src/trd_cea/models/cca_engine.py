@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Dict, Any
 from pathlib import Path
 
-from trd_cea.core.io import load_psa
+from trd_cea.models.io import load_psa
 
 
 @dataclass
@@ -115,7 +115,7 @@ class CostConsequenceEngine:
         """
         # Load and filter data
         if isinstance(psa_data, (str, Path)):
-            data = load_psa(psa_data)
+            data = load_psa(Path(psa_data))
         else:
             data = psa_data.copy()
 
@@ -355,7 +355,7 @@ class CostConsequenceEngine:
 
         return scenarios if scenarios else None
 
-    def save_results(self, results: CCAResults, output_path: str) -> None:
+    def save_results(self, results: CCAResults, output_path: str | Path) -> None:
         """Save CCA results to file."""
         import json
 

@@ -10,13 +10,18 @@ import numpy as np
 from pathlib import Path
 import hashlib
 import json
-import pickle
 import yaml
 import sqlite3
 from datetime import datetime
 import warnings
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Dict, List, Optional, Any, Tuple, TypedDict
 import logging
+
+
+class PipelineMetadata(TypedDict):
+    datasets: Dict[str, Dict[str, Any]]
+    transformations: Dict[str, Dict[str, Any]]
+    pipeline_history: List[Dict[str, Any]]
 
 
 class DataPipelineManager:
@@ -32,6 +37,7 @@ class DataPipelineManager:
 
         # Metadata file to track data versions and transformations
         self.metadata_file = self.data_dir / "pipeline_metadata.json"
+        self.metadata: PipelineMetadata
         self.load_metadata()
 
         # Initialize logging
@@ -124,7 +130,7 @@ class DataPipelineManager:
         return len(errors) == 0, errors
 
     def load_data_with_validation(
-        self, filepath: str, schema_info: Dict[str, Any] = None
+        self, filepath: str | Path, schema_info: Dict[str, Any] | None = None
     ) -> pd.DataFrame:
         """
         Load data file with optional validation.
@@ -138,20 +144,11 @@ class DataPipelineManager:
         """
         filepath = Path(filepath)
 
-        # Check if file has been modified since last validation
+        # Track the input version for the validation record
         file_hash = self.hash_file(filepath)
         metadata_key = str(filepath)
 
-        if metadata_key in self.metadata["datasets"]:
-            if self.metadata["datasets"][metadata_key]["hash"] == file_hash:
-                # File unchanged, can return cached version if available
-                cached_path = self.cache_dir / f"{filepath.name}_validated.pkl"
-                if cached_path.exists():
-                    self.logger.info(f"Loading cached validated data for {filepath}")
-                    with open(cached_path, "rb") as f:
-                        return pickle.load(f)
-
-        # Load and validate data
+        # The same file may be requested with a different schema.
         self.logger.info(f"Loading and validating data from {filepath}")
 
         if filepath.suffix.lower() == ".csv":
@@ -172,11 +169,6 @@ class DataPipelineManager:
                 error_msg = f"Validation failed for {filepath}: {'; '.join(errors)}"
                 self.logger.error(error_msg)
                 raise ValueError(error_msg)
-
-        # Cache validated data
-        cached_path = self.cache_dir / f"{filepath.name}_validated.pkl"
-        with open(cached_path, "wb") as f:
-            pickle.dump(df, f)
 
         # Update metadata
         self.metadata["datasets"][metadata_key] = {
@@ -228,7 +220,7 @@ class DataPipelineManager:
         return transformed_df
 
     def save_processed_data(
-        self, df: pd.DataFrame, output_path: str, format: str = "csv"
+        self, df: pd.DataFrame, output_path: str | Path, format: str = "csv"
     ) -> str:
         """
         Save processed data with versioning information.
@@ -313,7 +305,7 @@ class DataPipelineManager:
         step_name: str,
         inputs: List[str],
         outputs: List[str],
-        parameters: Dict[str, Any] = None,
+        parameters: Dict[str, Any] | None = None,
     ):
         """Log a pipeline step for tracking and reproducibility."""
         step_record = {
@@ -376,8 +368,8 @@ class DataVersionTracker:
         version: str,
         file_path: str,
         hash_value: str,
-        metadata: Dict[str, Any] = None,
-    ) -> int:
+        metadata: Dict[str, Any] | None = None,
+    ) -> int | None:
         """Add a new dataset version to the tracker."""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
@@ -396,7 +388,7 @@ class DataVersionTracker:
 
         return dataset_id
 
-    def get_latest_version(self, dataset_name: str) -> Dict[str, Any]:
+    def get_latest_version(self, dataset_name: str) -> Dict[str, Any] | None:
         """Get the latest version of a dataset."""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()

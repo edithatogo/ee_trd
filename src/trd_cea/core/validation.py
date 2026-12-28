@@ -160,13 +160,13 @@ def validate_psa_parameters(
 
     # Validate data types
     if "cost" in psa_data.columns:
-        if not all(pd.api.types.is_numeric_dtype(psa_data["cost"])):
+        if not pd.api.types.is_numeric_dtype(psa_data["cost"]):
             errors.append("Cost column must contain numeric values")
         elif (psa_data["cost"] < 0).any():
             errors.append("Cost values must be non-negative")
 
     if "effect" in psa_data.columns:
-        if not all(pd.api.types.is_numeric_dtype(psa_data["effect"])):
+        if not pd.api.types.is_numeric_dtype(psa_data["effect"]):
             errors.append("Effect column must contain numeric values")
         elif (psa_data["effect"] < 0).any():
             errors.append("Effect values must be non-negative")

@@ -13,7 +13,7 @@ from typing import Optional, Dict
 import numpy as np
 import pandas as pd
 
-from trd_cea.core.io import PSAData
+from trd_cea.models.io import PSAData
 
 
 @dataclass

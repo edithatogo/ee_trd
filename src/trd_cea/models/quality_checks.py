@@ -12,7 +12,7 @@ from typing import List, Dict, Optional, Any
 
 import pandas as pd
 
-from trd_cea.core.validation import ValidationReport
+from trd_cea.models.validation import ValidationReport
 
 __all__ = [
     "OutputCompleteness",
@@ -153,7 +153,9 @@ def check_output_completeness(
 
 
 def check_publication_readiness(
-    figures_dir: Path, required_dpi: int = 300, required_formats: List[str] = None
+    figures_dir: Path,
+    required_dpi: int = 300,
+    required_formats: List[str] | None = None,
 ) -> PublicationReadiness:
     """
     Check publication readiness of figures.
@@ -270,7 +272,7 @@ def run_quality_checks(
     publication_readiness = check_publication_readiness(figures_dir)
 
     # Run validation
-    from trd_cea.core.validation import run_comprehensive_validation
+    from trd_cea.models.validation import run_comprehensive_validation
 
     validation_report = run_comprehensive_validation(
         output_dir=output_dir, figures_dir=figures_dir, config_dict=config_dict

@@ -9,7 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator, List, Sequence, Tuple, Optional, Dict, Any
+from typing import Generator, List, Sequence, Tuple, Optional, Dict, Any
 
 import matplotlib.pyplot as plt
 import matplotlib as mpl
@@ -44,13 +44,8 @@ __all__ = [
 
 
 def _get_cmap(name: str):
-    """Return a colormap using the modern matplotlib.colormaps API when
-    available, falling back to matplotlib.cm.get_cmap for older versions.
-
-    This helper is intentionally exported so other plotting modules can
-    consistently access colormaps without triggering deprecation warnings.
-    """
-    return plt.colormaps[name] if hasattr(plt, "colormaps") else mpl.cm.get_cmap(name)
+    """Use the public colormap registry provided by Matplotlib 3.6 and later."""
+    return mpl.colormaps[name]
 
 
 # Default settings
@@ -91,7 +86,9 @@ class FigureArtifacts:
 
 
 @contextmanager
-def journal_style(standards: Optional[JournalStandards] = None) -> Iterator[None]:
+def journal_style(
+    standards: Optional[JournalStandards] = None,
+) -> Generator[None, None, None]:
     """
     Apply journal-compliant matplotlib style.
 
@@ -147,7 +144,7 @@ def figure_context(
     figsize: Optional[Tuple[float, float]] = None,
     dpi: Optional[int] = None,
     standards: Optional[JournalStandards] = None,
-) -> Iterator[Tuple[Figure, Axes]]:
+) -> Generator[Tuple[Figure, Axes], None, None]:
     """
     Create a styled figure/axes pair with journal standards.
 
@@ -183,7 +180,7 @@ def figure_context(
 
 def save_multiformat(
     fig: Figure,
-    output_path: Path,
+    output_path: str | Path,
     formats: Optional[Sequence[str]] = None,
     dpi: Optional[int] = None,
     standards: Optional[JournalStandards] = None,
@@ -287,7 +284,7 @@ def add_reference_line(
         label: Optional label for the line
         **kwargs: Additional line properties
     """
-    line_kwargs = {
+    line_kwargs: Dict[str, Any] = {
         "color": "black",
         "linestyle": "--",
         "linewidth": 1.0,

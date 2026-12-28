@@ -16,7 +16,7 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(script_dir)
 sys.path.insert(0, project_root)
 
-from trd_cea.core.logging_config import (
+from trd_cea.models.logging_config import (
     get_default_logging_config,
     setup_analysis_logging,
 )  # noqa: E402

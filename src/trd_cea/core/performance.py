@@ -300,7 +300,7 @@ global_cache = IntelligentCache()
 
 
 def cached_computation(
-    ttl_seconds: int = 3600, cache_instance: IntelligentCache = None
+    ttl_seconds: int = 3600, cache_instance: IntelligentCache | None = None
 ):
     """
     Decorator to cache expensive computations in health economic models.
@@ -336,7 +336,9 @@ class AnalysisTaskQueue:
     Queue for managing analysis tasks with priority and resource management.
     """
 
-    def __init__(self, max_concurrent: int = 3, memory_manager: MemoryManager = None):
+    def __init__(
+        self, max_concurrent: int = 3, memory_manager: MemoryManager | None = None
+    ):
         self.queue = Queue()
         self.max_concurrent = max_concurrent
         self.active_tasks = []
@@ -369,7 +371,7 @@ class AnalysisTaskQueue:
         self.queue.put((priority, task))
         self.logger.info(f"Added task {task_id} to queue (priority: {priority})")
 
-    def process_queue(self, max_tasks: int = None) -> Dict[str, Any]:
+    def process_queue(self, max_tasks: int | None = None) -> Dict[str, Any]:
         """Process tasks in the queue up to max_tasks."""
         completed = 0
         total_tasks = self.queue.qsize()
@@ -466,9 +468,10 @@ class PerformanceOptimizer:
 
         @wraps(func)
         def wrapper(*args, **kwargs):
-            with self.memory_manager.monitor_memory(f"calculation_{func.__name__}"):
+            name = getattr(func, "__name__", type(func).__qualname__)
+            with self.memory_manager.monitor_memory(f"calculation_{name}"):
                 # Check if result is cached
-                cache_key = self.cache._generate_key(func.__name__, args, kwargs)
+                cache_key = self.cache._generate_key(name, args, kwargs)
                 cached_result = self.cache.get(cache_key)
 
                 if cached_result is not None:

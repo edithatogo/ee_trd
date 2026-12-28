@@ -30,7 +30,7 @@ if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from trd_cea.core.logging_config import (
+from trd_cea.models.logging_config import (
     get_default_logging_config,
     setup_analysis_logging,
 )  # noqa: E402
@@ -43,9 +43,9 @@ logger = setup_analysis_logging(__name__, logging_config)
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from analysis.engines.cma_engine import CostMinimizationEngine  # noqa: E402
-from analysis.plotting.cma_plots import create_cma_report_plots  # noqa: E402
-from trd_cea.core.io import (  # noqa: E402
+from trd_cea.models.cma_engine import CostMinimizationEngine  # noqa: E402
+from trd_cea.plotting.cma_plots import create_cma_report_plots  # noqa: E402
+from trd_cea.models.io import (  # noqa: E402
     load_psa,
     save_cma_results,
     StrategyConfig,

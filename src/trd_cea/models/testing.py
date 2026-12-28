@@ -5,6 +5,7 @@ Comprehensive testing framework for health economic evaluation models including
 unit tests, integration tests, performance benchmarks, and quality assurance tools.
 """
 
+import subprocess
 import unittest
 import pytest
 import numpy as np
@@ -604,7 +605,7 @@ class AutomatedTestRunner:
         }
 
     def generate_test_report(
-        self, test_results: Dict[str, Any], perf_results: Dict[str, Any] = None
+        self, test_results: Dict[str, Any], perf_results: Dict[str, Any] | None = None
     ) -> str:
         """Generate a comprehensive test report."""
         report_parts = [

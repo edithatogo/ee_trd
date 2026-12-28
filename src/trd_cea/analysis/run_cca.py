@@ -22,7 +22,7 @@ if script_dir.name in ("main.py", "run.py"):
     script_dir = script_dir.parent
 sys.path.insert(0, str(script_dir.parent))
 
-from analysis.core.logging_config import (
+from trd_cea.models.logging_config import (
     get_default_logging_config,
     setup_analysis_logging,
 )  # noqa: E402
@@ -35,9 +35,9 @@ logger = setup_analysis_logging(__name__, logging_config)
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from analysis.engines.cca_engine import CostConsequenceEngine  # noqa: E402
-from analysis.plotting.cca_plots import create_cca_report_plots  # noqa: E402
-from analysis.core.io import load_psa  # noqa: E402
+from trd_cea.models.cca_engine import CostConsequenceEngine  # noqa: E402
+from trd_cea.plotting.cca_plots import create_cca_report_plots  # noqa: E402
+from trd_cea.models.io import load_psa  # noqa: E402
 
 
 def parse_arguments() -> argparse.Namespace:

@@ -30,11 +30,11 @@ import pandas as pd
 import json
 from typing import Optional
 
-from analysis.engines.policy_realism_engine import (
+from trd_cea.models.policy_realism_engine import (
     run_policy_analysis,
     PolicyRealismEngine,
 )
-from analysis.plotting.policy_plots import create_policy_report_plots
+from trd_cea.plotting.policy_plots import create_policy_report_plots
 
 
 def parse_arguments():

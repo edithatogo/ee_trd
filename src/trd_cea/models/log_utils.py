@@ -68,8 +68,9 @@ class ProgressTracker:
                 log_message += f" - {message}"
 
             # Use custom progress logging if available, otherwise use info
-            if hasattr(self.logger, "log_progress"):
-                self.logger.log_progress(progress, log_message)  # type: ignore
+            log_progress = getattr(self.logger, "log_progress", None)
+            if callable(log_progress):
+                log_progress(progress, log_message)
             else:
                 self.logger.info(f"{log_message} [{progress_percent:.1f}% complete]")
 
@@ -108,8 +109,9 @@ class AnalysisContext:
         self.start_time = time.time()
 
         # Log analysis start
-        if hasattr(self.logger, "log_analysis_start"):
-            self.logger.log_analysis_start(self.analysis_type, extra=self.context_data)
+        log_analysis_start = getattr(self.logger, "log_analysis_start", None)
+        if callable(log_analysis_start):
+            log_analysis_start(self.analysis_type, extra=self.context_data)
         else:
             self.logger.info(
                 f"Starting {self.analysis_type}",
@@ -127,10 +129,9 @@ class AnalysisContext:
             error_msg = (
                 f"Error in {self.analysis_type} after {elapsed:.1f}s: {str(exc_val)}"
             )
-            if hasattr(self.logger, "log_analysis_error"):
-                self.logger.log_analysis_error(
-                    self.analysis_type, exc_val, extra=self.context_data
-                )
+            log_analysis_error = getattr(self.logger, "log_analysis_error", None)
+            if callable(log_analysis_error):
+                log_analysis_error(self.analysis_type, exc_val, extra=self.context_data)
             else:
                 self.logger.error(
                     error_msg,
@@ -140,10 +141,9 @@ class AnalysisContext:
         else:
             # Log successful completion
             complete_msg = f"Completed {self.analysis_type} in {elapsed:.1f}s"
-            if hasattr(self.logger, "log_analysis_complete"):
-                self.logger.log_analysis_complete(
-                    self.analysis_type, extra=self.context_data
-                )
+            log_analysis_complete = getattr(self.logger, "log_analysis_complete", None)
+            if callable(log_analysis_complete):
+                log_analysis_complete(self.analysis_type, extra=self.context_data)
             else:
                 self.logger.info(
                     complete_msg, extra={"analysis_type": self.analysis_type}
@@ -186,8 +186,9 @@ def log_analysis_results(
     # Log summary statistics
     if "summary" in results:
         summary = results["summary"]
-        if hasattr(logger, "log_progress"):
-            logger.log_progress(
+        log_progress = getattr(logger, "log_progress", None)
+        if callable(log_progress):
+            log_progress(
                 1.0, f"{analysis_type} results summary", extra={"data": summary}
             )
         else:
@@ -203,8 +204,9 @@ def log_analysis_results(
             key_metrics[key] = results[key]
 
     if key_metrics:
-        if hasattr(logger, "log_progress"):
-            logger.log_progress(
+        log_progress = getattr(logger, "log_progress", None)
+        if callable(log_progress):
+            log_progress(
                 1.0, f"{analysis_type} key metrics", extra={"data": key_metrics}
             )
         else:
@@ -264,10 +266,9 @@ def log_data_summary(
                 }
             )
 
-        if hasattr(logger, "log_progress"):
-            logger.log_progress(
-                0.0, f"Loaded {name}: {summary}", extra={"data": summary}
-            )
+        log_progress = getattr(logger, "log_progress", None)
+        if callable(log_progress):
+            log_progress(0.0, f"Loaded {name}: {summary}", extra={"data": summary})
         else:
             logger.info(
                 f"Loaded {name}: {summary}",
@@ -303,8 +304,9 @@ def log_error_with_context(
         "context": context,
     }
 
-    if hasattr(logger, "log_analysis_error"):
-        logger.log_analysis_error(analysis_type, error, extra=context)
+    log_analysis_error = getattr(logger, "log_analysis_error", None)
+    if callable(log_analysis_error):
+        log_analysis_error(analysis_type, error, extra=context)
     else:
         logger.error(
             f"Error in {analysis_type}: {str(error)} - Context: {context}",
@@ -330,8 +332,9 @@ def analysis_step_context(
     """
     step_context = {"step": step_name}
 
-    if hasattr(logger, "log_analysis_start"):
-        logger.log_analysis_start(f"{analysis_type}:{step_name}", extra=step_context)
+    log_analysis_start = getattr(logger, "log_analysis_start", None)
+    if callable(log_analysis_start):
+        log_analysis_start(f"{analysis_type}:{step_name}", extra=step_context)
     else:
         logger.info(
             f"Starting step: {step_name}",
@@ -340,20 +343,18 @@ def analysis_step_context(
 
     try:
         yield
-        if hasattr(logger, "log_analysis_complete"):
-            logger.log_analysis_complete(
-                f"{analysis_type}:{step_name}", extra=step_context
-            )
+        log_analysis_complete = getattr(logger, "log_analysis_complete", None)
+        if callable(log_analysis_complete):
+            log_analysis_complete(f"{analysis_type}:{step_name}", extra=step_context)
         else:
             logger.info(
                 f"Completed step: {step_name}",
                 extra={"analysis_type": analysis_type, "step": step_name},
             )
     except Exception as e:
-        if hasattr(logger, "log_analysis_error"):
-            logger.log_analysis_error(
-                f"{analysis_type}:{step_name}", e, extra=step_context
-            )
+        log_analysis_error = getattr(logger, "log_analysis_error", None)
+        if callable(log_analysis_error):
+            log_analysis_error(f"{analysis_type}:{step_name}", e, extra=step_context)
         else:
             logger.error(
                 f"Error in step {step_name}: {str(e)}",

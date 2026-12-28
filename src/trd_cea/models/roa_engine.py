@@ -24,7 +24,7 @@ from typing import List, Optional, Dict, Tuple
 from pathlib import Path
 from scipy import stats
 
-from trd_cea.core.io import load_psa
+from trd_cea.models.io import load_psa
 
 
 @dataclass
@@ -413,7 +413,7 @@ class RealOptionsEngine:
 
         return pd.DataFrame(summary_data)
 
-    def save_results(self, results: ROAResults, output_path: str) -> None:
+    def save_results(self, results: ROAResults, output_path: str | Path) -> None:
         """Save ROA results to file."""
         import json
 

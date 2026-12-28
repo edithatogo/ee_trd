@@ -4,10 +4,22 @@ Net Monetary Benefit (NMB) calculation module for health economic evaluation.
 
 import pandas as pd
 import numpy as np
-from typing import Union, Dict, List
+from typing import Union, Dict, List, overload
 
 
-def compute_nmb(cost: float, effect: float, wtp_threshold: float) -> float:
+@overload
+def compute_nmb(cost: float, effect: float, wtp_threshold: float) -> float: ...
+
+
+@overload
+def compute_nmb(
+    cost: np.ndarray, effect: np.ndarray, wtp_threshold: float
+) -> np.ndarray: ...
+
+
+def compute_nmb(
+    cost: float | np.ndarray, effect: float | np.ndarray, wtp_threshold: float
+) -> float | np.ndarray:
     """
     Compute net monetary benefit for a single strategy.
 
@@ -66,7 +78,7 @@ def calculate_expected_value_of_perfect_information(
     return max(0.0, evpi)  # EVPI is non-negative
 
 
-def argmax_with_tiebreak(array: np.ndarray, random_state: int = None) -> int:
+def argmax_with_tiebreak(array: np.ndarray, random_state: int | None = None) -> int:
     """
     Find the index of the maximum value in an array, with random tie-breaking.
 
@@ -114,7 +126,7 @@ def compute_nmb_array(
 
 def calculate_ce_plane_coordinates(
     costs: List[float], effects: List[float], reference_idx: int = 0
-) -> (List[float], List[float]):
+) -> tuple[List[float], List[float]]:
     """
     Calculate coordinates for cost-effectiveness plane.
 
@@ -252,7 +264,7 @@ def create_ce_plane_data(
     strategies: List[str],
     costs: List[float],
     effects: List[float],
-    reference_strategy: str = None,
+    reference_strategy: str | None = None,
 ) -> pd.DataFrame:
     """
     Create cost-effectiveness plane data with proper reference comparison.
@@ -302,7 +314,7 @@ def create_ce_plane_data(
 def calculate_cost_effectiveness_acceptability_curve(
     psa_results: pd.DataFrame,
     strategies: List[str],
-    wtp_thresholds: Union[np.ndarray, List[float]] = None,
+    wtp_thresholds: Union[np.ndarray, List[float]] | None = None,
 ) -> pd.DataFrame:
     """
     Calculate Cost-Effectiveness Acceptability Curve (CEAC).

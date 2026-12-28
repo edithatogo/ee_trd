@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from analysis.plotting.publication import (
+from trd_cea.plotting.publication import (
     figure_context,
     save_multiformat,
     format_axis_currency,
@@ -77,7 +77,7 @@ def plot_evpi_curve(
         )
 
         # Format x-axis WTP with currency and thousands separator
-        from analysis.plotting.publication import format_axis_wtp, format_axis_currency
+        from trd_cea.plotting.publication import format_axis_wtp, format_axis_currency
 
         format_axis_wtp(ax, currency=currency, thousands=True)
 
@@ -141,7 +141,7 @@ def plot_evppi_bars(
         ax.set_yticklabels(evppi_data["parameter"].values, fontsize=8)
 
         # Format x-axis
-        from analysis.plotting.publication import format_axis_wtp
+        from trd_cea.plotting.publication import format_axis_wtp
 
         format_axis_wtp(ax, currency=currency, thousands=True)
 

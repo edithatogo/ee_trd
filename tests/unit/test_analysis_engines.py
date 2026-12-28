@@ -27,7 +27,10 @@ class TestCEAFunctions(unittest.TestCase):
     def test_calculate_icer(self):
         """Test ICER calculation."""
         icer = calculate_icer(
-            cost_new=1500, cost_ref=1000, effect_new=0.8, effect_ref=0.6
+            cost_new=1500,
+            cost_ref=1000,
+            effect_new=0.8,
+            effect_ref=0.6,
         )
         expected_icer = (1500 - 1000) / (0.8 - 0.6)  # 500 / 0.2 = 2500
         self.assertAlmostEqual(icer, expected_icer)
@@ -77,7 +80,8 @@ class TestDCEAEngine(unittest.TestCase):
     def test_equity_weights_calculation(self):
         """Test equity weight calculation methods."""
         # Example test for equity-weighted QALY calculation
-        weights = np.array([1.0, 1.2, 0.8])  # General, disadvantaged, privileged groups
+        # General, disadvantaged, privileged groups
+        weights = np.array([1.0, 1.2, 0.8])
         qalys = np.array([0.5, 0.4, 0.7])
 
         # Weighted calculation
@@ -123,7 +127,10 @@ class TestCoreUtilities(unittest.TestCase):
     def test_calculate_icer_positive_increment(self):
         """Test ICER calculation with positive increments."""
         icer = calculate_icer(
-            cost_new=2000, cost_ref=1000, effect_new=0.7, effect_ref=0.5
+            cost_new=2000,
+            cost_ref=1000,
+            effect_new=0.7,
+            effect_ref=0.5,
         )
         expected = (2000 - 1000) / (0.7 - 0.5)  # 1000 / 0.2 = 5000
         self.assertAlmostEqual(icer, expected)
@@ -131,7 +138,10 @@ class TestCoreUtilities(unittest.TestCase):
     def test_calculate_icer_negative_increment(self):
         """Test ICER calculation with negative cost increment (cost saving)."""
         icer = calculate_icer(
-            cost_new=800, cost_ref=1000, effect_new=0.6, effect_ref=0.5  # cheaper
+            cost_new=800,
+            cost_ref=1000,
+            effect_new=0.6,
+            effect_ref=0.5,  # cheaper
         )
         expected = (800 - 1000) / (0.6 - 0.5)  # -200 / 0.1 = -2000
         self.assertAlmostEqual(icer, expected)
@@ -144,7 +154,8 @@ class TestCoreUtilities(unittest.TestCase):
             effect_new=0.7,  # better
             effect_ref=0.5,
         )
-        # Dominant strategies have negative ICER (saving cost while gaining effect)
+        # Dominant strategies have negative ICER (saving cost while gaining
+        # effect)
         self.assertLess(icer, 0)
 
     def test_calculate_nmb_beneficial_intervention(self):
@@ -170,7 +181,8 @@ class TestConfiguration(unittest.TestCase):
     """Unit tests for configuration management."""
 
     def test_parameter_validation(self):
-        """Exercise the existing configuration validator with complete inputs."""
+        """Exercise the existing configuration validator with complete \
+inputs."""
         config = {
             "analysis": {
                 "time_horizon": 10,
@@ -207,11 +219,16 @@ class TestDataIO(unittest.TestCase):
                 "strategy": ["A", "B", "C"],
                 "cost": [1000, 1500, 1200],
                 "effect": [0.5, 0.7, 0.6],
-            }
+            },
         )
 
         csv_path = self.temp_dir / "test_data.csv"
-        save_results(test_data.to_dict(orient="list"), csv_path)
+        results = test_data.to_dict(orient="list")
+        named_results = {}
+        for key, value in results.items():
+            assert isinstance(key, str)
+            named_results[key] = value
+        save_results(named_results, csv_path)
         loaded_data = load_data(csv_path)
         pd.testing.assert_frame_equal(test_data, loaded_data)
 
