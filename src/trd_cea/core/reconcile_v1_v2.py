@@ -106,18 +106,20 @@ def compare_figures(
     comparisons = {}
 
     for fig_name in all_fig_names:
-        comp = {
+        comp: dict[str, int | str] = {
             "v1_exists": fig_name in v1_figures,
             "v2_exists": fig_name in v2_figures,
         }
 
-        if comp["v1_exists"]:
-            comp["v1_size"] = v1_figures[fig_name].stat().st_size
-        if comp["v2_exists"]:
-            comp["v2_size"] = v2_figures[fig_name].stat().st_size
+        size1 = v1_figures[fig_name].stat().st_size if fig_name in v1_figures else None
+        if size1 is not None:
+            comp["v1_size"] = size1
+        size2 = v2_figures[fig_name].stat().st_size if fig_name in v2_figures else None
+        if size2 is not None:
+            comp["v2_size"] = size2
 
-        if comp["v1_exists"] and comp["v2_exists"]:
-            comp["size_diff"] = abs(comp["v1_size"] - comp["v2_size"])
+        if size1 is not None and size2 is not None:
+            comp["size_diff"] = abs(size1 - size2)
         elif comp["v1_exists"] and not comp["v2_exists"]:
             comp["warning"] = "v1 figure missing in v2"
 
@@ -134,7 +136,7 @@ def write_csv_diff(outdir: Path, filename: str, diff_data: dict) -> None:
 
 def write_summary(
     outdir: Path, csv_comparisons: dict, figure_comparisons: dict, tol: float
-) -> None:
+) -> bool:
     """Write consolidated summary.md."""
     outdir.mkdir(parents=True, exist_ok=True)
     summary_path = outdir / "summary.md"

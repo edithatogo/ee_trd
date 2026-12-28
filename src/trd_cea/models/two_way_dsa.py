@@ -85,7 +85,7 @@ def main(country="AU"):
 
     plt.figure(figsize=(10, 8))
     contour = plt.contourf(
-        X, Y, Z, levels=np.linspace(Z.min(), Z.max(), 20), cmap="RdYlGn"
+        X, Y, Z, levels=np.linspace(np.min(Z), np.max(Z), 20), cmap="RdYlGn"
     )
     plt.colorbar(contour, label="Incremental NMB")
     plt.contour(X, Y, Z, levels=[0], colors="black", linewidths=2, linestyles="--")

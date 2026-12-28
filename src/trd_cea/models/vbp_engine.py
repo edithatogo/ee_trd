@@ -101,7 +101,7 @@ def calculate_vbp_curve(
     therapy_data = therapy_data.loc[common_draws]
     base_data = base_data.loc[common_draws]
 
-    vbp_rows: List[Dict[str, float]] = []
+    vbp_rows: List[Dict[str, float | str]] = []
 
     for lam in lambda_grid:
         threshold_price = calculate_threshold_price(psa, therapy, lam, base_strategy)
@@ -139,7 +139,7 @@ def calculate_vbp_curves(
         DataFrame with VBP recommendations for all therapies
     """
     base_strategy = base_strategy or psa.config.base
-    all_vbp_rows: List[Dict[str, float]] = []
+    all_vbp_rows: List[Dict[str, float | str]] = []
 
     for therapy in psa.strategies:
         if therapy == base_strategy:

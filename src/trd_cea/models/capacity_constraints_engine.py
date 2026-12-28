@@ -8,7 +8,7 @@ capacity analysis for treatment adoption and scaling.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, TypedDict
 import numpy as np
 import pandas as pd
 import math
@@ -297,6 +297,16 @@ def analyze_capacity_constraints(
     )
 
 
+class CostParameters(TypedDict):
+    startup_equipment: dict[str, float]
+    training_per_staff: dict[str, float]
+    ongoing_supplies: dict[str, float]
+    monitoring_per_patient: dict[str, float]
+    adoption_outreach: float
+    staff_time_training: float
+    staff_hourly_rate: float
+
+
 def analyze_implementation_costs(
     treatment_volumes: pd.DataFrame,
     cost_parameters: Dict[str, Any],
@@ -316,7 +326,7 @@ def analyze_implementation_costs(
     strategies = treatment_volumes["strategy"].unique()
 
     # Default cost parameters if not provided
-    default_costs = {
+    default_costs: CostParameters = {
         "startup_equipment": {
             "ECT": 50000,
             "KA-ECT": 75000,
@@ -371,7 +381,7 @@ def analyze_implementation_costs(
     }
 
     # Merge with provided parameters
-    costs = {**default_costs, **cost_parameters}
+    costs: CostParameters = {**default_costs, **cost_parameters}
 
     startup_costs = []
     operational_costs = []

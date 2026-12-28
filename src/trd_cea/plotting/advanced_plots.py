@@ -611,7 +611,9 @@ def plot_pathway_network(
 
         # Create color map based on ICER values
         icer_values = [
-            s["icer_value"] for s in pathway_stats if s["icer_value"] != float("inf")
+            value
+            for s in pathway_stats
+            if (value := s["icer_value"]) is not None and value != float("inf")
         ]
         if icer_values:
             norm_icer = Normalize(vmin=min(icer_values), vmax=max(icer_values))
@@ -630,7 +632,11 @@ def plot_pathway_network(
                 linewidth = 1
                 linestyle = "--"
             else:
-                if icer_values and stats["icer_value"] != float("inf"):
+                if (
+                    icer_values
+                    and stats["icer_value"] is not None
+                    and stats["icer_value"] != float("inf")
+                ):
                     color = colors[
                         len(
                             [
@@ -744,7 +750,11 @@ def plot_pathway_network(
                     else ""
                 )
                 label = f"{name}\nCost=${cost:,.0f}, Effect={effect:.2f}{icer_text}"
-                if icer_values and stats["icer_value"] != float("inf"):
+                if (
+                    icer_values
+                    and stats["icer_value"] is not None
+                    and stats["icer_value"] != float("inf")
+                ):
                     color = colors[
                         len(
                             [
@@ -1039,7 +1049,7 @@ def plot_multi_dimensional_projection(
         ax.set_xticklabels(dimensions, rotation=45, ha="right")
 
         # Add color legend if applicable
-        if color_by and color_by in data.columns:
+        if color_map is not None:
             handles, _labels = [], []
             for value, color in color_map.items():
                 from matplotlib.lines import Line2D

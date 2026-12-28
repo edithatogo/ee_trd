@@ -12,13 +12,15 @@ import yaml
 
 
 def run_analysis_pipeline(
-    config_path: str, analysis_type: str = "cea", output_dir: Optional[str] = None
+    config_path: str | Path | Dict[str, Any],
+    analysis_type: str = "cea",
+    output_dir: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Run a complete analysis pipeline based on configuration.
 
     Args:
-        config_path: Path to configuration file
+        config_path: Configuration mapping or path to a YAML configuration file
         analysis_type: Type of analysis to run ('cea', 'dcea', 'voi', 'bia')
         output_dir: Optional output directory
 
@@ -26,8 +28,11 @@ def run_analysis_pipeline(
         Dictionary containing analysis results
     """
     # Load configuration
-    with open(config_path, "r") as f:
-        config = yaml.safe_load(f)
+    if isinstance(config_path, dict):
+        config = config_path
+    else:
+        with open(config_path, "r") as f:
+            config = yaml.safe_load(f)
 
     # Validate configuration
     _validate_config(config, analysis_type)
@@ -265,7 +270,7 @@ def _modify_config_parameter(config: Dict, param_path: str, new_value: Any) -> D
 
 def run_headroom_analysis(
     config: Dict[str, Any], strategy_to_analyze: str
-) -> Dict[str, float]:
+) -> Dict[str, float | str]:
     """
     Run headroom analysis to determine maximum acceptable price.
 

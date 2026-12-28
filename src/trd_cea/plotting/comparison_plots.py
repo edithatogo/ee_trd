@@ -501,8 +501,11 @@ def generate_all_v3_comparisons(
     create_ce_plane_comparison(psa_df, f"{output_dir}ce_plane_comparison_v3.png")
     print("✅ CE plane comparison plot created")
 
-    create_equity_comparison_dashboard(dcea_df, f"{output_dir}equity_dashboard_v3.png")
-    print("✅ Equity dashboard created")
+    if dcea_df is not None:
+        create_equity_comparison_dashboard(
+            dcea_df, f"{output_dir}equity_dashboard_v3.png"
+        )
+        print("✅ Equity dashboard created")
 
     create_comprehensive_v3_dashboard(
         ceaf_df, psa_df, dcea_df, f"{output_dir}comprehensive_dashboard_v3.png"

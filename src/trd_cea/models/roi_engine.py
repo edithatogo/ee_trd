@@ -28,7 +28,7 @@ class ROIMetrics:
     break_even_probability: float
     expected_value_of_roi: float
 
-    def to_dict(self) -> Dict[str, Union[str, float]]:
+    def to_dict(self) -> Dict[str, Union[str, float, None]]:
         """Convert to dictionary for JSON serialization."""
         return {
             "strategy": self.strategy,

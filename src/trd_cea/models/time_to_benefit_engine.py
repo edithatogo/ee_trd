@@ -582,3 +582,5 @@ def perform_time_to_benefit_sensitivity_analysis(
                 # "robustness_score": calculate_robustness_score(scenario_df)  # TODO: implement
             }
         )
+
+    return pd.DataFrame(sensitivity_results)
