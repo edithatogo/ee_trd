@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from trd_cea.models.io import PSAData, StrategyConfig  # noqa: E402
 from trd_cea.models.log_utils import setup_script_logging, AnalysisContext  # noqa: E402
-from trd_cea.models import cea_engine, dcea_engine, voi_engine  # noqa: E402
+from trd_cea.models import v4_cea, dcea_engine, voi_engine  # noqa: E402
 from trd_cea.plotting import cea_plots, dcea_plots, voi_plots  # noqa: E402
 
 
@@ -63,7 +63,7 @@ def run_cea_analysis(
 
         # Run deterministic CEA
         logger.info("1. Running deterministic CEA...")
-        det_results = cea_engine.run_deterministic_cea(psa, lambda_threshold=50000)
+        det_results = v4_cea.run_deterministic_cea(psa, lambda_threshold=50000)
 
         # Save results
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -76,14 +76,14 @@ def run_cea_analysis(
 
         # Calculate CEAC
         logger.info("2. Calculating Cost-Effectiveness Acceptability Curve...")
-        lambda_grid = cea_engine.build_lambda_grid(0, 150000, 5000)
-        ceac_results = cea_engine.compute_ceac(psa, lambda_grid)
+        lambda_grid = v4_cea.build_lambda_grid(0, 150000, 5000)
+        ceac_results = v4_cea.compute_ceac(psa, lambda_grid)
         ceac_results.ceac.to_csv(output_dir / "ceac.csv", index=False)
         logger.info("  ✓ Saved CEAC results")
 
         # Calculate CEAF
         logger.info("3. Calculating Cost-Effectiveness Acceptability Frontier...")
-        ceaf_results = cea_engine.compute_ceaf(psa, lambda_grid)
+        ceaf_results = v4_cea.compute_ceaf(psa, lambda_grid)
         ceaf_results.ceaf.to_csv(output_dir / "ceaf.csv", index=False)
         logger.info("  ✓ Saved CEAF results")
 
