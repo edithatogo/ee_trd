@@ -38,30 +38,11 @@ def run_analysis_pipeline(
     _validate_config(config, analysis_type)
 
     # Execute appropriate analysis based on type
-    if analysis_type == "cea":
-        from trd_cea.models.cea_engine import run_cea
-
-        results = run_cea(config)
-    elif analysis_type == "dcea":
-        from trd_cea.models.dcea import run_dcea
-
-        results = run_dcea(config)
-    elif analysis_type == "voi":
-        from trd_cea.models.value_of_info import run_voi
-
-        results = run_voi(config)
-    elif analysis_type == "bia":
-        from trd_cea.models.bia_engine import run_bia
-
-        results = run_bia(config)
-    else:
-        raise ValueError(f"Unknown analysis type: {analysis_type}")
-
-    # Save results if output directory specified
-    if output_dir:
-        _save_results(results, output_dir, analysis_type)
-
-    return results
+    if analysis_type in {"cea", "dcea", "voi", "bia"}:
+        raise NotImplementedError(
+            f"Config-driven '{analysis_type}' pipeline execution is not wired to the current engine API."
+        )
+    raise ValueError(f"Unknown analysis type: {analysis_type}")
 
 
 def _validate_config(config: Dict[str, Any], analysis_type: str) -> bool:
