@@ -40,6 +40,11 @@ def test_validate_mapping_and_file(tmp_path: Path) -> None:
         run_analysis_pipeline(path)
     with pytest.raises(ValueError, match="strategies"):
         run_analysis_pipeline({})
+    cfg = {"strategies": {"A": {}}, "time_horizon": 5, "wtp_threshold": 50000}
+    with pytest.raises(NotImplementedError, match="cea"):
+        run_analysis_pipeline(cfg, analysis_type="cea")
+    with pytest.raises(ValueError, match="Unknown analysis type"):
+        run_analysis_pipeline(cfg, analysis_type="unknown")
 
 
 def test_return_sensitivity_rows() -> None:
