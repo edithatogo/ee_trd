@@ -28,7 +28,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install --no-cache-dir --only-binary=matplotlib -c .github/ci-constraints.txt -r requirements.txt -e . tox tox-gh-actions
+        python -m pip install --only-binary=matplotlib -e '.[test]'
 
     - name: Run unit tests
       run: |
@@ -51,7 +51,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install --no-cache-dir --only-binary=matplotlib -c .github/ci-constraints.txt -r requirements.txt -e . flake8 black ty
+        python -m pip install -e '.[test]' -r .github/ci-constraints.txt
 
     - name: Lint with flake8
       run: |
@@ -78,7 +78,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install --no-cache-dir --only-binary=matplotlib -c .github/ci-constraints.txt -r requirements.txt -e . ty
+        python -m pip install -e '.[test]' -r .github/ci-constraints.txt
 
     - name: Run ty
       run: |

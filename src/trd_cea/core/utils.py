@@ -5,6 +5,24 @@ These functions provide basic calculations for cost-effectiveness analysis.
 """
 
 
+def parse_icers(value: str) -> list[float]:
+    """Read a list of numeric ratios from a step-care CSV, including infinity."""
+    value = value.strip()
+    if not (value.startswith("[") and value.endswith("]")):
+        raise ValueError("Expected a bracketed ICER list")
+    contents = value[1:-1].strip()
+    if not contents:
+        return []
+    ratios = []
+    for item in contents.split(","):
+        number = item.strip()
+        # NumPy 2 displays scalars as np.float64(...) in saved lists.
+        if number.startswith("np.float64(") and number.endswith(")"):
+            number = number[len("np.float64(") : -1]
+        ratios.append(float(number))
+    return ratios
+
+
 def calculate_icer(cost_new, cost_ref, effect_new, effect_ref):
     """
     Calculate Incremental Cost-Effectiveness Ratio.
