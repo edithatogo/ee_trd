@@ -132,7 +132,7 @@ class DocumentationGenerator:
 
         try:
             sig = inspect.signature(func)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             sig = "Unable to extract signature"
 
         # Get source code snippet

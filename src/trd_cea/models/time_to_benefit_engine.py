@@ -232,7 +232,7 @@ def calculate_time_to_meaningful_change(
                 "median_time_to_change": np.median(time_to_improvement),
                 "mean_time_to_change": np.mean(time_to_improvement),
                 "time_to_change_std": np.std(time_to_improvement),
-                f"time_to_change_p{int(confidence_level*100)}": np.percentile(
+                f"time_to_change_p{int(confidence_level * 100)}": np.percentile(
                     time_to_improvement, confidence_level * 100
                 ),
                 "probability_improvement": np.mean(

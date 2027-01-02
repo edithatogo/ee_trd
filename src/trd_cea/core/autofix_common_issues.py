@@ -81,7 +81,7 @@ def extract_lambda_from_logs(results_dir: Path) -> str | None:
                 lambda_match = re.search(r"--lambda\s+(\d+)", content)
                 if lambda_match:
                     return lambda_match.group(1)
-            except (UnicodeDecodeError, OSError):
+            except UnicodeDecodeError, OSError:
                 continue
 
     return None
@@ -181,7 +181,7 @@ def find_common_grid(results_dir: Path) -> Tuple[List[float], List[float]] | Non
                 if col in df.columns:
                     price_values.update(df[col].dropna().unique())
 
-        except (pd.errors.EmptyDataError, pd.errors.ParserError, OSError):
+        except pd.errors.EmptyDataError, pd.errors.ParserError, OSError:
             continue
 
     if lambda_values and price_values:
@@ -260,7 +260,7 @@ def check_oral_ketamine_consistency(results_dir: Path) -> List[str]:
 
                 perspectives_data[perspective] = strategies
 
-        except (pd.errors.EmptyDataError, pd.errors.ParserError, OSError):
+        except pd.errors.EmptyDataError, pd.errors.ParserError, OSError:
             continue
 
     # Check for Oral ketamine presence

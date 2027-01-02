@@ -81,7 +81,6 @@ def plot_ce_plane_with_groups(
         ylabel=f"Incremental Cost ({currency})",
         standards=standards,
     ) as (fig, ax):
-
         # First, draw grouping ellipses (behind the points)
         for group_name, strategies in strategy_groups.items():
             # Get data for strategies in this group

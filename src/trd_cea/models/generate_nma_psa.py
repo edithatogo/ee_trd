@@ -109,9 +109,7 @@ def sample_remission_rates(nma_df, survival_params, n_draws=1000):
     )
     remission_samples["PO-KA"] = np.full(
         n_draws, np.mean(survival_remission)
-    ) + np.random.normal(
-        0, 0.05, n_draws
-    )  # Add some variability
+    ) + np.random.normal(0, 0.05, n_draws)  # Add some variability
 
     # Add pharmacotherapy augmentation strategies - use same base with adherence
     base_pharm = remission_samples["Usual care"].copy()

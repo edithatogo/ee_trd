@@ -355,7 +355,6 @@ class EngineRegistry:
                     and issubclass(obj, BaseAnalysisEngine)
                     and obj != BaseAnalysisEngine
                 ):
-
                     try:
                         self.register_engine(obj)
                         discovered_count += 1

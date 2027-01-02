@@ -55,7 +55,6 @@ def plot_vbp_curve(
         xlabel=f"Price per Treatment ({currency})",
         ylabel="Probability Cost-Effective",
     ) as (fig, ax):
-
         # Plot VBP curve for each strategy
         for strategy in (
             vbp_data["therapy"].unique()
@@ -154,7 +153,6 @@ def plot_threshold_price(
         xlabel="Willingness-to-Pay Threshold (per QALY)",
         ylabel=f"Threshold Price ({currency})",
     ) as (fig, ax):
-
         # Plot threshold price for each strategy
         strategies = threshold_data[strategy_col].unique()
         x = np.arange(len(threshold_data[wtp_col].unique()))
@@ -218,7 +216,6 @@ def plot_price_elasticity(
         xlabel=f"Price per Treatment ({currency})",
         ylabel="Relative Demand",
     ) as (fig, ax):
-
         # Plot elasticity curve for each strategy
         for strategy in elasticity_data[strategy_col].unique():
             strategy_data = elasticity_data[elasticity_data[strategy_col] == strategy]
@@ -273,7 +270,6 @@ def plot_multi_indication_vbp(
         ylabel=f"Threshold Price ({currency})",
         figsize=(12, 6),
     ) as (fig, ax):
-
         # Plot threshold prices by indication
         strategies = indication_data[strategy_col].unique()
         indications = indication_data["indication"].unique()

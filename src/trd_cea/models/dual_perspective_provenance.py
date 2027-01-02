@@ -25,8 +25,8 @@ def generate_provenance_report():
 
     # === IMPLEMENTATION SUMMARY ===
     summary_report = f"""# Dual-Perspective Economic Evaluation Implementation Report
-## Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}
-## Seed: {os.environ.get('SEED', 20250929)}
+## Date: {datetime.now().strftime("%Y-%m-%d %H:%M")}
+## Seed: {os.environ.get("SEED", 20250929)}
 
 ### Executive Summary
 
@@ -105,12 +105,12 @@ This report documents the successful implementation of dual-perspective results 
 ### Results Summary
 
 **Best Strategy by Perspective:**
-- **Health System**: PO-KA (INMB: ${118,446})
-- **Societal**: PO-KA (INMB: ${114,461})
+- **Health System**: PO-KA (INMB: ${118, 446})
+- **Societal**: PO-KA (INMB: ${114, 461})
 
 **Key Findings:**
 - PO-KA (Oral Ketamine) remains optimal under both perspectives
-- Societal perspective reduces INMB by ${3,985} due to additional costs
+- Societal perspective reduces INMB by ${3, 985} due to additional costs
 - All strategies show positive INMB under health system perspective
 - Societal costs add significant burden, particularly for intensive treatments
 
@@ -152,7 +152,7 @@ scripts/                              # Implementation scripts
 ✅ All 15 societal parameters sourced from authoritative sources
 ✅ Price year consistency (AUD 2024) maintained across all parameters  
 ✅ Proper cost categorization with clear health system vs societal distinction
-✅ Reproducible analysis (seed: {os.environ.get('SEED', 20250929)})
+✅ Reproducible analysis (seed: {os.environ.get("SEED", 20250929)})
 ✅ Comprehensive documentation with DOI citations
 ✅ Naming convention compliance: `<perspective>__<method>__<plot>__<therapy>__vs__<comparator>__vNEXT.<ext>`
 
@@ -166,7 +166,7 @@ scripts/                              # Implementation scripts
 
 **Environment:**
 - Python 3.x with pandas, numpy, matplotlib, seaborn, pyyaml
-- Seed: {os.environ.get('SEED', 20250929)} for reproducible random number generation
+- Seed: {os.environ.get("SEED", 20250929)} for reproducible random number generation
 - All parameters documented with sources and conversion methods
 
 **Code Repository:**
@@ -213,8 +213,8 @@ The implementation maintains high methodological standards, uses authoritative A
 
 ---
 
-*Report generated automatically on {datetime.now().strftime('%Y-%m-%d at %H:%M')}*
-*Seed: {os.environ.get('SEED', 20250929)} | Currency: AUD 2024 | Country: Australia*
+*Report generated automatically on {datetime.now().strftime("%Y-%m-%d at %H:%M")}*
+*Seed: {os.environ.get("SEED", 20250929)} | Currency: AUD 2024 | Country: Australia*
 """
 
     # Save summary report

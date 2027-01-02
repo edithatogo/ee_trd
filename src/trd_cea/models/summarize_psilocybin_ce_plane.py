@@ -30,11 +30,11 @@ def summarize(deltas_csv: Path) -> dict:
 
 def write_summary(root: Path, perspective: str, stats: dict) -> None:
     md = [
-        f"### Psilocybin-assisted therapy vs base — {perspective.replace('_',' ').title()}\n"
+        f"### Psilocybin-assisted therapy vs base — {perspective.replace('_', ' ').title()}\n"
     ]
     md.append(f"n draws: {stats['n']}")
     md.append(
-        f"Quadrants: NE {stats['NE']*100:0.1f}%, NW {stats['NW']*100:0.1f}%, SE {stats['SE']*100:0.1f}%, SW {stats['SW']*100:0.1f}%"
+        f"Quadrants: NE {stats['NE'] * 100:0.1f}%, NW {stats['NW'] * 100:0.1f}%, SE {stats['SE'] * 100:0.1f}%, SW {stats['SW'] * 100:0.1f}%"
     )
     md.append(f"Dominant (ΔE>0, ΔC<0): {stats['dominant']}")
     md.append(f"Dominated (ΔE<0, ΔC>0): {stats['dominated']}")

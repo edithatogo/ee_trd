@@ -410,14 +410,14 @@ Examples:
 
         # Print summary
         if not args.quiet:
-            print(f"\n{'='*60}")
+            print(f"\n{'=' * 60}")
             print("HEADROOM ANALYSIS COMPLETE")
-            print(f"{'='*60}")
+            print(f"{'=' * 60}")
             print(f"Strategies analyzed: {len(strategies_to_analyze)}")
             print(f"WTP thresholds: {len(wtp_thresholds)}")
             print(f"Total metrics calculated: {len(results.metrics)}")
             print(f"Results saved to: {args.output}")
-            print(f"{'='*60}")
+            print(f"{'=' * 60}")
 
             # Print top headroom opportunities
             print("\nTOP HEADROOM OPPORTUNITIES:")

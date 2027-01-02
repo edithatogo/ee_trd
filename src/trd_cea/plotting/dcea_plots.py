@@ -98,7 +98,6 @@ def plot_equity_impact_plane(
         ylabel="Incremental Inequality\n(Atkinson Index, ε=1.5)",
         standards=standards,
     ) as (fig, ax):
-
         # Plot each strategy
         for strategy in inc_qalys.columns:
             if strategy == reference_strategy:
@@ -177,7 +176,6 @@ def plot_atkinson_index(
         figsize=(8, 5),
         standards=standards,
     ) as (fig, ax):
-
         # Create bar plot
         strategies = atkinson_data["strategy"].values
         values = atkinson_data["atkinson"].values
@@ -240,7 +238,6 @@ def plot_ede_qalys(
         figsize=(8, 5),
         standards=standards,
     ) as (fig, ax):
-
         strategies = ede_data["strategy"].values
         x = np.arange(len(strategies))
         width = 0.35
@@ -306,7 +303,6 @@ def plot_distributional_ceac(
         ylabel="Probability Cost-Effective",
         standards=standards,
     ) as (fig, ax):
-
         # Plot each strategy
         for strategy in dceac_data.columns:
             if strategy == "wtp":
@@ -370,7 +366,6 @@ def plot_subgroup_comparison(
             figsize=(10, 6),
             standards=standards,
         ) as (fig, ax):
-
             # Create grouped bar plot
             pivot_data.plot(kind="bar", ax=ax, alpha=0.7, width=0.8)
 
@@ -441,7 +436,6 @@ def plot_age_subgroup_analysis(
             figsize=(10, 6),
             standards=standards,
         ) as (fig, ax):
-
             # Create grouped bar plot
             pivot_data.plot(kind="bar", ax=ax, alpha=0.7, width=0.8)
 
@@ -529,7 +523,6 @@ def plot_gender_subgroup_analysis(
             figsize=(8, 5),
             standards=standards,
         ) as (fig, ax):
-
             # Create grouped bar plot
             pivot_data.plot(kind="bar", ax=ax, alpha=0.7, width=0.8)
 
@@ -606,7 +599,6 @@ def plot_severity_subgroup_analysis(
             figsize=(10, 6),
             standards=standards,
         ) as (fig, ax):
-
             # Create grouped bar plot
             pivot_data.plot(kind="bar", ax=ax, alpha=0.7, width=0.8)
 
@@ -690,7 +682,6 @@ def plot_indigenous_subgroup_analysis(
             figsize=(10, 6),
             standards=standards,
         ) as (fig, ax):
-
             # Create grouped bar plot
             pivot_data.plot(kind="bar", ax=ax, alpha=0.7, width=0.8)
 
@@ -811,7 +802,7 @@ def plot_comprehensive_dcea_forest_plot(
             ax1.set_title("Age-Stratified Analysis")
         else:
             logger.info(
-                f'Age panel empty after normalization. Available subgroups: {subgroup_data["subgroup"].unique()}'
+                f"Age panel empty after normalization. Available subgroups: {subgroup_data['subgroup'].unique()}"
             )
             ax1.set_title("Age-Stratified Analysis (No data)")
             ax1.text(
@@ -840,7 +831,7 @@ def plot_comprehensive_dcea_forest_plot(
             ax2.set_title("Gender-Stratified Analysis")
         else:
             logger.info(
-                f'Gender panel empty after normalization. Available subgroups: {subgroup_data["subgroup"].unique()}'
+                f"Gender panel empty after normalization. Available subgroups: {subgroup_data['subgroup'].unique()}"
             )
             ax2.set_title("Gender-Stratified Analysis (No data)")
             ax2.text(
@@ -869,7 +860,7 @@ def plot_comprehensive_dcea_forest_plot(
             ax3.set_title("Severity-Stratified Analysis")
         else:
             logger.info(
-                f'Severity panel empty after normalization. Available subgroups: {subgroup_data["subgroup"].unique()}'
+                f"Severity panel empty after normalization. Available subgroups: {subgroup_data['subgroup'].unique()}"
             )
             ax3.set_title("Severity-Stratified Analysis (No data)")
             ax3.text(
@@ -898,7 +889,7 @@ def plot_comprehensive_dcea_forest_plot(
             ax4.set_title("Indigenous Population Analysis")
         else:
             logger.info(
-                f'Indigenous panel empty after normalization. Available subgroups: {subgroup_data["subgroup"].unique()}'
+                f"Indigenous panel empty after normalization. Available subgroups: {subgroup_data['subgroup'].unique()}"
             )
             ax4.set_title("Indigenous Population Analysis (No data)")
             ax4.text(

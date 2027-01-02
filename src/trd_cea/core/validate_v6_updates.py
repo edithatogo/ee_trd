@@ -108,10 +108,10 @@ def generate_change_log():
     # Create markdown change log
     md_content = f"""# Manuscript Update Log: V5 → V6
 
-**Date**: {change_log['date']}  
-**Source Version**: {change_log['source_version']}  
-**Target Version**: {change_log['version']}  
-**Base Model**: {change_log['base_model']}
+**Date**: {change_log["date"]}  
+**Source Version**: {change_log["source_version"]}  
+**Target Version**: {change_log["version"]}  
+**Base Model**: {change_log["base_model"]}
 
 ---
 
@@ -119,17 +119,17 @@ def generate_change_log():
 
 This update transforms the V5 manuscript to V6 by incorporating V4 model results with surgical, minimal changes to maintain manuscript integrity while reflecting enhanced methodology.
 
-**Files Created**: {change_log['summary']['files_created']}  
-**Files Updated**: {change_log['summary']['files_updated']}  
-**Total Changes**: {change_log['summary']['total_changes']}  
-**Status**: {change_log['summary']['validation_status']}
+**Files Created**: {change_log["summary"]["files_created"]}  
+**Files Updated**: {change_log["summary"]["files_updated"]}  
+**Total Changes**: {change_log["summary"]["total_changes"]}  
+**Status**: {change_log["summary"]["validation_status"]}
 
 ---
 
 ## Protocol Updates (NEW)
 
-**File**: `{change_log['changes']['protocol']['file']}`  
-**Status**: {change_log['changes']['protocol']['status']}
+**File**: `{change_log["changes"]["protocol"]["file"]}`  
+**Status**: {change_log["changes"]["protocol"]["status"]}
 
 ### Changes:
 """
@@ -142,10 +142,10 @@ This update transforms the V5 manuscript to V6 by incorporating V4 model results
 
 ## Manuscript Updates
 
-**File**: `{change_log['changes']['manuscript']['file']}`  
-**Status**: {change_log['changes']['manuscript']['status']}  
-**Source**: `{change_log['changes']['manuscript']['source']}`  
-**Character Change**: {change_log['changes']['manuscript']['character_change']}
+**File**: `{change_log["changes"]["manuscript"]["file"]}`  
+**Status**: {change_log["changes"]["manuscript"]["status"]}  
+**Source**: `{change_log["changes"]["manuscript"]["source"]}`  
+**Character Change**: {change_log["changes"]["manuscript"]["character_change"]}
 
 ### Changes:
 """
@@ -158,9 +158,9 @@ This update transforms the V5 manuscript to V6 by incorporating V4 model results
 
 ## Supplementary Materials (NEW)
 
-**File**: `{change_log['changes']['supplementary']['file']}`  
-**Status**: {change_log['changes']['supplementary']['status']}  
-**Total Items**: {change_log['changes']['supplementary']['total_items']}
+**File**: `{change_log["changes"]["supplementary"]["file"]}`  
+**Status**: {change_log["changes"]["supplementary"]["status"]}  
+**Total Items**: {change_log["changes"]["supplementary"]["total_items"]}
 
 ### Content:
 """
@@ -229,7 +229,7 @@ def create_diff_report():
 
     diff_report = f"""# Manuscript Diff Report: V5 → V6
 
-**Date**: {datetime.now().strftime('%Y-%m-%d')}
+**Date**: {datetime.now().strftime("%Y-%m-%d")}
 
 ## Statistics
 
