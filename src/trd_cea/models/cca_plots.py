@@ -178,12 +178,12 @@ def plot_cca_outcome_comparison(
     """
     # Data validation: Ensure results object has expected attributes
     assert hasattr(results, "strategies"), "CCAResults must have strategies attribute"
-    assert hasattr(
-        results, "outcome_measures"
-    ), "CCAResults must have outcome_measures attribute"
-    assert hasattr(
-        results, "base_case_results"
-    ), "CCAResults must have base_case_results attribute"
+    assert hasattr(results, "outcome_measures"), (
+        "CCAResults must have outcome_measures attribute"
+    )
+    assert hasattr(results, "base_case_results"), (
+        "CCAResults must have base_case_results attribute"
+    )
 
     # Data validation: Check strategy coverage when include_all_strategies is True
     if include_all_strategies:
@@ -329,15 +329,15 @@ def plot_cca_cost_outcome_plane(
         Matplotlib figure
     """
     # Data validation assertions
-    assert hasattr(
-        results, "strategies"
-    ), "CCAResults object missing 'strategies' attribute"
-    assert hasattr(
-        results, "total_costs"
-    ), "CCAResults object missing 'total_costs' attribute"
-    assert hasattr(
-        results, "base_case_results"
-    ), "CCAResults object missing 'base_case_results' attribute"
+    assert hasattr(results, "strategies"), (
+        "CCAResults object missing 'strategies' attribute"
+    )
+    assert hasattr(results, "total_costs"), (
+        "CCAResults object missing 'total_costs' attribute"
+    )
+    assert hasattr(results, "base_case_results"), (
+        "CCAResults object missing 'base_case_results' attribute"
+    )
 
     # Strategy coverage validation
     from trd_cea.models.io import StrategyConfig
@@ -446,9 +446,9 @@ def plot_cca_scenario_analysis(
         Matplotlib figure
     """
     # Data validation: Ensure results object has expected structure
-    assert hasattr(
-        results, "scenario_analysis"
-    ), "CCAResults must have scenario_analysis attribute"
+    assert hasattr(results, "scenario_analysis"), (
+        "CCAResults must have scenario_analysis attribute"
+    )
 
     # Data validation: Check strategy coverage when include_all_strategies is True
     if include_all_strategies:

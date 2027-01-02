@@ -77,7 +77,6 @@ def plot_ce_plane(
         ylabel=f"Incremental Cost ({currency})",
         standards=standards,
     ) as (fig, ax):
-
         # Plot each strategy
         for strategy in inc_costs.columns:
             if strategy == reference_strategy:
@@ -159,7 +158,6 @@ def plot_ceac(
         ylabel="Probability of Being Cost-Effective",
         standards=standards,
     ) as (fig, ax):
-
         # Plot each strategy
         for strategy in ceac_data.columns:
             ax.plot(
@@ -250,7 +248,6 @@ def plot_ceaf(
         figsize=(10, 6),  # Increased size for more strategies
         standards=standards,
     ) as (fig, ax):
-
         # First, plot transparent lines for ALL strategies from CEAC data (background)
         if ceac_data is not None and "strategy" in ceac_data.columns:
             for strategy in complete_strategies:
@@ -376,7 +373,6 @@ def plot_inmb_distribution(
         ylabel="Density",
         standards=standards,
     ) as (fig, ax):
-
         # Plot distribution for each strategy
         for strategy in inmb_data.columns:
             ax.hist(
@@ -436,7 +432,6 @@ def plot_tornado(
         figsize=(8, max(6, len(tornado_data) * 0.3)),
         standards=standards,
     ) as (fig, ax):
-
         # Create horizontal bars
         y_pos = np.arange(len(tornado_data))
 

@@ -65,9 +65,9 @@ class ROAPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            results, "option_values"
-        ), "ROAResults object missing 'option_values' attribute"
+        assert hasattr(results, "option_values"), (
+            "ROAResults object missing 'option_values' attribute"
+        )
 
         # Strategy coverage validation
         from trd_cea.models.io import load_strategies_config
@@ -164,9 +164,9 @@ class ROAPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            results, "value_of_flexibility"
-        ), "ROAResults object missing 'value_of_flexibility' attribute"
+        assert hasattr(results, "value_of_flexibility"), (
+            "ROAResults object missing 'value_of_flexibility' attribute"
+        )
 
         # Strategy coverage validation
         from trd_cea.models.io import load_strategies_config
@@ -252,15 +252,15 @@ class ROAPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            results, "strategies"
-        ), "ROAResults object missing 'strategies' attribute"
-        assert hasattr(
-            results, "risk_adjusted_npv"
-        ), "ROAResults object missing 'risk_adjusted_npv' attribute"
-        assert hasattr(
-            results, "total_value_with_options"
-        ), "ROAResults object missing 'total_value_with_options' attribute"
+        assert hasattr(results, "strategies"), (
+            "ROAResults object missing 'strategies' attribute"
+        )
+        assert hasattr(results, "risk_adjusted_npv"), (
+            "ROAResults object missing 'risk_adjusted_npv' attribute"
+        )
+        assert hasattr(results, "total_value_with_options"), (
+            "ROAResults object missing 'total_value_with_options' attribute"
+        )
 
         # Strategy coverage validation
         from trd_cea.models.io import load_strategies_config
@@ -381,9 +381,9 @@ class ROAPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            results, "options"
-        ), "ROAResults object missing 'options' attribute"
+        assert hasattr(results, "options"), (
+            "ROAResults object missing 'options' attribute"
+        )
 
         # Strategy coverage validation
         from trd_cea.models.io import load_strategies_config
@@ -463,24 +463,24 @@ class ROAPlotter:
             plotly Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            results, "option_values"
-        ), "ROAResults object missing 'option_values' attribute"
-        assert hasattr(
-            results, "value_of_flexibility"
-        ), "ROAResults object missing 'value_of_flexibility' attribute"
-        assert hasattr(
-            results, "strategies"
-        ), "ROAResults object missing 'strategies' attribute"
-        assert hasattr(
-            results, "risk_adjusted_npv"
-        ), "ROAResults object missing 'risk_adjusted_npv' attribute"
-        assert hasattr(
-            results, "total_value_with_options"
-        ), "ROAResults object missing 'total_value_with_options' attribute"
-        assert hasattr(
-            results, "options"
-        ), "ROAResults object missing 'options' attribute"
+        assert hasattr(results, "option_values"), (
+            "ROAResults object missing 'option_values' attribute"
+        )
+        assert hasattr(results, "value_of_flexibility"), (
+            "ROAResults object missing 'value_of_flexibility' attribute"
+        )
+        assert hasattr(results, "strategies"), (
+            "ROAResults object missing 'strategies' attribute"
+        )
+        assert hasattr(results, "risk_adjusted_npv"), (
+            "ROAResults object missing 'risk_adjusted_npv' attribute"
+        )
+        assert hasattr(results, "total_value_with_options"), (
+            "ROAResults object missing 'total_value_with_options' attribute"
+        )
+        assert hasattr(results, "options"), (
+            "ROAResults object missing 'options' attribute"
+        )
 
         # Strategy coverage validation
         from trd_cea.models.io import load_strategies_config
@@ -638,24 +638,24 @@ class ROAPlotter:
             Dictionary mapping plot names to file paths
         """
         # Data validation assertions
-        assert hasattr(
-            results, "option_values"
-        ), "ROAResults object missing 'option_values' attribute"
-        assert hasattr(
-            results, "value_of_flexibility"
-        ), "ROAResults object missing 'value_of_flexibility' attribute"
-        assert hasattr(
-            results, "strategies"
-        ), "ROAResults object missing 'strategies' attribute"
-        assert hasattr(
-            results, "risk_adjusted_npv"
-        ), "ROAResults object missing 'risk_adjusted_npv' attribute"
-        assert hasattr(
-            results, "total_value_with_options"
-        ), "ROAResults object missing 'total_value_with_options' attribute"
-        assert hasattr(
-            results, "options"
-        ), "ROAResults object missing 'options' attribute"
+        assert hasattr(results, "option_values"), (
+            "ROAResults object missing 'option_values' attribute"
+        )
+        assert hasattr(results, "value_of_flexibility"), (
+            "ROAResults object missing 'value_of_flexibility' attribute"
+        )
+        assert hasattr(results, "strategies"), (
+            "ROAResults object missing 'strategies' attribute"
+        )
+        assert hasattr(results, "risk_adjusted_npv"), (
+            "ROAResults object missing 'risk_adjusted_npv' attribute"
+        )
+        assert hasattr(results, "total_value_with_options"), (
+            "ROAResults object missing 'total_value_with_options' attribute"
+        )
+        assert hasattr(results, "options"), (
+            "ROAResults object missing 'options' attribute"
+        )
 
         # Strategy coverage validation
         from trd_cea.models.io import load_strategies_config

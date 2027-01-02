@@ -69,9 +69,9 @@ class ROIPlotter:
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
-        assert (
-            len(expected_strategies) == 12
-        ), f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        assert len(expected_strategies) == 12, (
+            f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        )
 
         logger.info("Plotting benefit-cost ratios")
 
@@ -175,9 +175,9 @@ class ROIPlotter:
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
-        assert (
-            len(expected_strategies) == 12
-        ), f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        assert len(expected_strategies) == 12, (
+            f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        )
 
         logger.info("Plotting ROI percentages")
 
@@ -274,9 +274,9 @@ class ROIPlotter:
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
-        assert (
-            len(expected_strategies) == 12
-        ), f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        assert len(expected_strategies) == 12, (
+            f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        )
         logger.info("Plotting payback periods")
 
         metrics = roi_results["metrics"]
@@ -360,13 +360,13 @@ class ROIPlotter:
             Matplotlib figure object
         """
         # Data validation assertions
-        assert isinstance(
-            roi_results, dict
-        ), f"roi_results must be a dictionary, got {type(roi_results)}"
+        assert isinstance(roi_results, dict), (
+            f"roi_results must be a dictionary, got {type(roi_results)}"
+        )
         assert "metrics" in roi_results, "roi_results must contain 'metrics' key"
-        assert isinstance(
-            roi_results["metrics"], list
-        ), f"roi_results['metrics'] must be a list, got {type(roi_results['metrics'])}"
+        assert isinstance(roi_results["metrics"], list), (
+            f"roi_results['metrics'] must be a list, got {type(roi_results['metrics'])}"
+        )
         assert len(roi_results["metrics"]) > 0, "roi_results['metrics'] cannot be empty"
 
         # Validate strategy coverage
@@ -374,18 +374,18 @@ class ROIPlotter:
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
-        assert (
-            len(expected_strategies) == 12
-        ), f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        assert len(expected_strategies) == 12, (
+            f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        )
 
         available_strategies = set(
             m.get("strategy")
             for m in roi_results["metrics"]
             if isinstance(m, dict) and "strategy" in m
         )
-        assert available_strategies.issubset(
-            expected_strategies
-        ), f"Available strategies {available_strategies} not subset of expected {expected_strategies}"
+        assert available_strategies.issubset(expected_strategies), (
+            f"Available strategies {available_strategies} not subset of expected {expected_strategies}"
+        )
 
         logger.info("Plotting break-even probabilities")
 
@@ -471,13 +471,13 @@ class ROIPlotter:
             Plotly figure object
         """
         # Data validation assertions
-        assert isinstance(
-            roi_results, dict
-        ), f"roi_results must be a dictionary, got {type(roi_results)}"
+        assert isinstance(roi_results, dict), (
+            f"roi_results must be a dictionary, got {type(roi_results)}"
+        )
         assert "metrics" in roi_results, "roi_results must contain 'metrics' key"
-        assert isinstance(
-            roi_results["metrics"], list
-        ), f"roi_results['metrics'] must be a list, got {type(roi_results['metrics'])}"
+        assert isinstance(roi_results["metrics"], list), (
+            f"roi_results['metrics'] must be a list, got {type(roi_results['metrics'])}"
+        )
         assert len(roi_results["metrics"]) > 0, "roi_results['metrics'] cannot be empty"
 
         # Validate strategy coverage
@@ -485,18 +485,18 @@ class ROIPlotter:
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
-        assert (
-            len(expected_strategies) == 12
-        ), f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        assert len(expected_strategies) == 12, (
+            f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        )
 
         available_strategies = set(
             m.get("strategy")
             for m in roi_results["metrics"]
             if isinstance(m, dict) and "strategy" in m
         )
-        assert available_strategies.issubset(
-            expected_strategies
-        ), f"Available strategies {available_strategies} not subset of expected {expected_strategies}"
+        assert available_strategies.issubset(expected_strategies), (
+            f"Available strategies {available_strategies} not subset of expected {expected_strategies}"
+        )
 
         logger.info("Creating ROI dashboard")
 
@@ -638,15 +638,15 @@ class ROIPlotter:
             Matplotlib figure object
         """
         # Data validation assertions
-        assert isinstance(
-            roi_results, dict
-        ), f"roi_results must be a dictionary, got {type(roi_results)}"
-        assert (
-            "summary_stats" in roi_results
-        ), "roi_results must contain 'summary_stats' key"
-        assert isinstance(
-            roi_results["summary_stats"], dict
-        ), f"roi_results['summary_stats'] must be a dict, got {type(roi_results['summary_stats'])}"
+        assert isinstance(roi_results, dict), (
+            f"roi_results must be a dictionary, got {type(roi_results)}"
+        )
+        assert "summary_stats" in roi_results, (
+            "roi_results must contain 'summary_stats' key"
+        )
+        assert isinstance(roi_results["summary_stats"], dict), (
+            f"roi_results['summary_stats'] must be a dict, got {type(roi_results['summary_stats'])}"
+        )
 
         logger.info("Plotting ROI summary statistics")
 
@@ -704,13 +704,13 @@ class ROIPlotter:
             Dictionary mapping plot names to file paths
         """
         # Data validation assertions
-        assert isinstance(
-            roi_results, dict
-        ), f"roi_results must be a dictionary, got {type(roi_results)}"
+        assert isinstance(roi_results, dict), (
+            f"roi_results must be a dictionary, got {type(roi_results)}"
+        )
         assert "metrics" in roi_results, "roi_results must contain 'metrics' key"
-        assert isinstance(
-            roi_results["metrics"], list
-        ), f"roi_results['metrics'] must be a list, got {type(roi_results['metrics'])}"
+        assert isinstance(roi_results["metrics"], list), (
+            f"roi_results['metrics'] must be a list, got {type(roi_results['metrics'])}"
+        )
         assert len(roi_results["metrics"]) > 0, "roi_results['metrics'] cannot be empty"
 
         # Validate strategy coverage
@@ -718,18 +718,18 @@ class ROIPlotter:
 
         config = load_strategies_config()
         expected_strategies = set(config.keys())
-        assert (
-            len(expected_strategies) == 12
-        ), f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        assert len(expected_strategies) == 12, (
+            f"Expected 12 strategies from config, got {len(expected_strategies)}"
+        )
 
         available_strategies = set(
             m.get("strategy")
             for m in roi_results["metrics"]
             if isinstance(m, dict) and "strategy" in m
         )
-        assert available_strategies.issubset(
-            expected_strategies
-        ), f"Available strategies {available_strategies} not subset of expected {expected_strategies}"
+        assert available_strategies.issubset(expected_strategies), (
+            f"Available strategies {available_strategies} not subset of expected {expected_strategies}"
+        )
 
         output_path = Path(output_dir)
         output_path.mkdir(parents=True, exist_ok=True)

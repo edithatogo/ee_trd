@@ -355,10 +355,10 @@ def simulate_arm(
         )
     effects_df = pd.DataFrame(effects)
     effects_df.to_csv(
-        f'{settings.get("out_dir", "nextgen_v3/out/")}utility_mapping_effects_v3.csv',
+        f"{settings.get('out_dir', 'nextgen_v3/out/')}utility_mapping_effects_v3.csv",
         mode="a",
         header=not os.path.exists(
-            f'{settings.get("out_dir", "nextgen_v3/out/")}utility_mapping_effects_v3.csv'
+            f"{settings.get('out_dir', 'nextgen_v3/out/')}utility_mapping_effects_v3.csv"
         ),
         index=False,
     )

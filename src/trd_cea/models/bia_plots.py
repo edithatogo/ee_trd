@@ -54,7 +54,6 @@ def plot_annual_budget_impact(
     with figure_context(
         title=title, xlabel="Year", ylabel=f"Annual Budget Impact ({currency})"
     ) as (fig, ax):
-
         # Plot budget impact - handle if no perspective column
         if "perspective" in bia_data.columns:
             for perspective in bia_data["perspective"].unique():
@@ -115,7 +114,6 @@ def plot_cumulative_budget_impact(
     with figure_context(
         title=title, xlabel="Year", ylabel=f"Cumulative Budget Impact ({currency})"
     ) as (fig, ax):
-
         # Plot cumulative impact - handle if no perspective column
         if "perspective" in bia_data.columns:
             for perspective in bia_data["perspective"].unique():
@@ -183,7 +181,6 @@ def plot_market_share_evolution(
         fig,
         ax,
     ):
-
         # Create stacked area plot
         strategies = market_data["strategy"].unique()
         years = market_data["year"].unique()
@@ -249,7 +246,6 @@ def plot_budget_impact_breakdown(
         ylabel=f"Total Cost ({currency})",
         figsize=(12, 6),
     ) as (fig, ax):
-
         # Plot stacked bar chart
         strategies = breakdown_data["strategy"].unique()
         categories = breakdown_data["category"].unique()
@@ -326,7 +322,6 @@ def plot_population_impact(
         fig,
         ax,
     ):
-
         # Plot patient numbers by strategy
         for strategy in population_data["strategy"].unique():
             strategy_data = population_data[population_data["strategy"] == strategy]
@@ -378,7 +373,6 @@ def plot_affordability_analysis(
         fig,
         ax,
     ):
-
         # Plot budget impact and capacity
         for perspective in affordability_data["perspective"].unique():
             perspective_data = affordability_data[
@@ -456,7 +450,6 @@ def plot_scenario_comparison(
     with figure_context(
         title=title, xlabel="Scenario", ylabel=f"Total Budget Impact ({currency})"
     ) as (fig, ax):
-
         # Plot budget impact by scenario
         # Group by strategy if multiple strategies, otherwise by perspective
         if (

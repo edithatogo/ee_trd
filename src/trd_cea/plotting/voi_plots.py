@@ -63,7 +63,6 @@ def plot_evpi_curve(
         ylabel=f"Expected Value of Perfect Information\nper Patient ({currency})",
         standards=standards,
     ) as (fig, ax):
-
         # Plot EVPI curve
         ax.plot(evpi_data["wtp"], evpi_data["evpi"], linewidth=2, color="steelblue")
 
@@ -131,7 +130,6 @@ def plot_evppi_bars(
         figsize=(8, max(6, len(evppi_data) * 0.3)),
         standards=standards,
     ) as (fig, ax):
-
         # Create horizontal bar chart
         y_pos = np.arange(len(evppi_data))
         ax.barh(y_pos, evppi_data["evppi"].values, alpha=0.7, color="steelblue")
@@ -181,7 +179,6 @@ def plot_evsi_curve(
         ylabel=f"EVSI per Patient ({currency})",
         standards=standards,
     ) as (fig, ax):
-
         # Plot EVSI curve
         ax.plot(
             evsi_data["sample_size"],
@@ -235,7 +232,6 @@ def plot_voi_tornado(
         figsize=(8, max(6, len(voi_data) * 0.3)),
         standards=standards,
     ) as (fig, ax):
-
         # Create horizontal bar chart
         y_pos = np.arange(len(voi_data))
         values = voi_data["population_evppi"].values / 1e6  # Convert to millions
@@ -297,7 +293,6 @@ def plot_evsi_efficiency_curve(
         ylabel=f"Expected Net Benefit ({currency})",
         standards=standards,
     ) as (fig, ax):
-
         # Plot EVSI and research costs
         ax.plot(
             evsi_data["sample_size"],
@@ -379,7 +374,6 @@ def plot_research_priorities(
         ylabel="Parameters",
         standards=standards,
     ) as (fig, ax):
-
         # Create horizontal bar chart
         y_pos = np.arange(len(priorities_data))
         bars = ax.barh(
@@ -531,7 +525,6 @@ def plot_evsi_portfolio_analysis(
         ylabel=f"Expected Value ({currency})",
         standards=standards,
     ) as (fig, ax):
-
         # Plot efficient frontier (mock data for illustration)
         investment_levels = np.linspace(0, 1000000, 50)
         evsi_values = 50000 * (1 - np.exp(-investment_levels / 200000))

@@ -561,7 +561,8 @@ def get_weight_presets() -> Dict[str, Dict[str, float]]:
 
 
 def integrate_mcda_cea(
-    mcda_result: MCDAResult, cea_result: Any  # Would be CEAResult from cea_engine
+    mcda_result: MCDAResult,
+    cea_result: Any,  # Would be CEAResult from cea_engine
 ) -> pd.DataFrame:
     """
     Integrate MCDA and CEA results for comparative analysis.
@@ -603,7 +604,9 @@ def integrate_mcda_cea(
                 "agreement": (
                     "High"
                     if abs(mcda_rank - cea_rank) <= 1
-                    else "Medium" if abs(mcda_rank - cea_rank) <= 2 else "Low"
+                    else "Medium"
+                    if abs(mcda_rank - cea_rank) <= 2
+                    else "Low"
                 ),
             }
         )

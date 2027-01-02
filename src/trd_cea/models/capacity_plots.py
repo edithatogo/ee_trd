@@ -1239,7 +1239,9 @@ def plot_validation_summary_dashboard(
     ax1 = fig.add_subplot(gs[0, 0])
     metrics = validation_results.validation_metrics
     gof_data = {"R²": metrics.r_squared, "RMSE": metrics.rmse, "MAE": metrics.mae}
-    ax1.bar(gof_data.keys(), gof_data.values(), alpha=0.7, edgecolor="black")
+    ax1.bar(
+        list(gof_data.keys()), list(gof_data.values()), alpha=0.7, edgecolor="black"
+    )
     ax1.set_title("Goodness-of-Fit Metrics", fontsize=12, fontweight="bold")
     ax1.tick_params(axis="x", rotation=45)
     ax1.grid(True, alpha=0.3)
@@ -1315,14 +1317,14 @@ def plot_validation_summary_dashboard(
     summary = validation_results.validation_summary
     summary_text = f"""
     Validation Summary:
-    • Overall Quality: {summary['overall_model_quality']}
-    • R² Acceptable: {summary['goodness_of_fit']['r_squared_acceptable']}
-    • Calibration Good: {summary['calibration']['slope_close_to_1']}
-    • CV Consistent: {summary['cross_validation']['consistent_performance']}
-    • PPC Checks Pass: {summary['posterior_predictive_checks']['all_checks_passed']}
+    • Overall Quality: {summary["overall_model_quality"]}
+    • R² Acceptable: {summary["goodness_of_fit"]["r_squared_acceptable"]}
+    • Calibration Good: {summary["calibration"]["slope_close_to_1"]}
+    • CV Consistent: {summary["cross_validation"]["consistent_performance"]}
+    • PPC Checks Pass: {summary["posterior_predictive_checks"]["all_checks_passed"]}
 
     Recommendations:
-    {chr(10).join('• ' + rec for rec in summary['recommendations'])}
+    {chr(10).join("• " + rec for rec in summary["recommendations"])}
     """
 
     ax6.text(

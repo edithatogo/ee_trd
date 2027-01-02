@@ -68,9 +68,11 @@ def calculate_evpi(psa: PSAData, willingness_to_pay: float = 50000) -> float:
 
     # Find the optimal strategy for each draw
     optimal_nmb_per_draw = psa.table.groupby("draw").apply(
-        lambda x: x.groupby("strategy")
-        .apply(lambda y: willingness_to_pay * y["effect"].mean() - y["cost"].mean())
-        .max()
+        lambda x: (
+            x.groupby("strategy")
+            .apply(lambda y: willingness_to_pay * y["effect"].mean() - y["cost"].mean())
+            .max()
+        )
     )
 
     # EVPI is the difference between expected value with perfect information
@@ -80,7 +82,7 @@ def calculate_evpi(psa: PSAData, willingness_to_pay: float = 50000) -> float:
 
     evpi = expected_value_perfect_info - expected_value_current_info
 
-    return max(0, evpi)  # EVPI cannot be negative
+    return max(0.0, float(evpi))  # ty: ignore[invalid-argument-type]
 
 
 def calculate_evsi_gaussian_process(

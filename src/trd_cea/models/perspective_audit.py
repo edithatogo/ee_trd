@@ -253,7 +253,7 @@ def create_detailed_audit_report(config, cost_files, cost_categories, assessment
 
     report_content = f"""# Economic Perspective Audit Report
 
-**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  
+**Generated:** {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}  
 **Repository:** IV Ketamine vs ECT Economic Evaluation  
 **Audit Date:** {timestamp}  
 
@@ -262,16 +262,16 @@ def create_detailed_audit_report(config, cost_files, cost_categories, assessment
 ## Executive Summary
 
 ### Current Implementation Status
-- **Primary Perspective:** {assessment['current_perspective'].replace('_', ' ').title()}
-- **Configured Perspectives:** {', '.join(config['perspectives'])}
-- **Currency/Year:** {config['currency']} {config.get('price_year', 'Unknown')}
-- **Country Context:** {config['country']}
-- **Completeness Score:** {assessment['completeness_score']:.1%}
+- **Primary Perspective:** {assessment["current_perspective"].replace("_", " ").title()}
+- **Configured Perspectives:** {", ".join(config["perspectives"])}
+- **Currency/Year:** {config["currency"]} {config.get("price_year", "Unknown")}
+- **Country Context:** {config["country"]}
+- **Completeness Score:** {assessment["completeness_score"]:.1%}
 
 ### Key Findings
 - **Health System Costs:** ✅ Comprehensive coverage
-- **Societal Costs:** {'✅ Complete' if assessment['current_perspective'] == 'dual_perspective' else '⚠️ Incomplete' if assessment['current_perspective'] == 'partial_societal' else '❌ Missing'}
-- **Missing Categories:** {len(assessment['missing_societal_categories'])} societal cost categories need sourcing
+- **Societal Costs:** {"✅ Complete" if assessment["current_perspective"] == "dual_perspective" else "⚠️ Incomplete" if assessment["current_perspective"] == "partial_societal" else "❌ Missing"}
+- **Missing Categories:** {len(assessment["missing_societal_categories"])} societal cost categories need sourcing
 
 ---
 
@@ -279,14 +279,14 @@ def create_detailed_audit_report(config, cost_files, cost_categories, assessment
 
 ### Analysis Parameters
 ```yaml
-Currency: {config['currency']}
-Price Year: {config.get('price_year', 'TBD')}
-Country: {config['country']}
-WTP Range: ${config.get('lambda_min', 0):,} - ${config.get('lambda_max', 75000):,}
-Standard WTP: ${config.get('lambda_single', 50000):,}
-Time Horizon: {config.get('horizon', 5)} years
-Discount Rate: {config.get('discount_rate', 0.05)*100:.1f}%
-Perspectives Configured: {config['perspectives']}
+Currency: {config["currency"]}
+Price Year: {config.get("price_year", "TBD")}
+Country: {config["country"]}
+WTP Range: ${config.get("lambda_min", 0):,} - ${config.get("lambda_max", 75000):,}
+Standard WTP: ${config.get("lambda_single", 50000):,}
+Time Horizon: {config.get("horizon", 5)} years
+Discount Rate: {config.get("discount_rate", 0.05) * 100:.1f}%
+Perspectives Configured: {config["perspectives"]}
 ```
 
 ### Cost Data Files Identified
@@ -320,7 +320,7 @@ Perspectives Configured: {config['perspectives']}
                 report_content += f"  - {', '.join(items)}\n"
             elif len(items) > 5:
                 report_content += (
-                    f"  - {', '.join(items[:3])}, ... (+{len(items)-3} more)\n"
+                    f"  - {', '.join(items[:3])}, ... (+{len(items) - 3} more)\n"
                 )
 
         # Societal Categories

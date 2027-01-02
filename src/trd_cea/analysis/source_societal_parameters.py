@@ -437,7 +437,7 @@ def create_provenance_documentation(parameters, base_path):
 
     provenance_content = f"""# Societal Inputs Provenance Documentation
 
-**Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  
+**Generated:** {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}  
 **Context:** Australian Economic Evaluation - IV Ketamine vs ECT  
 **Currency:** AUD 2024  
 **Documentation ID:** {timestamp}
@@ -640,16 +640,16 @@ def create_endnote_import(parameters, base_path):
 
         ris_content += f"""TY  - {ref_type}
 ID  - {i}
-T1  - {param['source_title']}
-AU  - {param['authors']}
-PY  - {param['year_cite']}
-UR  - {param['DOI_URL']}
-N1  - Used for parameter: {param['variable']}
-N2  - {param['definition']}
+T1  - {param["source_title"]}
+AU  - {param["authors"]}
+PY  - {param["year_cite"]}
+UR  - {param["DOI_URL"]}
+N1  - Used for parameter: {param["variable"]}
+N2  - {param["definition"]}
 KW  - Economic evaluation
 KW  - Societal costs
 KW  - Australia
-KW  - {param['variable'].replace('_', ' ').title()}
+KW  - {param["variable"].replace("_", " ").title()}
 ER  - 
 
 """

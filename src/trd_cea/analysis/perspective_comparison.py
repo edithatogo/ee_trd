@@ -261,7 +261,7 @@ def create_ce_plane_comparison(country):
         plt.axhline(y=0, color="black", linestyle="-", linewidth=1, alpha=0.5)
         plt.axvline(x=0, color="black", linestyle="-", linewidth=1, alpha=0.5)
         plt.xlabel("Incremental QALYs")
-        plt.ylabel(f'Incremental Cost ({"AUD" if country == "AU" else "NZD"})')
+        plt.ylabel(f"Incremental Cost ({'AUD' if country == 'AU' else 'NZD'})")
         plt.grid(True, alpha=0.3)
         plt.legend()
 

@@ -328,7 +328,7 @@ class RealOptionsEngine:
                 result = float(max(S - K, 0))
 
             return float(result)
-        except (ValueError, ZeroDivisionError, RuntimeWarning):
+        except ValueError, ZeroDivisionError, RuntimeWarning:
             # Fallback to intrinsic value
             return float(max(S - K, 0))
 
@@ -352,7 +352,7 @@ class RealOptionsEngine:
                 result = 1.0 if S > K else 0.0
 
             return float(result)
-        except (ValueError, ZeroDivisionError, RuntimeWarning):
+        except ValueError, ZeroDivisionError, RuntimeWarning:
             return 1.0 if S > K else 0.0
 
     def _calculate_total_values(

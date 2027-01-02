@@ -72,9 +72,9 @@ class HeadroomPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            headroom_results, "metrics"
-        ), "HeadroomResults object missing 'metrics' attribute"
+        assert hasattr(headroom_results, "metrics"), (
+            "HeadroomResults object missing 'metrics' attribute"
+        )
 
         # Strategy coverage validation
         # (load_strategies_config call included for future validation logic)
@@ -178,9 +178,9 @@ class HeadroomPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            headroom_results, "metrics"
-        ), "HeadroomResults object missing 'metrics' attribute"
+        assert hasattr(headroom_results, "metrics"), (
+            "HeadroomResults object missing 'metrics' attribute"
+        )
 
         # Strategy coverage validation
         # (load_strategies_config call included for future validation logic)
@@ -272,9 +272,9 @@ class HeadroomPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            headroom_results, "metrics"
-        ), "HeadroomResults object missing 'metrics' attribute"
+        assert hasattr(headroom_results, "metrics"), (
+            "HeadroomResults object missing 'metrics' attribute"
+        )
 
         # Strategy coverage validation
         # (load_strategies_config call included for future validation logic)
@@ -387,9 +387,9 @@ class HeadroomPlotter:
             matplotlib Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            headroom_results, "metrics"
-        ), "HeadroomResults object missing 'metrics' attribute"
+        assert hasattr(headroom_results, "metrics"), (
+            "HeadroomResults object missing 'metrics' attribute"
+        )
 
         # Strategy coverage validation
         config = load_strategies_config()
@@ -472,9 +472,9 @@ class HeadroomPlotter:
             plotly Figure object
         """
         # Data validation assertions
-        assert hasattr(
-            headroom_results, "metrics"
-        ), "HeadroomResults object missing 'metrics' attribute"
+        assert hasattr(headroom_results, "metrics"), (
+            "HeadroomResults object missing 'metrics' attribute"
+        )
 
         # Strategy coverage validation
         # (load_strategies_config call included for future validation logic)
@@ -622,9 +622,9 @@ class HeadroomPlotter:
             Dictionary mapping plot names to file paths
         """
         # Data validation assertions
-        assert hasattr(
-            headroom_results, "metrics"
-        ), "HeadroomResults object missing 'metrics' attribute"
+        assert hasattr(headroom_results, "metrics"), (
+            "HeadroomResults object missing 'metrics' attribute"
+        )
 
         # Strategy coverage validation
         # (load_strategies_config call included for future validation logic)

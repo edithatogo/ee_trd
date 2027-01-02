@@ -243,7 +243,9 @@ def create_trd_model(
             cost_per_cycle=500,  # Monthly healthcare costs
         ),
         MarkovState(
-            name="PartialResponse", utility=0.65, cost_per_cycle=400  # Moderate utility
+            name="PartialResponse",
+            utility=0.65,
+            cost_per_cycle=400,  # Moderate utility
         ),
         MarkovState(
             name="Remission",

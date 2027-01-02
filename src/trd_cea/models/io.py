@@ -485,8 +485,7 @@ def assert_strategy_presence(psa: PSAData, strategy: str) -> None:
     """Assert that a strategy is present in the PSA data."""
     if strategy not in psa.strategies:
         raise ValueError(
-            f"Strategy '{strategy}' not found in PSA data. "
-            f"Available: {psa.strategies}"
+            f"Strategy '{strategy}' not found in PSA data. Available: {psa.strategies}"
         )
 
 

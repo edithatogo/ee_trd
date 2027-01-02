@@ -333,7 +333,7 @@ def plot_parameter_interaction_heatmap(
                 try:
                     mat_min = np.nanmin(mat)
                     mat_max = np.nanmax(mat)
-                except (ValueError, TypeError):
+                except ValueError, TypeError:
                     # Fallback: treat as non-plotable
                     ax.text(
                         0.5,
@@ -745,7 +745,7 @@ def plot_pathway_network(
                 color = "lightgray"
             else:
                 icer_text = (
-                    f', ICER=${stats.get("icer", 0):,.0f}/QALY'
+                    f", ICER=${stats.get('icer', 0):,.0f}/QALY"
                     if stats.get("icer")
                     else ""
                 )

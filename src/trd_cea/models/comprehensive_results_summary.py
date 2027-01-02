@@ -167,7 +167,7 @@ def generate_executive_summary(logger: logging.Logger):
         print(
             f"   {'Strategy':<15} {'Cost (AUD)':<12} {'Effect (QALY)':<14} {'Net Benefit':<12} {'Rank'}"
         )
-        print(f"   {'-'*15} {'-'*12} {'-'*14} {'-'*12} {'-'*4}")
+        print(f"   {'-' * 15} {'-' * 12} {'-' * 14} {'-' * 12} {'-' * 4}")
 
         # Sort by net benefit
         v3_sorted = v3_results.sort_values("Net_Benefit_50000", ascending=False)
@@ -201,7 +201,7 @@ def generate_executive_summary(logger: logging.Logger):
         print(
             f"   {'Perspective':<15} {'Best Strategy':<12} {'Net Benefit':<15} {'Cost':<12}"
         )
-        print(f"   {'-'*15} {'-'*12} {'-'*15} {'-'*12}")
+        print(f"   {'-' * 15} {'-' * 12} {'-' * 15} {'-' * 12}")
 
         for _, row in comparison_df.iterrows():
             perspective = row["perspective"].replace("_", " ").title()
@@ -222,7 +222,7 @@ def generate_executive_summary(logger: logging.Logger):
             print("\n   📊 SOCIETAL COST IMPACT:")
             print(f"      🔺 Net Benefit Reduction: ${benefit_reduction:,.0f}")
             print(
-                f"      📉 Percentage Impact: {(benefit_reduction/hs_row['best_inmb']*100):.1f}%"
+                f"      📉 Percentage Impact: {(benefit_reduction / hs_row['best_inmb'] * 100):.1f}%"
             )
 
             if hs_row["best_strategy"] == soc_row["best_strategy"]:

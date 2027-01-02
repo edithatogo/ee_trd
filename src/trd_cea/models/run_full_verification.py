@@ -27,7 +27,7 @@ LOG_FILE = VERIFICATION_DIR / "combined.log"
 
 def run_command(cmd: List[str], description: str) -> Tuple[int, str, str]:
     """Run a command and capture output."""
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Running: {description}")
     print(f"Command: {' '.join(cmd)}")
     print("=" * 60)
@@ -52,7 +52,7 @@ def log_output(description: str, returncode: int, stdout: str, stderr: str) -> N
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     with LOG_FILE.open("a", encoding="utf-8") as f:
-        f.write(f"\n{'='*80}\n")
+        f.write(f"\n{'=' * 80}\n")
         f.write(f"[{timestamp}] {description}\n")
         f.write(f"Return code: {returncode}\n")
         f.write("=" * 80 + "\n")
@@ -105,7 +105,7 @@ def main() -> int:
         results.append((description, returncode == 0))
 
     # Generate summary
-    print(f"\n{'='*80}")
+    print(f"\n{'=' * 80}")
     print("📊 VERIFICATION SUMMARY")
     print("=" * 80)
 

@@ -81,7 +81,7 @@ def plot_tornado(
     ax.set_yticks(y_pos)
     ax.set_yticklabels(params_sorted)
     ax.set_xlabel(
-        f'Incremental Cost-Effectiveness Ratio ({format_currency(1, country).split(" ")[1]} per QALY)',
+        f"Incremental Cost-Effectiveness Ratio ({format_currency(1, country).split(' ')[1]} per QALY)",
         fontweight="bold",
     )
     ax.set_title(

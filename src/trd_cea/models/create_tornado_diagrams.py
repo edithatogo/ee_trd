@@ -91,7 +91,7 @@ def create_tornado_diagram(country="AU"):
     print(f"\nTop 5 most influential parameters in {country}:")
     for i in range(len(top_5)):
         row = top_5.iloc[i]
-        print(f"{i+1}. {row['Parameter']}: ±${row['Impact']:.0f}")
+        print(f"{i + 1}. {row['Parameter']}: ±${row['Impact']:.0f}")
 
 
 def main():

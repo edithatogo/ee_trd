@@ -54,7 +54,7 @@ def plot_mcda_rankings(rankings_df, output_path):
             ax.text(
                 row["score"] + 0.01,
                 i,
-                f'#{int(row["rank"])}',
+                f"#{int(row['rank'])}",
                 va="center",
                 fontsize=10,
                 fontweight="bold",

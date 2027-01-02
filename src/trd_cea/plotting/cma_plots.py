@@ -75,9 +75,9 @@ def plot_cma_equivalence_tests(
         Matplotlib figure
     """
     # Data validation assertions
-    assert hasattr(
-        results, "equivalence_tests"
-    ), "CMAResults object missing 'equivalence_tests' attribute"
+    assert hasattr(results, "equivalence_tests"), (
+        "CMAResults object missing 'equivalence_tests' attribute"
+    )
 
     # Strategy coverage validation
     from trd_cea.models.io import StrategyConfig
@@ -260,9 +260,9 @@ def plot_cma_cost_comparison(
         Matplotlib figure
     """
     # Data validation assertions
-    assert hasattr(
-        results, "cost_minimization_results"
-    ), "CMAResults object missing 'cost_minimization_results' attribute"
+    assert hasattr(results, "cost_minimization_results"), (
+        "CMAResults object missing 'cost_minimization_results' attribute"
+    )
 
     # Strategy coverage validation and display mapping
     from trd_cea.models.io import StrategyConfig
@@ -411,7 +411,9 @@ def plot_cma_cost_comparison(
                 x_pos = (
                     v + offset
                     if v > 0
-                    else v - max_inc * 0.05 if max_inc > 0 else v - 0.01
+                    else v - max_inc * 0.05
+                    if max_inc > 0
+                    else v - 0.01
                 )
                 ax.text(x_pos, i, f"A${v:,.0f}", va="center", fontsize=10)
         else:
@@ -670,9 +672,9 @@ def plot_cma_sensitivity_analysis(
         Matplotlib figure
     """
     # Data validation assertions
-    assert hasattr(
-        results, "sensitivity_analysis"
-    ), "CMAResults object missing 'sensitivity_analysis' attribute"
+    assert hasattr(results, "sensitivity_analysis"), (
+        "CMAResults object missing 'sensitivity_analysis' attribute"
+    )
 
     # Strategy coverage validation
     from trd_cea.models.io import StrategyConfig
@@ -875,15 +877,15 @@ def create_cma_report_plots(
         Dictionary of plot file paths
     """
     # Data validation assertions
-    assert hasattr(
-        results, "equivalence_tests"
-    ), "CMAResults object missing 'equivalence_tests' attribute"
-    assert hasattr(
-        results, "cost_minimization_results"
-    ), "CMAResults object missing 'cost_minimization_results' attribute"
-    assert hasattr(
-        results, "sensitivity_analysis"
-    ), "CMAResults object missing 'sensitivity_analysis' attribute"
+    assert hasattr(results, "equivalence_tests"), (
+        "CMAResults object missing 'equivalence_tests' attribute"
+    )
+    assert hasattr(results, "cost_minimization_results"), (
+        "CMAResults object missing 'cost_minimization_results' attribute"
+    )
+    assert hasattr(results, "sensitivity_analysis"), (
+        "CMAResults object missing 'sensitivity_analysis' attribute"
+    )
 
     # Strategy coverage validation
     from trd_cea.models.io import StrategyConfig

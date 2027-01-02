@@ -273,7 +273,7 @@ def create_ce_plane_comparison(
         # Configure subplot
         ax.set_xlabel("Incremental QALYs", fontweight="bold")
         ax.set_ylabel(
-            f'Incremental Cost ({format_currency(1, country).split(" ")[1]})',
+            f"Incremental Cost ({format_currency(1, country).split(' ')[1]})",
             fontweight="bold",
         )
         ax.set_title(title, fontweight="bold")
