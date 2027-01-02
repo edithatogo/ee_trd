@@ -1,41 +1,14 @@
 repos:
-  # Code formatting
-  - repo: https://github.com/psf/black
-    rev: 26.10.1
+  # Astral stack (lint, format, lock)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # v0.17.8
     hooks:
-      - id: black
-        language_version: python3.10
-
-  # Import sorting
-  - repo: https://github.com/pycqa/isort
-    rev: 5.13.2
+      - id: ruff-check
+      - id: ruff-format
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 9c045ec19dc98040ec6b39dc18b1939e9640187a # 0.14.0
     hooks:
-      - id: isort
-        name: isort (python)
-        args: ["--profile", "black", "--filter-files"]
-
-  # Linting
-  - repo: https://github.com/pycqa/flake8
-    rev: 6.1.0
-    hooks:
-      - id: flake8
-        additional_dependencies: [
-          'flake8-bugbear',
-          'flake8-comprehensions',
-          'flake8-docstrings'
-        ]
-
-  # Type checking
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.8.0
-    hooks:
-      - id: mypy
-        additional_dependencies: [
-          'pandas-stubs',
-          'types-pyyaml',
-          'numpy',
-          'scipy'
-        ]
+      - id: uv-lock
 
   # Security scanning
   - repo: https://github.com/PyCQA/bandit

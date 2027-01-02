@@ -46,9 +46,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "black",
-    "flake8", 
-    "ty",
+    "ruff>=0.17.8,<0.18",
+    "ty>=1.5.0,<2",
     "pre-commit",
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
@@ -86,3 +85,14 @@ include = ["trd_cea*"]
 
 [tool.setuptools.package-data]
 trd_cea = ["data_schemas/*", "config/*", "examples/*"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ty.environment]
+python-version = "3.14"
+python-platform = "linux"
+
+[tool.ty.src]
+include = ["src/trd_cea"]
