@@ -80,7 +80,7 @@ def calculate_evpi(psa: PSAData, willingness_to_pay: float = 50000) -> float:
 
     evpi = expected_value_perfect_info - expected_value_current_info
 
-    return max(0, evpi)  # EVPI cannot be negative
+    return max(0.0, float(evpi))  # EVPI cannot be negative
 
 
 def calculate_evsi_gaussian_process(
